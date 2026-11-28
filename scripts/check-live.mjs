@@ -20,6 +20,7 @@ const routes = [
   'articles/low-pbo-easy-question/',
   'articles/open-bandit-shortfall/',
   'articles/order-book-cpu/',
+  'articles/where-the-frozen-bundle-scored-zero/',
   'projects/backtest-lab/',
   'projects/local-ledger/',
   'projects/matching-engine/',

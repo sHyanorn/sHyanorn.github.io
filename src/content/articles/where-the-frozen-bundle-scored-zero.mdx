@@ -1,0 +1,101 @@
+---
+title: "Stream state raised recall@10 where the frozen bundle scored zero"
+project: recserve
+date: 2026-11-28
+summary: "In an offline evaluation registered before Musical_Instruments' one test read, state kept from the event stream raised that category's recall@10 over the frozen bundle from 0.0200 to 0.0317, each on a bundle trained once; the difference's 95% interval over users is +0.0096 to +0.0137. In a descriptive split without intervals, the frozen bundle scored 0.0000 on events whose item has no train event and the state 0.0386; on the other events 0.0299 and 0.0284, and on Video_Games', exploratory, 0.0499 and 0.0105."
+kind: note
+math: false
+---
+
+In recserve, a gateway serves recommendations from a model bundle trained once. Its M8 evaluation measured what the service gains by also keeping state from the event stream: popularity over a sliding window, co-occurrence counted as events arrive, and two recency features for a retrained ranker. The confirmatory result is on Musical_Instruments, in its one test read, registered before it: the state raised recall@10 over the frozen bundle from 0.0200 to 0.0317, +0.0117 with a 95% interval over users of +0.0096 to +0.0137. The zero is descriptive. The registration splits the test events by whether their item has a train event and reports levels without intervals; where it has none, the frozen bundle's recall@10 is 0.0000 and the state's 0.0386.
+
+On the other events the state is lower: 0.0284 against 0.0299 on Musical_Instruments, and on Video_Games, where every result is exploratory, 0.0105 against 0.0499. On Video_Games the state and a bundle rebuilt every 7 days reach about the same recall@10 over all events, 0.0375 and 0.0381; the state is higher on the events whose item has no train event and the rebuilt bundle on the others. The state also costs capacity: on a workload that requests, then writes, the Video_Games test events in time order with the cache off, the highest rate with p99 ≤ 50 ms and at most 1% of the recommendations degraded is 150 recommend requests/s with it and 300 without.
+
+## What was compared
+
+The data are Amazon Reviews 2023 ([Hou et al., 2024](https://arxiv.org/abs/2403.03952)), 5-core, with the timestamp split; the test period runs from July 2022 to September 2023. Musical_Instruments has 42,595 test events and Video_Games 43,249.
+
+In each category the bundle B1 holds ALS item vectors fitted on the train split only, a co-occurrence table and a popularity list counted from train events, and a logistic-regression ranker over six features. The stream state is read at each request's time from the events before it. It holds each item's count of events in a window, 30 days for Musical_Instruments and 14 for Video_Games, chosen on the validation split, and the 100 items with the highest counts. It also holds co-occurrence rows, which pair each event with the user's at most 5 latest events, and gives the ranker two features: `window_count` from an item's count and `item_age` from the days since its first event.
+
+The conditions build up from the frozen bundle:
+
+- **F0** is B1 as trained.
+- **S1** takes its popular items from the state, and **S2** its co-occurrence rows as well.
+- **S3a** and **S3** add a ranker retrained on the validation split on features from the state: S3a with B1's six features, S3 with `window_count` and `item_age` as well.
+- **R7** and **R30** rebuild B1 every 7 or 30 days from every event before the rebuild, keeping B1's ranker.
+- A **popularity reference** ranks every item by its count in the window.
+
+Each condition sends one request per test event through the pipeline in process, with every stage budget off and MMR included, and scores recall@10 of the event's item over the whole catalog, the user's history left out.
+
+Video_Games' test split had been used in an earlier milestone and for 18 exploratory configurations, with figures per stratum of the test events, before the registration, so its results are exploratory. Musical_Instruments was chosen as the confirmatory category by a rule fixed before any of its files was read, after the source's 5-core statistics page had been seen. Before its one read, its test file had been read only for its item and user IDs, by the bundle builds, and for its earliest event time, by two tests; none of its test events had been a request, or a label for a ranker or for a choice. H1, the primary hypothesis, is that S3's recall@10 there is higher than F0's. It is confirmed if the 95% percentile interval of the mean difference, from 1,000 paired resamples of users, lies above 0; users are resampled because a user's test events share a history. The [registration](https://github.com/sHyanorn/recserve/blob/2286f5ab54c71e8147c46dde7859e6765f8a82da/docs/registration/m8-freshness.md) was committed before any run it governs and has not changed since.
+
+## The registered result
+
+On Musical_Instruments' 42,595 test events, S3's recall@10 is 0.0317 and F0's 0.0200. The difference, +0.0117, has an interval over users of +0.0096 to +0.0137, so H1 is confirmed. The interval over events, reported beside it and not used, is +0.0102 to +0.0131.
+
+Against rebuilding, in comparisons the registration lists as descriptive, the state is ahead on Musical_Instruments. R7 scores 0.0242 and R30 0.0231; S3 − R7 is +0.0075 (+0.0056 to +0.0094) and S3 − R30 +0.0086 (+0.0067 to +0.0105), with intervals over users here and below. The registered combination, S3 on bundles rebuilt every 30 days (S3+R30), scores 0.0327; S3+R30 − S3 is +0.0010 (−0.0003 to +0.0022).
+
+## Where the frozen bundle scores zero
+
+The registration asks for every row's recall@10 on the events whose item has at least one train event and on the others, as levels without intervals. The split therefore shows where the levels differ and tests none of the differences. On Musical_Instruments, 13,986 test events, 33%, have an item without a train event, and 28,609 an item with one.
+
+| Condition | All | Item with a train event | Item without |
+|---|---:|---:|---:|
+| F0, frozen | 0.0200 | 0.0299 | 0.0000 |
+| S1, stream popularity | 0.0186 | 0.0278 | 0.0000 |
+| S2, plus stream co-occurrence | 0.0197 | 0.0294 | 0.0000 |
+| S3a, plus retrained ranker | 0.0237 | 0.0307 | 0.0092 |
+| S3, plus recency features | 0.0317 | 0.0284 | 0.0386 |
+| R7, rebuilt every 7 days | 0.0242 | 0.0317 | 0.0089 |
+| R30, rebuilt every 30 days | 0.0231 | 0.0311 | 0.0066 |
+| Popularity reference | 0.0155 | 0.0077 | 0.0315 |
+
+The zero follows from the code. The build gives an item without train events a zero vector and counts the co-occurrence table and the popularity list from train events, so the item is in none of them. A request's candidates are the union of vector search, co-occurrence and popularity, and the shards leave out zero vectors; the ranker and MMR only order and pick among the candidates. The frozen bundle cannot recommend such an item.
+
+On Musical_Instruments the stream sources alone leave those events at 0.0000: with the state's popular items (S1) and also its co-occurrence rows (S2) in front of B1's ranker, both score 0.0000 there. A ranker retrained on the state's features reaches 0.0092, and with the recency features 0.0386. The decision on these features, made before the runs, gives the reason for retraining: "Fresh sources change what `popular_score` and `cooc_score` mean to a ranker trained on frozen tables." Over all events, the registered descriptive steps, each with an interval that excludes 0, are S1 − F0 −0.0014 (−0.0020 to −0.0008), S2 − S1 +0.0011 (+0.0006 to +0.0016), S3a − S2 +0.0039 (+0.0031 to +0.0048) and S3 − S3a +0.0081 (+0.0062 to +0.0099).
+
+On the events whose item has a train event, S3 scores 0.0284, below F0's 0.0299, while the bundle rebuilt every 7 days scores above the frozen bundle on both groups, 0.0317 and 0.0089.
+
+## On Video_Games, exploratory
+
+Every figure in this section is exploratory. On Video_Games, 26,158 test events, 60%, have an item without a train event, and 17,091 an item with one.
+
+| Condition | All | Item with a train event | Item without |
+|---|---:|---:|---:|
+| F0, frozen | 0.0197 | 0.0499 | 0.0000 |
+| S1, stream popularity | 0.0247 | 0.0439 | 0.0122 |
+| S2, plus stream co-occurrence | 0.0298 | 0.0500 | 0.0166 |
+| S3a, plus retrained ranker | 0.0431 | 0.0150 | 0.0615 |
+| S3, plus recency features | 0.0375 | 0.0105 | 0.0551 |
+| R7, rebuilt every 7 days | 0.0381 | 0.0557 | 0.0266 |
+| R30, rebuilt every 30 days | 0.0355 | 0.0563 | 0.0219 |
+| Popularity reference | 0.0320 | 0.0148 | 0.0433 |
+
+S3 − F0 is +0.0178 (+0.0152 to +0.0202). On the events whose item has a train event S3 scores 0.0105 and F0 0.0499, against 0.0284 and 0.0299 on Musical_Instruments, and the fall comes with the retrained rankers: S2 scores 0.0500 there and S3a 0.0150.
+
+Over all events S3 and R7 are close, 0.0375 and 0.0381, and S3 − R7 is −0.0006 (−0.0035 to +0.0019), an interval that includes 0. R7 is higher on the events whose item has a train event, 0.0557 against S3's 0.0105, and S3 on the others, 0.0551 against 0.0266. The popularity reference alone, at 0.0320, is above F0's 0.0197.
+
+Two parts of the state go the other way here. The stream's popularity alone, S1 − F0, is +0.0050, and the two recency features, S3 − S3a, −0.0057, both exploratory, with intervals that exclude 0. On Musical_Instruments the same steps are registered descriptive results of −0.0014 and +0.0081.
+
+## What the state costs in serving
+
+The cost was measured under a protocol committed before its runs, with no pass line, on one boot of one cloud VM with 4 vCPUs, the load generator on one CPU and every service on the other three. One group serves Video_Games' B1 and keeps no state. The other serves S3's bundle with a 14-day window, and its gateway reads the events topic to keep the state. The workload asks for each Video_Games test event's recommendations, then writes the event, in time order, with the cache off; each group runs three times at each rate.
+
+The headline is the highest rate at which each of the three runs is valid and not flagged for noise, with p99 ≤ 50 ms and at most 1% of the recommendations degraded: 150 recommend requests/s with the stream state, 300 without, each found to the nearest 50 by the protocol's bisection. With it, at 100, 200, 400 and 800 recommend requests/s, the gateway's median CPU per recommendation is 1.79 to 1.91 times as high and its median resident memory before load 215 to 246 MB higher.
+
+A gate run before these compared the gateway with the pipeline in process on the group with the state. In compose, it answered test events 0 to 999 on the preload, 2,000 to 2,999 after 2,000 writes and 3,000 to 3,999 after a swap away and back. Every answer held the items of the pipeline in process in the same order, and none was degraded.
+
+## Limits
+
+- **One read of one category.** The confirmatory result is Musical_Instruments' one test read, on bundles each trained once; the intervals resample the users of that read.
+- **Descriptive and exploratory.** The split has no intervals, and every Video_Games figure is exploratory. Video_Games' second read was stopped by the kernel for memory before any metric and ran once more under an amendment.
+- **Offline.** The quality figures come from the pipeline in process, one request per logged test event, scored on that event's item.
+- **One boot.** The serving figures come from one boot of one VM, three runs per rate, and are not compared with earlier milestones' figures; they do not predict the capacity of a multi-machine deployment. At 100 recommend requests/s the replicas' CPU per call was higher with the state in every run, on both shards, a measurement anomaly of unknown cause.
+- **What a gateway's state holds.** A gateway that keeps the state keeps every event in its process. Its state misses the events produced before it started that its preload files do not hold, and, without Kafka, the events other gateways receive. User histories have no cap.
+- **Records.** The reads record no environment, and their per-event ranks are not committed; each read's file gives their SHA-256.
+
+## When this does not hold
+
+H1 compares the state with a bundle not updated over the test period. Against a bundle rebuilt every 7 days the state was ahead on Musical_Instruments, a descriptive result, and not distinguishable on Video_Games, an exploratory one. In the split, S3 scores above the frozen bundle only on the events whose item has no train event, an item the frozen bundle cannot recommend. The overall difference weighs the two groups by their shares of the test events: 33% on Musical_Instruments and 60% on Video_Games. Which part of the state helps did not carry from one category to the other.
+
+For these two categories and this pipeline, the evaluation supports a narrow practice. Report a stream state's recall split by whether the target item has a train event. Compare the state with a bundle rebuilt on a schedule as well as with a frozen one. Set the gain against the serving rate it costs, here, on Video_Games' workload with the cache off, 150 recommend requests/s against 300.
