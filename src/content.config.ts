@@ -9,6 +9,13 @@ const text = z.strictObject({ en: z.string().min(1), zh: z.string().min(1) })
 /** A titled paragraph, such as a decision or a challenge. */
 const item = z.strictObject({ title: text, body: text })
 
+/** Article ids, as the glob loader names them: the file name without `.mdx`. */
+const articleIds = new Set(
+  readdirSync('./src/content/articles')
+    .filter((f) => f.endsWith('.mdx'))
+    .map((f) => f.slice(0, -'.mdx'.length)),
+)
+
 /** One file per project; the page follows the eight sections of SPEC §2 (D012). */
 const projects = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/projects' }),
@@ -88,9 +95,17 @@ const projects = defineCollection({
         .min(1),
       // 8. Links
       repo: z.url(),
-      /** A written report of the study, linked under its article on the project
-       * page, in the article list and after the article. */
-      report: z.strictObject({ title: z.string(), url: z.url() }).optional(),
+      /** A written report of the study: linked on the project page, and under
+       * `article`, the study's article, in the list and on its page. */
+      report: z
+        .strictObject({
+          title: z.string(),
+          url: z.url(),
+          article: z.string().refine((id) => articleIds.has(id), {
+            message: 'names no article in src/content/articles',
+          }),
+        })
+        .optional(),
       /** Titles a study gives sections 6 and 7 and the link under section 6,
        * in place of "Key decisions", "Challenges" and "Decision log". */
       headings: z

@@ -76,7 +76,7 @@ const sections = headings.filter((h) => h.depth === 2)
       {
         // One expression, so a page without a report gains no whitespace.
         [
-          project.data.report && (
+          project.data.report?.article === article.id && (
             <p class="report">
               <span>{t(lang, 'report')}</span>
               <a href={project.data.report.url} lang="en">

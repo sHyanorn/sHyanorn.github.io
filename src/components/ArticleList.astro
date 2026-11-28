@@ -45,7 +45,7 @@ const articles = await Promise.all(
                 <span class="english">{t(lang, 'english')}</span>
               )}
             </p>,
-            project.data.report && (
+            project.data.report?.article === article.id && (
               <p class="report">
                 <span>{t(lang, 'report')}</span>
                 <a href={project.data.report.url} lang="en">

@@ -348,7 +348,8 @@
   "repo": "https://github.com/sHyanorn/ope-checks",
   "report": {
     "title": "A Pre-Registered Check of the Off-Policy Evaluation Benchmark on the Open Bandit Dataset",
-    "url": "https://github.com/sHyanorn/ope-checks/blob/d30353fbf75dc1c996569c3d02f3f0dd0c28bfe7/obd/report.pdf"
+    "url": "https://github.com/sHyanorn/ope-checks/blob/d30353fbf75dc1c996569c3d02f3f0dd0c28bfe7/obd/report.pdf",
+    "article": "open-bandit-shortfall"
   },
   "headings": {
     "decisions": {

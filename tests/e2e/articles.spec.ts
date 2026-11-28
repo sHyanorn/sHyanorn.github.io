@@ -117,11 +117,9 @@ const reports = articles
     const project = /^project:\s*["']?([\w-]+)/m.exec(mdx)![1]
     const { report } = JSON.parse(
       readFileSync(`src/content/projects/${project}.json`, 'utf8'),
-    )
-    return {
-      slug,
-      report: report as { title: string; url: string } | undefined,
-    }
+    ) as { report?: { title: string; url: string; article: string } }
+    // A project's report goes with the one article it names.
+    return { slug, report: report?.article === slug ? report : undefined }
   })
 const reported = reports.flatMap(({ slug, report }) =>
   report ? [{ slug, report }] : [],
