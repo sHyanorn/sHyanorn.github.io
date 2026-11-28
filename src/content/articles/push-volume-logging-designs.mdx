@@ -1,0 +1,63 @@
+---
+title: "In a push simulator, none of three logging designs recovered the ordering of push volumes at the reference setting"
+project: push-lab
+date: 2026-11-28
+summary: "In push-lab's simulator (Tier C: one simulated world, 5,000 users, no real-world effect sizes), a registered study asked whether off-policy estimators recover how push volume changes 28-day activity. At the reference setting, none of three logging designs recovers both volume differences, as expected. On daily exploration logs, SMIS, which carries a state across days, reverses the ordering of no pushes and one a day at 6 of 8 settings, all where pushes annoy users."
+kind: note
+math: false
+---
+
+The push-lab project compares push policies in a simulator built from KuaiRand tables, in which sending can annoy users: recent push volume lowers a user's organic visits on later days. The project labels such results Tier C. They can show that one policy beats another across a stated share of assumptions; they cannot give real-world effect sizes. A [registered study](https://github.com/sHyanorn/push-lab/blob/e78890f394f8639453aaaf75eeff4d62ce8743be/docs/METHODS.md) asked whether off-policy estimators that carry a state across days, or logs collected another way, recover the sign of the true difference between push volumes. It ran in one simulated world, over 28 days, on 5,000 users.
+
+At the reference setting, the simulator's truth puts no pushes above one push a day by 0.0129 in active-day share, and two pushes a day 0.0148 below one. None of the three logging designs recovers both differences, as the registration expected at this sample size. On the project's daily exploration logs, a user-week without pushes has probability about 6 × 10⁻⁶. There, SMIS favors one push a day over none at 6 of the 8 settings, every one in which pushes annoy users, the reverse of the truth. At the reference, on logs randomized by week or by user, the estimators that pass validation do not separate either difference.
+
+## Why per-day estimates miss annoyance
+
+A simulated user visits on a day if an organic draw succeeds or a push sent that day is opened. Recent volume lowers the organic probability, with elasticity −ε_v at one push a day; ε_v is an assumption, swept from 0 to 0.1, with 0.05 at the reference. Per-day estimators treat each user-day as a round whose action is the day's send vector, and in the registration's words their weights "cannot see that recent volume lowers later organic visits".
+
+A post hoc analysis of an earlier sweep compared per-day estimates of the volume differences with the truth. At the reference, doubly robust (DR) estimation puts no pushes minus one a day at −0.0044 (−0.0065 to −0.0023), against that sweep's truth of +0.0129 (0.0125 to 0.0133). Across 24 settings on one-at-a-time grids, DR reverses that ordering at 23, all but annoyance 0. The long-horizon study's registration says it was made after the carryover sweep, and cites the 23 of 24.
+
+## The registered study
+
+Four targets run from day 0 with uniform templates: no pushes, one push a day at the user's best slot, that policy on a seeded half of user-days, and pushes at the two best slots. A target's value is its mean active-day share per user-day over the 28 days. The primary quantities are no pushes minus one a day and two a day minus one; their truth is the mean of 200 paired differences from online runs, with exact values in the no-carryover control.
+
+Three logging designs run on the same users. E1 is the project's exploration policy: each day it sends at the user's best slot with probability 0.775 and at each other slot with probability 0.075, one push a day in expectation. E2 draws each user's target uniformly at the start of every week. E3 is a four-arm A/B test, one target per user for all 28 days.
+
+The primary estimators are SMIS and FQE on E1, PDIS-week, SMIS-week and FQE-week on E2, and arm means on E3. PDIS multiplies the weights of all rounds so far (Precup, Sutton and Singh 2000). SMIS, state-marginalized importance sampling, scales each round's weight by an estimated ratio of the target's share of users in the round's state to the logs' share; the project implements it after [Xie, Ma and Wang (2019)](https://arxiv.org/abs/1906.03393). Its primary state, S0, holds the user's deliveries, opens and active days over the previous 7 days, which SMIS bins into 60 states. FQE, fitted Q evaluation, fits the value of each round by regression, backwards from the last round, after [Le, Voloshin and Yue (2019)](https://arxiv.org/abs/1903.08738). Arm means average each target's reward over the users of its arm.
+
+An estimate is validated when its bias interval over log seeds contains 0 and, at the reference with 50 logs, the Wilson interval of its coverage contains 0.95. Its direction is correct or reversed when the intervals of its mean over log seeds and of the truth both exclude 0, with the same or opposite signs. Separation is the share of logs whose estimate lies on the truth's side of 0 by more than 1.96 standard deviations over log seeds. A design recovers the ordering if one of its primary estimators is validated, has the correct direction and separates in at least 0.8 of logs, for both differences. First came an implementation check: PDIS-week and arm means are unbiased by construction, and if any of their 12 bias intervals in the control and at the reference excluded 0, no result would be interpreted.
+
+The registration records what came before it. A prototype on synthetic inputs, with no KuaiRand user and no setting of this design, led to three choices, among them adding E3. A later entry, written after the registration and before any run, moved the implementation check from normal to Student t quantiles. With normal quantiles and 10 logs in the control, it failed about 13% of unbiased simulated runs of the summary code; with t quantiles, about 4.9%. The registration also wrote down its expectation: no design would recover the ordering at this sample size, "which is itself a finding".
+
+## Logs that almost never hold the target's week
+
+Under E1, a user-day sends nothing with probability about 0.18 and sends at exactly the two best slots with probability about 0.05. A user-week of no pushes then has probability about 6 × 10⁻⁶, and a week of two pushes a day about 8 × 10⁻¹⁰, so the E1 logs hold almost none. In the registration's words, estimators on E1 "must extrapolate to those targets; E2 and E3 log them." By the project's methods, SMIS is consistent when the state holds everything that carries over and every action the target takes in a state is logged there.
+
+## Results at the reference
+
+All 12 intervals of the implementation check contain 0, so the results are read. At the reference no design recovers the ordering:
+
+- **E1, daily exploration.** SMIS reverses no pushes minus one a day and is not validated for two a day minus one (under-coverage). FQE is not validated for the first (bias, under-coverage) and reverses the second.
+- **E2, weekly arms.** PDIS-week and SMIS-week are validated and do not separate either difference. FQE-week has the correct direction for both and is not validated (bias for both, under-coverage for two a day).
+- **E3, four-arm A/B test.** Arm means are validated and do not separate either difference, with separation 0.28 and 0.52.
+
+E3 is the plain A/B test, in the registration's words "the answer a long-horizon estimator should match". Its separation stays below the 0.8 the label needs. Projected to all 27,285 users of the simulated population, a descriptive figure fixed in advance, the half-width of its interval for either difference is about 0.007.
+
+## Away from the reference
+
+The other seven settings are the no-carryover control and six that change one parameter from the reference: annoyance elasticities of 0, 0.025, 0.075 and 0.1, and fatigue half-lives of 3 and 14 days. Each has 10 logs, and validation there reads the bias interval alone. On E1, SMIS reverses no pushes against one a day at 6 of the 8 settings, every one in which pushes annoy users; the two where it does not are the control and annoyance 0. At the reference this label is one of the 12 primary labels; at the other seven settings it is secondary.
+
+S0 and the simulator's annoyance both count recent deliveries, and the 7-day window of S0 is close to the reference fatigue half-life of 7 days, so an estimator could succeed because its state mirrors the simulator. The registration therefore added control states, among them the simulator's own carryover state and decayed volumes at half and twice the right half-life. An estimator "depends on knowing the simulator's memory" if it has a bias interval containing 0 and the correct direction with the simulator's own state, and with none of S0 and the two wrong half-lives. No estimator does, at the reference or at either fatigue half-life. This reading applies to SMIS and FQE on E1 and E2 and rests on 10 logs at each setting.
+
+## Limits
+
+- **One simulated world.** The study runs one world on 5,000 users and reads its primary labels at the reference only. It does not show the size or sign of annoyance in a real app.
+- **One parameter at a time.** The six settings besides the control and the reference each change one parameter and rest on 10 logs. With 10 logs the bias interval keeps normal quantiles, under which an unbiased estimator is labelled biased about 8% of the time rather than 5%.
+- **FQE intervals on E1.** They keep the fitted models and resample only users, which leaves fitting noise out. The registration expected them to under-cover and reads a "not validated" for under-coverage alone first as this cause.
+- **One run.** The study ran once, in 3,800.5 s. Whether a full rerun reproduces its results number by number was not checked.
+
+## When this does not hold
+
+The reversal by SMIS on E1 occurs where pushes annoy users. The study does not show the size or sign of annoyance in a real app, so it does not say whether daily exploration logs mislead an estimator there. The 6 × 10⁻⁶ follows from this exploration policy's send probabilities over one week; another policy or horizon gives another probability. State-marginalized weighting is used outside simulation: [Yuan et al. (2022)](https://arxiv.org/abs/2202.03867) apply it, with a reduced and discretized state, to estimate the expected total return of learned notification policies on LinkedIn logs, and test the top performers online. This study runs in a simulator and says nothing about those logs or those results.
+
+In this simulator, for policies that change push volume and logs randomized each user-day, the study supports a narrow practice. Before choosing an estimator, compute from the logging probabilities how often the logs hold the target's sequence over the horizon of the outcome, as this registration did before any run. When that probability is near zero, randomize at that horizon, by week or by user, and check that the sample can separate the expected difference. The study does not show whether it holds on real logs.
