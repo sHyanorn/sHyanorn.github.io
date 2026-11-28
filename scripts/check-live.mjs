@@ -14,6 +14,7 @@ const routes = [
   'about/',
   'articles/',
   'articles/cryptography-held/',
+  'articles/hnsw-what-is-held-fixed/',
   'articles/locking-ends-a-process/',
   'articles/low-pbo-easy-question/',
   'articles/open-bandit-shortfall/',

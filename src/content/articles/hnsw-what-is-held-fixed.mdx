@@ -1,0 +1,91 @@
+---
+title: "Whether HNSW hurts some models more than others depends on what is held fixed"
+project: retrieval-lab
+date: 2026-11-28
+summary: "In a pre-registered study of eight embedding models, HNSW's loss in nDCG@10 depended on the model at equal ef, and not, at a resolution of 0.005, on the six datasets where each graph could be searched to the same neighbour recall of 0.95; the build of the graph alone moved one model's nDCG@10 on one dataset by up to 0.0203 across four builds."
+kind: note
+math: false
+---
+
+Benchmarks rank embedding models with exact search, and a system that serves them at scale searches an approximate index such as an HNSW graph. In retrieval-lab's pre-registered study of eight models, the nDCG@10 that HNSW took from a model depended on the model when every graph was searched with the same parameter, ef 40. Averaged over seven BEIR datasets, the loss ran from 0.0040 to 0.0193, and the registered test separated 19 of the 28 pairs of models. With each graph searched instead at the smallest ef that finds 0.95 of the exact top 10, the test separated no pair on the six datasets where that matching was possible. There the 90% interval of the spread between the models ended at 0.0047, below the 0.005 that the study counts as negligible, and each model lost between 0.0101 and 0.0120. No pair that exact search ordered was reversed.
+
+The registration said in advance what this pattern would mean: the differences at equal ef are differences in neighbour recall, which an operator removes by tuning ef for each model, on these datasets and at the resolution δ. The graph itself added a second result. Each model and dataset has four builds of its graph, which differ only in their random seeds. Searched with the same ef, they moved a model's nDCG@10 on a dataset by 0.005 or more in 15 of 49 cases, by up to 0.0203 across four builds.
+
+The five hypotheses, H1 to H5, are confirmatory; every other result below is exploratory and is marked as such. H5, that fusing with BM25 by RRF at ef 100 removes at least half of the loss, was not supported: it removed 0.24, with a 95% interval of 0.16 to 0.33.
+
+## What was measured
+
+retrieval-lab is a retrieval stack in Go whose BM25, exact dense search and fusion are each accepted against numbers that Pyserini publishes for BEIR. The study ran on it. Its registration was committed before any code or result of the study.
+
+The confirmatory datasets are the seven of the study's BEIR test sets with at least 300 test queries: SciFact, NFCorpus, ArguAna, SCIDOCS, FiQA, Quora and NQ. Every graph is recserve's HNSW; the confirmatory graphs have M 16 and efConstruction 200. Each model and dataset has four confirmatory builds, seeds 1 to 4; each inserts the documents in its own random order and draws its own levels. Each confirmatory graph was searched at 65 values of ef from 10 to 1000.
+
+A model's loss on a dataset is its nDCG@10 under exact search minus that under HNSW, averaged over the queries and the four builds. H1, H2, H3 and H5 are read on the average over the datasets, every dataset weighted alike, as BEIR and MTEB average. A difference below δ = 0.005 counts as negligible. The project fixed that tolerance in its first commit, before any result. For scale, two public runs of BGE-base-en-v1.5 on the same corpora differ by up to 0.0013.
+
+Each comparison of the eight models gets one of three labels:
+
+- **Apart:** some pair differs by a randomization test, Holm-adjusted over the 28 pairs, and by more than δ.
+- **Equivalent:** not apart, and the upper end of the 90% bootstrap interval of the range between the models' losses lies below δ.
+- **Unresolved:** neither.
+
+A bound on the range is stricter than one on each pair, and the plug-in range is biased upward, so the label errs against equivalence. In simulations run before registration, with no true difference between the models, the label came out equivalent in 332 of 400 runs at recall 0.95. With one model apart from the others by exactly δ, it came out equivalent in none of 400.
+
+The labels are read at two operating points:
+
+- **Equal ef:** ef 40 for every model.
+- **Equal neighbour recall:** for each build, the smallest ef whose neighbour recall@10, averaged over the queries, reaches 0.95 and exceeds it by at most 0.01. Neighbour recall@10 is the share of the exact top 10 that the HNSW top 10 holds. A build that overshoots is not matched, and the average runs over the datasets where every model is matched.
+
+No setting of the study was chosen after seeing an HNSW result on the relevance judgements. The design did draw on the project's earlier HNSW runs of BGE-base-en-v1.5: ef 40 sits where they showed losses neither zero nor large, which in the registration's words "makes H1 more likely to be supported than at a setting near exact", and the target 0.95 was set by a precision calculation on them. The ef of a recall operating point comes from neighbour recall, which uses no labels. The target 0.95 sits close to the neighbour recall that ef 40 gave BGE-base-en-v1.5 in the project's earlier HNSW runs, 0.965, so that, in the registration's words, the two hypotheses "compare the same level of recall spent equally and unequally across models."
+
+The question has a direct precedent. [Elliott and Clark](https://arxiv.org/abs/2405.17813) (ICTIR 2024) measured HNSW in hnswlib and faiss against exact search at efSearch 10 and 40. At efSearch 10, models' ranks by average nDCG@10 moved by up to three places (their Table 4). At efSearch 40 they report neighbour recall only (their Table 6). This study tests that kind of observation as differences in loss, with intervals and corrected tests, at their higher setting.
+
+## At equal ef, the models differ
+
+The averaged losses, at ef 40 over the seven datasets and at recall 0.95 over the six where every model is matched:
+
+| Model | Loss at ef 40 | Loss at recall 0.95 | 90% interval at 0.95 |
+|---|---|---|---|
+| BAAI_bge-base-en-v1.5 | 0.0091 | 0.0120 | 0.0105 to 0.0137 |
+| BAAI_bge-large-en-v1.5 | 0.0077 | 0.0114 | 0.0096 to 0.0133 |
+| BAAI_bge-small-en-v1.5 | 0.0080 | 0.0108 | 0.0093 to 0.0124 |
+| Snowflake_snowflake-arctic-embed-m-v1.5 | 0.0193 | 0.0119 | 0.0105 to 0.0133 |
+| intfloat_e5-base-v2 | 0.0083 | 0.0110 | 0.0095 to 0.0128 |
+| mixedbread-ai_mxbai-embed-large-v1 | 0.0048 | 0.0103 | 0.0086 to 0.0122 |
+| sentence-transformers_all-MiniLM-L6-v2 | 0.0044 | 0.0119 | 0.0101 to 0.0138 |
+| thenlper_gte-base | 0.0040 | 0.0101 | 0.0087 to 0.0117 |
+
+The two columns average over different datasets, so a model's two values are not a before and after.
+
+At ef 40 the test separates 19 of the 28 pairs, 8 of them by more than δ. The label is apart, and H1 is supported. The pair furthest apart, Snowflake_snowflake-arctic-embed-m-v1.5 and thenlper_gte-base, differs by 0.0153. At ef 10, the setting of Elliott and Clark's rank changes and exploratory here, the label is also apart, with 21 of 28 pairs separated.
+
+## Matched on neighbour recall, they do not
+
+ArguAna drops out of the recall reading, because seven of the eight models are not matched there at 0.95. In the earlier runs BGE-base-en-v1.5 already found 0.97 of the exact top 10 on ArguAna at ef 10, the lowest value of the grid. The registration calls the target below reach in such a case. The reading at recall 0.95 therefore runs over the other six datasets.
+
+On those six the test separates no pair, and the upper end of the range's 90% interval is 0.0047. The label is equivalent, and H2 is supported. Computed over the same six datasets, the label at ef 40 is still apart, and every model's loss at 0.95 exceeds δ, so the two readings differ only in the operating point. The registration's reading of that combination is that "on these datasets the dependence on the model at equal ef does not survive matching the models on neighbour recall, at the resolution δ."
+
+If so, the registration added, the exact-search leaderboard still orders the models as they are deployed. H3 tests that. On the six datasets exact search orders 21 of the 28 pairs. HNSW at the matched ef reverses none of them and leaves one unordered. Kendall's τ-b between the two orders, reported beside the verdict and not part of it, is 1.00. H3 is supported.
+
+Matching leaves a loss. At recall 0.95 every model loses between 0.0101 and 0.0120, against δ = 0.005. In the exploratory reading at recall 0.99, over six datasets that leave out NQ, every model's averaged loss lies below δ.
+
+## The build of the graph moves single datasets
+
+H4 asked whether, at the recall-0.95 setting, the build of the graph moves nDCG@10 by less than δ. For each model and dataset, the four builds are searched at seed 1's ef, so they differ only in the insertion order and the draw of levels. In 15 of the 49 cells where seed 1 is matched, the range of mean nDCG@10 over the four builds is δ or more, up to 0.0203 for BAAI_bge-small-en-v1.5 on SciFact. At ef 40 it is δ or more in 12 of 49, up to 0.0119. H4 is not supported, and the range of four builds understates the spread of all possible builds.
+
+H1 to H3 are not read from single builds. They average each query's change over the four builds, so they estimate the change expected over random builds, and they read the mean over datasets; their intervals and tests are over queries, with the four builds as "fixed replicates, not a random factor". A comparison on one dataset from one build of each graph averages over neither: here the build alone moved a model's nDCG@10 on a dataset by δ or more in 15 of 49 cells.
+
+## Limits
+
+- **Exploratory results.** Only H1 to H5 are confirmatory. The recall targets other than 0.95, the reading at the closest recall, the labels per dataset and ef 10 are exploratory.
+- **A bound.** Equivalent means not apart, with the upper end of the range's 90% interval below δ. The registration calls it a bound, not a proof of equivalence, and it holds at the resolution δ.
+- **One implementation.** The study covers one HNSW implementation, M 16 in the confirmatory part, corpora of up to 2.7 million documents, English text and these eight models. Other indexes, quantization, other insertion orders and the reasons the models differ are outside it.
+- **No latency.** Equal ef is equal search parameters, not equal cost. At the recall setting each build has its own ef, and the study does not report what that costs.
+- **Sparse judgements.** BEIR's judgements are sparse, and a document nobody judged counts as not relevant.
+- **No archived vectors.** A rerun encodes again, and its graphs and runs differ in detail. The per-query files of the 28,088 HNSW runs are in the repository's release.
+
+## When this does not hold
+
+At 0.95, on the six datasets where it was possible, matching on neighbour recall left no dependence on the model at the resolution δ; at lower targets it did not. At recall 0.90, on the three datasets where every model could be matched (NFCorpus, FiQA and NQ), the label is apart, with 4 of 28 pairs separated. A second reading puts each build at the ef whose recall is closest to the target and averages over all seven datasets. Its label is apart at 0.80, 0.85 and 0.90, with 21, 14 and 8 of 28 pairs separated. At 0.99 every model's loss is below δ, and the registration reads equal losses near zero as saying nothing about whether matching removes a dependence. These readings are exploratory.
+
+The average can also hide a dataset. Per dataset at recall 0.95, also exploratory, Quora's label is apart, with 10 of 28 pairs separated: there, models matched on neighbour recall still lose different amounts. On the small datasets a label per dataset cannot show equivalence.
+
+For these eight models in this HNSW implementation at M 16, on English corpora of up to 2.7 million documents, the study supports a narrow practice. Compare the models with each graph tuned to the same neighbour recall of 0.95, which needs no labels. Average HNSW numbers over several builds before reading a difference on one dataset. Expect the matched models to keep a loss: 0.0101 to 0.0120 in nDCG@10 here. Other HNSW implementations, other indexes and quantized vectors are outside the study, it does not measure what the matched ef cost in latency, and below 0.95 the exploratory readings found the models still apart.
