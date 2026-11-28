@@ -25,7 +25,7 @@ Fixed structure:
 8. GitHub link, a link to each of the project's articles, and its technical report when it has one
 
 ### Articles
-- List page `/articles`: newest first; each entry shows the title, a one-sentence summary, its kind (a note or a paper), the project, the date and the reading time, and below them the technical report it goes with, when there is one
+- List page `/articles`: newest first; each entry shows the title, a summary, its kind (a note or a paper), the project, the date and the reading time, and below them the technical report it goes with, when there is one
 - Article page `/articles/<slug>`: each on one finding that runs against expectation, and a project can have several. It opens with the conclusion, then covers how it was found, the evidence and numbers, the limits, and when the conclusion does not hold
 - Every number can be traced to a file in the project's repository
 - Names its kind and its project at the top, the project linked to its page; the technical report it goes with, when there is one, and the repository link sit below the body
