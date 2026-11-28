@@ -1,0 +1,101 @@
+---
+title: "An estimator closer to the on-policy value can be further from its target"
+project: ope-checks
+date: 2026-11-28
+summary: "Two published estimator comparisons on the Open Bandit Dataset reproduce. With the published code's target and row sampling on All, MIPS (w/ SLOPE) is closer than IPS to the on-policy click rate in 400 of 500 runs and to an unbiased estimate of the evaluated target's own value in 213; with ten-minute blocks and each of the target's probabilities on its own (item, position) pair, in 91 of 500 against that target's own value. On Men's, \"BLUE remains unbiased\" is contradicted at the full size of the data, with the reward model and the target fixed."
+kind: note
+math: false
+---
+
+Off-policy estimators are compared on the Open Bandit Dataset by estimating the click rate of the Bernoulli Thompson sampling (BTS) policy from a uniform random log. Each estimate is scored against `V_on`, the click rate that BTS logged online. The policy being evaluated is built from the published Beta prior of BTS, and an earlier pre-registered study in ope-checks found on its two confirmatory campaigns, All and Women's, that this target is not the policy that produced the BTS log; Men's, its development campaign, entered no verdict. On those two campaigns `V_on` is then the value of another policy. An estimator can come closer to it by erring in the direction of the gap.
+
+A second registered study, `obd_rescore`, scored two published comparisons against `R_IPS` as well as against `V_on`. `R_IPS` is the IPS of the same target on the whole random log, which is unbiased for the value of the target as applied. Both comparisons reproduce, and both depend on the reference:
+
+- **MIPS (w/ SLOPE) against IPS, on All.** With the target as the published code applies it and the published row sampling, MIPS is closer than IPS to `V_on` in 400 of 500 runs and to `R_IPS` in 213. As the code applies it, the target gives 238 of the 240 (item, position) pairs the probability of another pair. With each probability on its own pair and ten-minute blocks, MIPS is closer to `R_IPS` in 91 of 500 runs.
+- **BLUE, on Men's.** The full-data estimate lies 0.000055 below `V_on` and 0.000677 above `R_IPS`. Over 2,000 replicates of ten-minute blocks, the interval of BLUE minus IPS is 0.000107 to 0.000898 and excludes 0. The claim that "BLUE remains unbiased" is therefore contradicted at the full size of the data, with the reward model and the target fixed.
+
+The registration was committed before any code of the published comparisons ran on the dataset and before any estimate, reference or interval of this study was computed from it; its Section 4 lists what was seen and computed before. The labels describe the resampling of each protocol, with the references fixed at their full-data values.
+
+## The reference and the target
+
+The Open Bandit Dataset holds one week of logs from two policies on ZOZOTOWN, uniform random and BTS, in three campaigns: All, Men's and Women's. The benchmark estimates the click rate of BTS from the random log, and `V_on` is the mean click of the whole BTS log. The target is computed from the published prior by Monte Carlo draws, and the [first study](https://github.com/sHyanorn/ope-checks/blob/33ace971eab604073b95900bd858cf4f004b010b/README.md) found on All and Women's that it is not the policy that produced the BTS log.
+
+On a uniform random log, the IPS of a fixed target is unbiased for that target's value. `R_IPS` weights each row of the whole random log by the target's probability of its (item, position) pair over the recorded propensity. On Men's the study also uses its self-normalized form, `R_SNIPS`. Within each protocol's resampling both references stay at their full-data values, as `V_on` does in the published protocols.
+
+The registration put the consequence in one sentence: "an estimator closer to `V_on` can be further from the value of the policy it evaluates."
+
+Each comparison counts the runs in which the claimed estimator is strictly closer to the reference than the other estimator. The label is "holds" if the lower end of the 95% Wilson interval of that share lies above 0.5, "flips" if the lower end of the other estimator's share does, and "undecided" otherwise. With 500 runs, "holds" needs at least 272.
+
+## Reproducing the 80%
+
+Saito and Joachims (2022) report for the All campaign that "MIPS (w/ SLOPE) outperforms IPS in about 80% of the simulation runs." In their protocol, each of 150 runs draws 100,000 rows of the random log with replacement, and an estimator's error is its squared distance from `V_on` divided by that of IPS. Run as published, MIPS (w/ SLOPE) is closer to `V_on` than IPS in 120 of the 150 runs and IPS in 30: p = 0.80, with a 95% Wilson interval of 0.73 to 0.86. The registered tolerance was 0.065, so the share is reproduced.
+
+## Where the code puts the target's probabilities
+
+The published code turns the target's action distribution, items by positions, into 240 actions and numbers item a at position k as 3a + k, positions counted from 0. The logged action is numbered 80k + a. IPS reads the array at the logged action, and MIPS reads it at every action, numbered as the logged actions are, so 238 of the 240 actions get the probability of another (item, position) pair. Only item 0 at the first position and item 79 at the third keep their own. The rows with item 23 at the third position, for example, are weighted by the probability of item 61 at the first, about 0.198 under the prior. From the prior alone, the rearranged distribution puts 0.14, 0.30 and 0.56 of its mass on the three positions, and its total variation distance from the BTS distribution over the 240 pairs is 0.76.
+
+The study evaluates two targets from the same draws in each run. The published target is the distribution as the code applies it, and it carries the replication. The own-pair target puts each probability on its own pair, and it gives the primary label. Their values differ. Averaged over the runs, `R_IPS` is 0.601 of `V_on` on All with the published target and 0.948 with the own-pair target; on Men's 0.770 and 0.891, on Women's 0.775 and 1.005.
+
+## Same runs, two references
+
+Each run is drawn in two ways: 100,000 rows as published, or ten-minute blocks drawn with replacement, about 100,000 rows. The table counts the runs out of 500 in which MIPS (w/ SLOPE) is closer than IPS, with the label. On Men's the column against the target shows `R_IPS` and `R_SNIPS` and their combined label.
+
+| Campaign | Runs drawn as | Target | Against `V_on` | Against the target |
+|---|---|---|---|---|
+| All | rows | published | 400, holds | 213, flips |
+| All | blocks | published | 367, holds | 274, holds |
+| All | rows | own-pair | 16, flips | 52, flips |
+| All | blocks | own-pair | 46, flips | 91, flips |
+| Men's | rows | published | 232, undecided | 354 and 355, holds |
+| Men's | blocks | published | 227, flips | 356 and 357, holds |
+| Men's | rows | own-pair | 9, flips | 81 and 54, flips |
+| Men's | blocks | own-pair | 57, flips | 160 and 135, flips |
+| Women's | rows | published | 274, holds | 365, holds |
+| Women's | blocks | published | 259, undecided | 353, holds |
+| Women's | rows | own-pair | 42, flips | 39, flips |
+| Women's | blocks | own-pair | 88, flips | 84, flips |
+
+The first row is the published protocol, extended from 150 runs to 500. Against `V_on` it holds, with 400 of 500, and against the target it flips, with 213. The mean errors over its runs, divided by `V_on`, place the two estimators. Against `R_IPS`, MIPS (w/ SLOPE) is 0.065 above and IPS 0.004 above. Against `V_on` both are below, by 0.334 and 0.395. IPS lands near the value of the target it evaluates, and MIPS lands above it, on the side of `V_on`. The study reads such a pair of labels narrowly: it "shows that the published comparison depends on the reference. It does not show that MIPS (w/ SLOPE) is worse in general."
+
+That pattern does not repeat across the table. With the published target, MIPS holds against the target on Men's and Women's in both arms and on All with blocks. On Men's it is undecided with rows and flips with blocks against `V_on`, and holds against the target. Of the six rows with the published target, the published protocol is the only one where the reference turns "holds" into "flips".
+
+## With each probability on its own pair
+
+With the own-pair target, MIPS (w/ SLOPE) flips against both references on every campaign and with both ways of drawing runs. The primary cell is All, blocks, own-pair target, against `R_IPS`: MIPS is closer in 91 of 500 runs and IPS in 409, a share of 0.818 for IPS with a 95% interval of 0.782 to 0.849. On All with rows, the mean errors divided by `V_on` are −0.210 for MIPS and 0.0005 for IPS against `R_IPS`, and −0.263 and −0.052 against `V_on`.
+
+Before any MIPS estimate was computed, the registration noted that the spread of IPS in runs of 100,000 rows was larger than the distance between IPS and `V_on` on All. From that it had allowed that the published 80% "may hold against both references."
+
+Between the published protocol and the primary cell, the target, the way runs are drawn and the reference all change. The registration attributes no change of label to the reference or to the resampling unit, and neither does this note.
+
+## BLUE on Men's
+
+Jeunen (2025) proposes BLUE, which on the Open Bandit Dataset combines "three (asymptotically) unbiased but complementary estimators": beta-IPS, SNIPS and DR. The paper reports for the Men's campaign that "BLUE remains unbiased, but with significantly reduced variance", and that BLUE "leverages the covariance structure" to raise its estimate and "bring it closer to V(π)". On Men's, the notebook's V(π) equals `V_on` in every printed digit. The published result is one estimate per estimator on the whole random log of Men's.
+
+The study reproduces it: IPS, SNIPS, beta-IPS, DR, DM and `V_on` equal the notebook's printed values, and BLUE differs from its printed value by 1.9e-15. The full-data estimates on Men's:
+
+| BLUE | IPS | SNIPS | beta-IPS | DR | DM | `V_on` |
+|---|---|---|---|---|---|---|
+| 0.0066877 | 0.0060110 | 0.0061273 | 0.0061520 | 0.0061190 | 0.0051271 | 0.0067427 |
+
+On the full data IPS is `R_IPS`, and `R_IPS` is 0.891 of `V_on`. BLUE is closer to `V_on` than each of the five other estimates, as published: 0.000055 below it. It is also 0.000677 above `R_IPS`. In the 2,000 replicates of ten-minute blocks, the reward model and the target stay as fitted on the full data. Against `V_on`, BLUE is closer than IPS in 1,777 replicates and holds against all five estimators. Against `R_IPS` it is closer than IPS in 424 and flips, and against `R_SNIPS` in 618, also flips. Section 4 of the registration had expected exactly these two labels on Men's before the run.
+
+The primary label tests the first half of the claim. IPS is unbiased for the target's value, so if BLUE were unbiased, BLUE minus IPS would have expectation 0. Its interval over the replicates, from the 2.5th to the 97.5th percentile, is 0.000107 to 0.000898 and excludes 0: "contradicted". In the study's words, this "means that `BLUE - IPS` lies away from 0 at the 95% level of this resampling at the full size of the data, with the reward model and the target fixed. An asymptotic statement is not tested."
+
+On All and Women's the intervals, −0.000441 to 0.000585 and −0.000165 to 0.000362, contain 0, and the label is "not contradicted", which "does not show that BLUE is unbiased." There the distance labels flip against both references. The half of the claim on reduced variance has no label.
+
+## Limits
+
+- **One resampling.** The labels describe the resampling of each protocol, with the references fixed at their full-data values. How they would change with another week of logs is not estimated.
+- **The reference has its own error.** `R_IPS` differs from the value of the target by its sampling error, common to all estimators.
+- **A reward model fitted once.** For BLUE the reward model is fitted once on the full data, and replicates do not include the variation of its fit.
+- **Ten-minute blocks.** Intervals and block runs rest on them.
+- **All and Men's overlap.** All's prior holds all 34 parameter pairs of Men's in the same order; the files hold no common item identifier, so that All is not independent of Men's is an inference.
+- **No published numbers elsewhere.** No published number exists for the MIPS comparison on Men's and Women's or for BLUE on All and Women's; BLUE's replicates are this study's.
+- **Block runs vary in size.** Block runs vary in size around 100,000 rows, and IPS on them is unbiased for `R_IPS` only up to the bias of a ratio.
+- **What has no label.** The variance half of BLUE's claim and the part of the MIPS claim on the other estimators have no label. The other published comparisons on this dataset that the registration lists were not assessed.
+
+## When this does not hold
+
+Scoring estimators against `V_on` assumes that it is the value of the policy each of them evaluates. On All and Women's that fails for the target built from the published prior. Nothing here shows that MIPS (w/ SLOPE) or BLUE is a worse estimator in general.
+
+For a benchmark of off-policy estimators, the check is short. Confirm that the evaluated target is the policy behind the on-policy value. On a uniform random log, also score every estimate against the target's own IPS on the whole log, and report both. Check that the target's probabilities are indexed as the logged actions are: on All, applying them to their own pairs moves `R_IPS` from 0.601 to 0.948 of `V_on`.

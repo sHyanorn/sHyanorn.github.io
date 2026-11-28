@@ -13,6 +13,7 @@ const routes = [
   '',
   'about/',
   'articles/',
+  'articles/closer-to-the-on-policy-value/',
   'articles/cryptography-held/',
   'articles/hnsw-what-is-held-fixed/',
   'articles/locking-ends-a-process/',
