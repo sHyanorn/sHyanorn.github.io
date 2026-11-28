@@ -1,0 +1,64 @@
+---
+title: "Recently sent templates completed less often, but the value of penalizing them was not detected"
+project: push-lab
+date: 2026-11-28
+summary: "On Duolingo's randomized practice-reminder logs, the offline results of Yancey and Settles (2020) replicate for 8 of 8 policies, and in a descriptive fit a template sent within 1.5 days completes 1.4% (0.4% to 2.4%) less often than one not in the history. Given the logged histories, the project's template bandit beats uniform choice by 0.00174 (0.00126 to 0.00221) in two-hour completion per notification; its recency penalty adds +0.00029 (−0.00002 to 0.00061), no detectable difference."
+kind: note
+math: false
+---
+
+Duolingo has published a log of its practice reminders in which each notification's template was drawn uniformly from the templates eligible for it. Before reading any row, push-lab registered three questions on these logs: whether the offline results of the paper that released them replicate, how completion depends on the days since a template was last sent, and what the project's template bandit is worth. Because the choice was randomized, the value of one notification under a template policy, given the logged histories, is a randomized comparison, which the project labels Tier A.
+
+The paper's results replicate for 8 of 8 policies. The data show the effect that the paper's recency penalty is built on. In a descriptive fit, a template sent within 1.5 days completes 1.4% (0.4% to 2.4%) less often than one not in the history, and the recency weight fitted in the paper's form, 0.0132 (0.0050 to 0.0213), is consistent with the paper's 0.017. The project's template bandit beats uniform choice by 0.00174 (0.00126 to 0.00221) in two-hour completion per notification. Its recency penalty adds +0.00029 (−0.00002 to 0.00061), which the registered test reads as no detectable difference. Both 0 and the 0.0002 expected before the run lie inside that interval.
+
+## The logs
+
+The data are the version of their logs that [Yancey and Settles (2020)](https://doi.org/10.1145/3394486.3403351) made available on [Harvard Dataverse](https://doi.org/10.7910/DVN/23ZWVI), under CC BY-NC 4.0: 87,665,839 training rows and 114,486,159 test rows. A row is one notification. It holds the time, the interface language, the eligible templates (letters A to L), the templates sent to the user over the prior 30 days, the template sent, and the reward: whether a session was completed within two hours. The paper's data held a user id; the released files do not. The logs span 33 days, 18 of them test days, where the paper gives 34 and 19 and the dataset's readme 35.
+
+Before the registration, the project had seen the paper's results, the dataset's readme and metadata, and the schema of the first training file; no row value had been read. A logging check ran first. For each template it divides the rounds that chose it by the count uniform choice predicts; had the conservative interval of any template's ratio lain wholly outside 0.995 to 1.005, no result would have been read. None did. Template I is never eligible, and C only in rounds where it is the only eligible template.
+
+Without a user id, a user's rows cannot be resampled together. Within a day, standard errors are inflated by a factor computed from how many of a user's earlier notifications fell on the same day. Across days, a conservative standard error holds for any correlation between days, such as a user's rows on different days, and every decision uses it. It is wider, by up to the square root of the number of days, than one that treats days as independent; the methods call this "the price of having no user id".
+
+## The paper's results replicate
+
+The first question scores eight of the paper's policies, each against its uniform baseline, on the test rounds by IPS, with arm scores from the training rounds. A row replicates if the paper's lift lies inside the conservative 95% interval of the lift measured here. The mean test reward is 0.12950, against the paper's 0.1295, and all eight rows replicate. Among them is the paper's best policy, scored by template and interface language with a recency penalty, at 0.1320 in the paper.
+
+## Recency in the logs
+
+The second question asks how a template's completion depends on the days since it was last sent to the user. Uniform choice lets each round compare templates on one user. Suppose completion is a round's common level times a factor of the template's own. Because the template was drawn uniformly, which template a completed round had chosen then depends on the templates' own factors only, and the common level, which carries the user, the language, the time and the history, cancels. Each completed round thus compares its eligible templates on one user at one moment, each with its own recency. The model assumes that a template's effect is a fixed multiple of completion within every round. The fits use the 25,181,164 completed rounds with more than one eligible template. Two changes to the registration were recorded before the run: templates never compared in these rounds, here C and I, get no parameter of their own, and the standard error of γ in the paper's form is the larger of two computations. An earlier run failed after both passes, because the parameter of a template never eligible in these rounds made the Hessian singular.
+
+In the paper's form, a template last sent d days ago has its term lowered by γ × 0.5^(d/h). The fit gives γ̂ = 0.0132, with a conservative interval of 0.0050 to 0.0213, so the paper's γ = 0.017 is consistent with these data. The half-life ĥ is 10.9 days, from 1.4 to 88.5, so it is not determined. The paper chose its half-life of 15 days by a guess from earlier A/B tests and then grid-searched γ given it. "Consistent" means that the data show a penalty of that size, not that 0.017 is the best weight for a policy.
+
+A descriptive curve, with one parameter for each band of days, puts numbers on the effect. A template last sent within 1.5 days completes 1.4% less often (0.4% to 2.4%) than one not in the history. The estimates for older showings lie between −1.2% and −0.5%, with intervals that contain 0 beyond 2.5 days.
+
+## Penalizing recency
+
+The third question scores three of the project's policies, each a distribution over the eligible templates:
+
+- **U** picks uniformly.
+- **RD**, the paper's recovering difference softmax, scores each template by how much more often, in relative terms, the rounds that chose it completed than the rounds where it was eligible and not chosen. It subtracts a recency penalty of 0.017 × 0.5^(d/15) for a template sent d days ago and samples by a softmax at temperature 0.005.
+- **D0** is RD without the penalty.
+
+Scores come once from the training rounds, each template's two means shrunk toward its mean reward by a prior strength of 64,517. Each comparison is by IPS on the same test rounds, two-sided at level 0.025 (Bonferroni over the two) with the conservative standard error; the intervals given are conservative 95% intervals.
+
+RD − U is +0.00174 (0.00126 to 0.00221, p = 7.8 × 10⁻¹³): RD better, with an estimate positive and below 0.0021, as expected before the run. RD − D0 is +0.00029 (−0.00002 to 0.00061, p = 0.065): no detectable difference. The registration had expected RD − D0 near 0.0002, the gain of the paper's recency penalty at argmax (its Table 6: 0.1320 against 0.1318). Both 0 and 0.0002 lie inside the interval.
+
+In the project's simulator, the same two policies, compared on opens per simulated user, carry the registered label "depends on the setting" and show no detectable effect on average; that result is Tier C.
+
+## Why the paper expected these logs to understate the penalty
+
+The paper judged its offline gain from the penalty "likely an underestimate" of the gain in production. It notes that in its uniform test data a template's recency and score are uncorrelated, while under the bandit high-scoring templates are likely to have been sent recently, a feedback effect that "is not corrected for in our offline evaluation setup". It takes its policy that always reuses the last template, which loses 0.5% against uniform choice, as an idea of how important the penalty is in production. Its footnote 8 adds that γ may be underestimated for the same reason: "But, subsequent production A/B tests showed that increasing γ even to as much as 3.4 did not significantly impact business metrics." The project's methods state the limit without its direction: a deployed policy's own choices would change later histories, for RD the recency of its favourite templates, which these logs cannot show.
+
+## Limits
+
+- **One notification.** Tier A here is the value of one notification under a template policy, given the logged histories. It says nothing about a policy as deployed, about fatigue from volume or long-term effects, or about push outside these logs.
+- **Intervals without a user id.** They are conservative across days and approximate within a day. The within-day factor assumes rows of equal variance and can understate the inflation for IPS terms, whose weights grow with the number of eligible templates.
+- **Uniform logged choice.** Every result rests on it; the logging check found no template whose interval lay wholly outside 0.995 to 1.005.
+- **The same kind of comparison on OBD.** IPS on the uniform logs of the Open Bandit Dataset (OBD) is the same kind of comparison, and the project's methods name that check among the limits of the first and third questions. On the full Men's campaign of OBD, IPS and DR fall below the deployed policy's click rate under the registered intervals. The target there is BTS (Bernoulli Thompson sampling) with its fixed prior, which the deployed BTS was not, and the registered intervals resample impressions, which are not independent in those logs; these data do not show where the gap comes from. On the All and Women's campaigns no shortfall is shown.
+- **Not exactly the paper's data.** The released logs span 33 days and 18 test days, against the paper's 34 and 19, and hold no user id.
+
+## When this does not hold
+
+On these logs, an effect of recency on completion that the data resolve did not give a detectable value to the policy that penalizes it, under the registered test. That reading is limited to one notification given histories drawn by uniform choice. In a deployed bandit, which sends its favourite templates often, recency and score are likely correlated, and the paper expects the penalty to matter more there.
+
+For a template bandit evaluated on uniform logs, one notification at a time given the logged histories and without user ids, the study supports a narrow practice. Fit the recency effect within rounds, where uniform choice cancels what a round's templates share. Report the policy comparison with the gain expected before the run, and keep "not detected" apart from "no effect". These logs cannot test the paper's expectation that a recency penalty is worth more in production than offline.
