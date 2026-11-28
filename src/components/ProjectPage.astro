@@ -18,7 +18,7 @@ interface Props {
 
 const p = Astro.props.project.data
 const lang = toLang(Astro.currentLocale)
-const article = (await publishedArticles()).find(
+const articles = (await publishedArticles()).filter(
   (a) => a.data.project === Astro.props.project.id,
 )
 
@@ -156,7 +156,7 @@ const labels = Object.fromEntries(
 
     <footer class="row links reveal">
       <div class="body">
-        {article && (
+        {articles.map((article) => (
           <p class="article">
             <span>{t(lang, 'article')}</span>
             <a
@@ -166,7 +166,7 @@ const labels = Object.fromEntries(
               {article.data.title}
             </a>
           </p>
-        )}
+        ))}
         {p.report && (
           <p class="article">
             <span>{t(lang, 'report')}</span>
