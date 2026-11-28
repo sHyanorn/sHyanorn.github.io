@@ -1,6 +1,6 @@
 import type { Element, Root } from 'hast'
 import { describe, expect, it } from 'vitest'
-import { rehypeCornerCell } from './table'
+import { rehypeCornerCell, rehypeTableScroll } from './table'
 
 const cell = (tagName: string, text?: string): Element => ({
   type: 'element',
@@ -24,6 +24,33 @@ describe('rehypeCornerCell', () => {
       'td',
       'th',
       'td',
+    ])
+  })
+})
+
+describe('rehypeTableScroll', () => {
+  it('puts each table in a focusable region named by its place', () => {
+    const region = (table: Element, n: number): Element => ({
+      type: 'element',
+      tagName: 'div',
+      properties: {
+        className: ['table-scroll'],
+        tabIndex: 0,
+        role: 'region',
+        ariaLabel: `Table ${n}`,
+      },
+      children: [table],
+    })
+    const first: Element = { ...cell('table'), children: [cell('tr')] }
+    const second: Element = { ...cell('table'), children: [cell('tr')] }
+    const paragraph = cell('p', 'text')
+    const section: Element = { ...cell('section'), children: [second] }
+    const tree: Root = { type: 'root', children: [first, paragraph, section] }
+    rehypeTableScroll()(tree)
+    expect(tree.children).toEqual([
+      region(first, 1),
+      paragraph,
+      { ...cell('section'), children: [region(second, 2)] },
     ])
   })
 })

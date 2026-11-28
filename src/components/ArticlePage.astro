@@ -223,6 +223,12 @@ const sections = headings.filter((h) => h.depth === 2)
     line-height: 1.5;
   }
 
+  /* A table wider than the column scrolls in its own box, so its words and
+     numbers stay whole and the page does not widen. */
+  .prose :global(.table-scroll) {
+    overflow-x: auto;
+  }
+
   .prose :global(table) {
     width: 100%;
     border-collapse: collapse;
@@ -230,12 +236,9 @@ const sections = headings.filter((h) => h.depth === 2)
     font-variant-numeric: tabular-nums;
   }
 
-  /* A word may break where a column of a narrow screen cannot hold it, so
-     a table of four columns does not widen the page. */
   .prose :global(:is(th, td)) {
     padding: var(--space-1) var(--space-1) var(--space-1) 0;
     border-bottom: 1px solid var(--color-line);
-    overflow-wrap: anywhere;
     text-align: left;
     vertical-align: top;
   }

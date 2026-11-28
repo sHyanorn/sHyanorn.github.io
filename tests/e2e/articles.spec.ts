@@ -168,3 +168,33 @@ for (const { slug, report } of reported)
           ).toContainText(report.title)
       })
   }
+
+// A table wider than the column scrolls in its own region: on a narrow phone
+// each number stays on one line, and the keyboard reaches and scrolls the
+// region.
+test.describe('360 px wide', () => {
+  test.use({ viewport: { width: 360, height: 780 } })
+  test('a wide table keeps its numbers whole and scrolls by keyboard', async ({
+    page,
+  }) => {
+    await page.goto(`${BASE}articles/closer-to-the-on-policy-value/`)
+    const region = page.locator('.table-scroll', { hasText: '0.0066877' })
+    const lines = await region.locator('td').evaluateAll((cells) =>
+      cells.map((c) => {
+        const range = document.createRange()
+        range.selectNodeContents(c)
+        return range.getClientRects().length
+      }),
+    )
+    expect(lines).toEqual(Array(7).fill(1))
+    for (let i = 0; i < 100; i++) {
+      if (await region.evaluate((el) => el === document.activeElement)) break
+      await page.keyboard.press('Tab')
+    }
+    await expect(region).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect
+      .poll(() => region.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(0)
+  })
+})
