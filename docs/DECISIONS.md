@@ -118,6 +118,7 @@
 - Rationale: a reader of the feed gets the whole article with no visit to the site, and the feed needs no client JS or build step beyond the pages
 - Alternatives: summaries only in the feed (a reader has to leave the feed reader); KaTeX's HTML with an inline stylesheet (feed readers strip styles)
 - Borrowed: the full-content recipe with the Container API from Astro's RSS guide
+- Amendment 2026-11-28: a project can have more than one article, and its page links each, newest first. A project's report names the article on its study (`report.article` in the project's content file); the article list and that article's page link it, and the project page links it as before. The build fails when `report.article` names no file in `src/content/articles`. Before, the project page linked only the newest article, and every article of a project linked the report
 
 ## D017 Home introduction and About page
 - Date: 2026-11-09

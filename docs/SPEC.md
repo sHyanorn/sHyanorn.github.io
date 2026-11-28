@@ -22,13 +22,13 @@ Fixed structure:
 5. Architecture diagram
 6. Three to five key technical decisions (from each repository's DECISIONS.md); for a pre-registered study, rules from its registration and amendments
 7. Challenges and how they were solved; for a study, its limits
-8. GitHub link, and a link to the project's article when there is one
+8. GitHub link, a link to each of the project's articles, and its technical report when it has one
 
 ### Articles
-- List page `/articles`: newest first; each entry shows the title, a one-sentence summary, its kind (a note or a paper), the project, the date and the reading time, and below them the project's technical report when it has one
-- Article page `/articles/<slug>`: one per project, on one finding that runs against expectation. It opens with the conclusion, then covers how it was found, the evidence and numbers, the limits, and when the conclusion does not hold
+- List page `/articles`: newest first; each entry shows the title, a one-sentence summary, its kind (a note or a paper), the project, the date and the reading time, and below them the technical report it goes with, when there is one
+- Article page `/articles/<slug>`: each on one finding that runs against expectation, and a project can have several. It opens with the conclusion, then covers how it was found, the evidence and numbers, the limits, and when the conclusion does not hold
 - Every number can be traced to a file in the project's repository
-- Names its kind and its project at the top, the project linked to its page; the project's technical report, when it has one, and the repository link sit below the body
+- Names its kind and its project at the top, the project linked to its page; the technical report it goes with, when there is one, and the repository link sit below the body
 - English only. In the Chinese version the interface is translated, the body stays in English with `lang="en"`, and the list marks articles as English
 - Published on this site only, with a full-text RSS feed at `/rss.xml`
 
