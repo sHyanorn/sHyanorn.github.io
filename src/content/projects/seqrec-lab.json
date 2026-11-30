@@ -2,8 +2,8 @@
   "title": "seqrec-lab",
   "order": 4,
   "summary": {
-    "en": "A pre-registered study of Transformer sequential recommenders, SASRec, BERT4Rec and gSASRec, with equal tuning budgets, five to ten seeds per arm and full-ranking evaluation on one rented consumer GPU. On MovieLens-1M, Video_Games and Steam, SASRec with full cross-entropy is ahead of BERT4Rec and gSASRec, and SASRec with BCE and one negative trails it by more than 2%. MovieLens-1M's test targets had been read for anchor checks before its final runs. MovieLens-20M has no results yet.",
-    "zh": "对 Transformer 序列推荐模型 SASRec、BERT4Rec 和 gSASRec 的预注册研究：各组调参预算相同，每组 5 到 10 个种子，在全部物品上排序评测，在一块租用的消费级 GPU 上进行。在 MovieLens-1M、Video_Games 和 Steam 上，用完整交叉熵训练的 SASRec 领先 BERT4Rec 和 gSASRec，用 BCE 加一个负样本训练的 SASRec 比它低 2% 以上。MovieLens-1M 的测试目标在正式运行之前已被锚点检查读过。MovieLens-20M 还没有结果。"
+    "en": "A pre-registered study of Transformer sequential recommenders, SASRec, BERT4Rec and gSASRec, with equal tuning budgets, five to ten seeds per arm and full-ranking evaluation on one rented consumer GPU. On MovieLens-1M, Video_Games and Steam, SASRec with full cross-entropy is ahead of BERT4Rec and gSASRec, and SASRec with BCE and one negative trails it by more than 2%. MovieLens-1M's test targets had been read for anchor checks before its final runs. MovieLens-20M was dropped for cost before any tuning trial or final run on it.",
+    "zh": "对 Transformer 序列推荐模型 SASRec、BERT4Rec 和 gSASRec 的预注册研究：各组调参预算相同，每组 5 到 10 个种子，在全部物品上排序评测，在一块租用的消费级 GPU 上进行。在 MovieLens-1M、Video_Games 和 Steam 上，用完整交叉熵训练的 SASRec 领先 BERT4Rec 和 gSASRec，用 BCE 加一个负样本训练的 SASRec 比它低 2% 以上。MovieLens-1M 的测试目标在正式运行之前已被锚点检查读过。MovieLens-20M 出于成本考虑，在任何调参试验和正式运行之前就被移出了研究。"
   },
   "tags": [
     {
@@ -111,15 +111,15 @@
       }
     ],
     "note": {
-      "en": "Differences are between the means over seeds of log test NDCG@10, shown as relative differences with 95% Welch intervals, on leave-one-out with ten seeds per arm on MovieLens-1M, six on Video_Games and five on Steam. Holm's correction runs over each family's registered size across all four datasets, so a comparison that the missing dataset could still change is pending, and nothing pending is reported as a result. On MovieLens-1M one BERT4Rec seed sets the seed variance, so every directional and equivalence comparison there is labelled underpowered; its test targets were also read twice for each of four arms in the anchor checks before these runs. MovieLens-20M has no results yet.",
-      "zh": "差值是各种子 log 测试 NDCG@10 均值之差，换算成相对差，区间是 95% Welch 区间；留一法，MovieLens-1M 每组 10 个种子，Video_Games 每组 6 个，Steam 每组 5 个。Holm 校正按每个检验族在四个数据集上登记的总数计算，所以剩下的数据集还可能改变的比较记为待定，待定的都不作为结果报告。MovieLens-1M 上一个 BERT4Rec 种子决定了种子方差，所以那里的方向性和等价性比较都标为功效不足；在这批运行之前，锚点检查还给其中四个组各读过两次它的测试目标。MovieLens-20M 还没有结果。"
+      "en": "Differences are between the means over seeds of log test NDCG@10, shown as relative differences with 95% Welch intervals, on leave-one-out with ten seeds per arm on MovieLens-1M, six on Video_Games and five on Steam. Holm's correction keeps each family's registered size over the four registered datasets, and the tests of the dropped MovieLens-20M count as not rejected. On MovieLens-1M one BERT4Rec seed sets the seed variance, so every directional and equivalence comparison there is labelled underpowered; its test targets were also read twice for each of four arms in the anchor checks before these runs.",
+      "zh": "差值是各种子 log 测试 NDCG@10 均值之差，换算成相对差，区间是 95% Welch 区间；留一法，MovieLens-1M 每组 10 个种子，Video_Games 每组 6 个，Steam 每组 5 个。Holm 校正仍按每个检验族在四个登记数据集上的登记总数计算，已移出的 MovieLens-20M 的检验都记为未被拒绝。MovieLens-1M 上一个 BERT4Rec 种子决定了种子方差，所以那里的方向性和等价性比较都标为功效不足；在这批运行之前，锚点检查还给其中四个组各读过两次它的测试目标。"
     },
     "source": {
       "label": {
         "en": "Results",
         "zh": "结果"
       },
-      "url": "https://github.com/sHyanorn/seqrec-lab/blob/9b4694db51c3b0444d0ac05083995d63bd762d76/docs/RESULTS.md"
+      "url": "https://github.com/sHyanorn/seqrec-lab/blob/c385f1ffba796fe6f293bac6e34d382090206800/docs/RESULTS.md"
     }
   },
   "problem": [
@@ -128,16 +128,16 @@
       "zh": "曾有研究报告 BERT4Rec 胜过 SASRec。后来的工作把这个差距的大部分归因于 SASRec 的训练目标（只用一个采样负样本的二元交叉熵）和训练时长，并发现用完整交叉熵训练的 SASRec 在多数数据集上领先。这些研究大多只报告单次训练、调参预算不等或没有说明，并采用留一法划分；而 SASRec 不同运行之间 1% 到 2% 的差别，换个种子就可能分出不同的胜者。"
     },
     {
-      "en": "seqrec-lab reimplements SASRec, BERT4Rec and gSASRec in plain PyTorch and compares five arms on four datasets: SASRec trained with BCE, full cross-entropy, sampled softmax or gBCE, and BERT4Rec, with two floor baselines. Every arm gets the same tuning budget, items are ranked against the full catalogue, and the number of seeds follows a power rule. The study asks which published gaps survive, and what each training objective costs in time to a target quality. Its hypotheses, tests and the 2% smallest effect of interest were frozen before any model was trained on real data.",
-      "zh": "seqrec-lab 用纯 PyTorch 重新实现 SASRec、BERT4Rec 和 gSASRec，在四个数据集上比较五个组：分别用 BCE、完整交叉熵、sampled softmax 和 gBCE 训练的 SASRec，以及 BERT4Rec，另有两个下限基线。各组调参预算相同，在全部物品上排序，种子数按功效规则决定。研究要回答：已发表的差距有哪些站得住，每种训练目标达到目标质量要花多少时间。假设、检验和 2% 的最小关注效应在任何模型用真实数据训练之前就冻结了。"
+      "en": "seqrec-lab reimplements SASRec, BERT4Rec and gSASRec in plain PyTorch and compares five arms on three datasets: SASRec trained with BCE, full cross-entropy, sampled softmax or gBCE, and BERT4Rec, with two floor baselines. Every arm gets the same tuning budget, items are ranked against the full catalogue, and the number of seeds follows a power rule. The study asks which published gaps survive, and what each training objective costs in time to a target quality. Its hypotheses, tests and the 2% smallest effect of interest were frozen before any model was trained on real data.",
+      "zh": "seqrec-lab 用纯 PyTorch 重新实现 SASRec、BERT4Rec 和 gSASRec，在三个数据集上比较五个组：分别用 BCE、完整交叉熵、sampled softmax 和 gBCE 训练的 SASRec，以及 BERT4Rec，另有两个下限基线。各组调参预算相同，在全部物品上排序，种子数按功效规则决定。研究要回答：已发表的差距有哪些站得住，每种训练目标达到目标质量要花多少时间。假设、检验和 2% 的最小关注效应在任何模型用真实数据训练之前就冻结了。"
     },
     {
-      "en": "On the three datasets with results, H1a, that SASRec with full cross-entropy is non-inferior to BERT4Rec, is supported on MovieLens-1M; it is registered on the two MovieLens datasets only. H1b, that SASRec with BCE is more than 2% below the other three, is supported on Video_Games and Steam and pending on MovieLens-1M, where its test against BERT4Rec waits on MovieLens-20M. H2a, that full cross-entropy reaches the target quality first, is supported on MovieLens-1M and Steam and not on Video_Games, where sampled softmax is not separated from it. Of H2b, the clause on BCE is supported on all three, and the clauses expecting sampled softmax and gBCE to match full cross-entropy are not.",
-      "zh": "在已有结果的三个数据集上，H1a（用完整交叉熵训练的 SASRec 不劣于 BERT4Rec）在 MovieLens-1M 上成立，它只在两个 MovieLens 数据集上登记。H1b（用 BCE 训练的 SASRec 比其余三组都低 2% 以上）在 Video_Games 和 Steam 上成立，在 MovieLens-1M 上待定，那里与 BERT4Rec 的检验要等 MovieLens-20M。H2a（完整交叉熵最先达到目标质量）在 MovieLens-1M 和 Steam 上成立，在 Video_Games 上不成立，那里 sampled softmax 和它分不出先后。H2b 中关于 BCE 的部分在三个数据集上都成立，预期 sampled softmax 和 gBCE 与完整交叉熵等价的部分都不成立。"
+      "en": "On the three datasets with results, H1a, that SASRec with full cross-entropy is non-inferior to BERT4Rec, is supported on MovieLens-1M; it is registered on the two MovieLens datasets only. H1b, that SASRec with BCE is more than 2% below the other three, is supported on Video_Games and Steam and not on MovieLens-1M, where its test against BERT4Rec is not rejected. H2a, that full cross-entropy reaches the target quality first, is supported on MovieLens-1M and Steam and not on Video_Games, where sampled softmax is not separated from it. Of H2b, the clause on BCE is supported on all three, and the clauses expecting sampled softmax and gBCE to match full cross-entropy are not.",
+      "zh": "在已有结果的三个数据集上，H1a（用完整交叉熵训练的 SASRec 不劣于 BERT4Rec）在 MovieLens-1M 上成立，它只在两个 MovieLens 数据集上登记。H1b（用 BCE 训练的 SASRec 比其余三组都低 2% 以上）在 Video_Games 和 Steam 上成立，在 MovieLens-1M 上不成立，那里它与 BERT4Rec 的检验没有被拒绝。H2a（完整交叉熵最先达到目标质量）在 MovieLens-1M 和 Steam 上成立，在 Video_Games 上不成立，那里 sampled softmax 和它分不出先后。H2b 中关于 BCE 的部分在三个数据集上都成立，预期 sampled softmax 和 gBCE 与完整交叉熵等价的部分都不成立。"
     },
     {
-      "en": "MovieLens-1M, Video_Games and Steam have their final runs and confirmatory analysis. MovieLens-20M has none yet, and every comparison on it is pending. The efficiency study of where training time goes, and the conditional question on approximate retrieval, have not run.",
-      "zh": "MovieLens-1M、Video_Games 和 Steam 已有正式运行和确认性分析。MovieLens-20M 还没有，它上面的每个比较都待定。关于训练时间花在哪里的效率研究，以及视条件而定的近似检索问题，都还没有做。"
+      "en": "MovieLens-1M, Video_Games and Steam have their final runs and confirmatory analysis. MovieLens-20M, the fourth registered dataset, was dropped for cost before any tuning trial or final run on it. The efficiency study of where training time goes, and the conditional question on approximate retrieval, have not run.",
+      "zh": "MovieLens-1M、Video_Games 和 Steam 已有正式运行和确认性分析。登记的第四个数据集 MovieLens-20M 出于成本考虑，在任何调参试验和正式运行之前就被移出了研究。关于训练时间花在哪里的效率研究，以及视条件而定的近似检索问题，都还没有做。"
     }
   ],
   "architecture": {
