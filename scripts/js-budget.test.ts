@@ -36,9 +36,10 @@ describe('measure', () => {
     reports = Object.fromEntries(list.map((r) => [r.page, r]))
   })
 
-  it('follows static imports and skips dynamic ones', () => {
+  it('follows static and dynamic imports', () => {
     expect(reports['index.html'].files).toEqual([
       '_astro/entry.js',
+      '_astro/later.js',
       '_astro/shared.js',
     ])
   })
@@ -46,7 +47,10 @@ describe('measure', () => {
   it('adds inline scripts and ignores data blocks', () => {
     const inline = gzipSync('console.log("inline")', { level: 9 }).length
     expect(reports['index.html'].bytes).toBe(
-      gz('_astro/entry.js') + gz('_astro/shared.js') + inline,
+      gz('_astro/entry.js') +
+        gz('_astro/later.js') +
+        gz('_astro/shared.js') +
+        inline,
     )
   })
 

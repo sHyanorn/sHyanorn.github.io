@@ -1,5 +1,7 @@
 // Measures the JavaScript each built page loads before any interaction:
-// its scripts, island code and their static imports, gzipped file by file.
+// its scripts, island code and everything they import, gzipped file by file.
+// Dynamic imports count too: the home page loads the WebGL module that way
+// at startup (D015), so a page's total is an upper bound.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, posix, relative, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -58,7 +60,7 @@ export async function measure(dist: string, base = '/'): Promise<PageReport[]> {
       }
     }
 
-    // Follow static imports; dynamic imports load later and are not counted.
+    // Follow static imports, and dynamic ones whose specifier is a literal.
     const seen = new Set<string>()
     const queue = entries.map((url) => toDistPath(url, base))
     while (queue.length) {
@@ -68,8 +70,11 @@ export async function measure(dist: string, base = '/'): Promise<PageReport[]> {
       const code = readFileSync(join(dist, path), 'utf8')
       bytes += gzipped(code)
       for (const imp of parse(code)[0]) {
-        const isStatic = imp.type === 'static' || imp.type === 'reexport-star'
-        if (isStatic && imp.specifier.startsWith('.'))
+        const followed =
+          imp.type === 'static' ||
+          imp.type === 'reexport-star' ||
+          imp.type === 'dynamic'
+        if (followed && imp.specifier?.startsWith('.'))
           queue.push(posix.join(posix.dirname(path), imp.specifier))
       }
     }
