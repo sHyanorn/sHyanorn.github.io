@@ -1,9 +1,11 @@
-// What the home page background costs a slow phone (D015). Runs only with
-// PERF=1: two phone screens, the CPU slowed 4 and 6 times through the Chrome
-// DevTools Protocol, 10 s each. The page reports a hardware renderer, so the
-// animation runs on whatever renderer the browser has, usually a software
-// one in tests, which is the worst case. The loop must hold its pace or stop
-// itself; the blocking time, draws and frame pace are printed for the record.
+// What the home page background costs a slow device with a phone's screen
+// (D015). Runs only with PERF=1: two phone screens with a fine pointer, since
+// a touch screen keeps the gradients, the CPU slowed 4 and 6 times through
+// the Chrome DevTools Protocol, 10 s each. The page reports a hardware
+// renderer, so the animation runs on whatever renderer the browser has,
+// usually a software one in tests, which is the worst case. The loop must
+// hold its pace or stop itself; the blocking time, draws and frame pace are
+// printed for the record.
 import { expect, test } from '@playwright/test'
 import { fakeRenderer, GPU, instrument } from './gl'
 import { BASE } from './site'
@@ -31,8 +33,6 @@ for (const { width, height, deviceScaleFactor } of phones)
       const context = await browser.newContext({
         viewport: { width, height },
         deviceScaleFactor,
-        isMobile: true,
-        hasTouch: true,
       })
       const page = await context.newPage()
       await page.addInitScript(instrument)

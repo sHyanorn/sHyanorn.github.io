@@ -80,18 +80,20 @@ const home = (await getEntry('home', 'home'))!.data
   if (canvas && matchMedia('(hover: none) and (pointer: coarse)').matches)
     canvas.remove()
   else if (canvas)
-    import('../gl/background').then(({ mountBackground }) =>
-      mountBackground(canvas),
-    )
+    import('../gl/background')
+      .then(({ mountBackground }) => mountBackground(canvas))
+      // Without the module, as without WebGL2, the gradients stay.
+      .catch(() => canvas.remove())
 </script>
 
 <style>
   /* The background (D015): one screen high at the top of the page, behind
      the header and the introduction. The shader fades it into the page
      itself, dithered; a CSS mask would band. The gradients show until the
-     canvas draws, and stay on touch devices or when WebGL2 is unavailable.
-     They are the shader's glows where they start, each Gaussian drawn as a
-     linear fall to transparent over 1.6 radii, which meets it at one radius. */
+     canvas draws, and stay where a touch screen is the primary pointer or
+     WebGL2 is unavailable. They are the shader's glows where they start, each
+     Gaussian drawn as a linear fall to transparent over 1.6 radii, which
+     meets it at one radius. */
   .backdrop {
     --radius: calc(1.6 * (50vw + 50svh));
 

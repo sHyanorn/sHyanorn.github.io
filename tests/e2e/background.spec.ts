@@ -316,6 +316,11 @@ test.describe('touch screen', () => {
       await expectFallback(page)
       expect(await page.evaluate(() => !!window.gl)).toBe(false)
       expect(scripts.filter(isWebGLModule)).toEqual([])
+      // Nor bundled into a script it does fetch.
+      for (const url of scripts)
+        expect(await (await page.request.get(url)).text()).not.toContain(
+          'webgl2',
+        )
       expect(errors).toEqual([])
     })
 

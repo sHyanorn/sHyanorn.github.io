@@ -29,9 +29,11 @@ module.exports = {
       url: pages.map((page) => `http://localhost:${port}${base}${page}`),
       numberOfRuns: desktop ? 1 : 3,
       settings: {
-        // WebGL from SwiftShader on a runner without a GPU, whatever the
-        // Chrome version, so the home page always takes the same path: one
-        // still frame (D015). A string, because LHCI appends its own flags.
+        // The mobile preset emulates a touch screen, where the home page
+        // keeps its CSS gradients. Under the desktop preset, WebGL comes from
+        // SwiftShader on a runner without a GPU, whatever the Chrome version,
+        // so the home page always takes the same path: one still frame
+        // (D015). A string, because LHCI appends its own flags.
         chromeFlags: '--enable-unsafe-swiftshader',
         ...(desktop && { preset: 'desktop' }),
       },
