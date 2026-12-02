@@ -145,6 +145,7 @@
 - Amendment 2026-11-11: mobile performance on the Chinese pages is the median of seven runs instead of three. On the live site their longest layout task runs after first contentful paint and counts as blocking time, and single runs of one page ranged from 85 to 100
 - Amendment 2026-11-11: the project page shown is ope-checks, since local-ledger is now an earlier project (D022), and the table covers 32 pages
 - Amendment 2026-11-22: the table covers 34 pages, with the seqrec-lab project page in both languages
+- Amendment 2026-12-02: the table covers 44 pages, with the five newer articles in both languages, measured at `2d94f25` on a different computer from the earlier tables, Windows 11 on an Intel Core Ultra 7 256V. Its scores are in `docs/lighthouse/2026-12-02-2d94f25.jsonl`; under the mobile preset the home pages show the CSS gradients (D015). `docs/lighthouse/2026-12-02.jsonl` holds the same 44 pages measured earlier that day at `d3b486a`, before D015's amendment of 2026-12-02, where the home pages scored 93 and 89 in mobile performance
 
 ## D020 Wide-screen layout
 - Date: 2026-11-09
