@@ -1,8 +1,9 @@
 // The home page background (D015): it draws once WebGL2 is ready, and falls
 // back to the CSS gradient, without errors, when WebGL2 is missing, the
-// shaders fail or the context is lost. Reduced motion and a software renderer
-// get one still frame; a fine pointer moves the glows a little. Tests run as
-// on a hardware renderer unless they name another.
+// shaders fail or the context is lost. A touch screen as the primary pointer
+// keeps the gradient and never loads the WebGL module. Reduced motion and a
+// software renderer get one still frame; a fine pointer moves the glows a
+// little. Tests run as on a hardware renderer unless they name another.
 import { expect, test, type Page } from '@playwright/test'
 import {
   draws,
@@ -241,6 +242,28 @@ test.describe('reduced motion', () => {
   })
 })
 
+/** Script URLs the page requests, to tell whether the WebGL module loaded. */
+function watchScripts(page: Page): string[] {
+  const urls: string[] = []
+  page.on('request', (r) => {
+    if (r.resourceType() === 'script') urls.push(r.url())
+  })
+  return urls
+}
+
+const isWebGLModule = (url: string) => /\/background\.[\w-]+\.js$/.test(url)
+
+for (const path of homes)
+  test(`${path}: a fine pointer fetches WebGL and creates a context`, async ({
+    page,
+  }) => {
+    const scripts = watchScripts(page)
+    await page.goto(path)
+    await expect(page.locator('.backdrop canvas')).toHaveClass('ready')
+    expect(await page.evaluate(() => !!window.gl)).toBe(true)
+    expect(scripts.filter(isWebGLModule)).toHaveLength(1)
+  })
+
 test('turning reduced motion on stops at the still frame', async ({ page }) => {
   await openPaused(page, BASE)
   await page.clock.runFor(1000)
@@ -282,7 +305,31 @@ test.describe('touch screen', () => {
     isMobile: true,
   })
 
+  for (const path of homes)
+    test(`${path}: keeps the gradient without fetching WebGL`, async ({
+      page,
+    }) => {
+      const errors = watchErrors(page)
+      const scripts = watchScripts(page)
+      await page.goto(path)
+      await page.waitForLoadState('networkidle')
+      await expectFallback(page)
+      expect(await page.evaluate(() => !!window.gl)).toBe(false)
+      expect(scripts.filter(isWebGLModule)).toEqual([])
+      expect(errors).toEqual([])
+    })
+
+  // A coarse pointer that can hover, such as a stylus, gets the canvas;
+  // the emulated phone cannot hover, so the test says it can.
   test('a coarse pointer leaves the glows in place', async ({ page }) => {
+    await page.addInitScript(() => {
+      const { matchMedia } = window
+      window.matchMedia = (query) =>
+        matchMedia.call(
+          window,
+          query.replace('(hover: none)', '(hover: hover)'),
+        )
+    })
     await openPaused(page, BASE)
     await page.mouse.move(389, 0)
     await page.clock.runFor(2000)

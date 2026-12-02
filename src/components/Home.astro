@@ -72,19 +72,26 @@ const home = (await getEntry('home', 'home'))!.data
 </Base>
 
 <script>
-  import { mountBackground } from '../gl/background'
-
+  // A touch screen as the primary pointer (phones, tablets) keeps the
+  // gradients and never fetches the WebGL module: creating the context
+  // blocks the main thread for tens of milliseconds (D015). A touch laptop's
+  // primary pointer is its trackpad, so it gets the canvas.
   const canvas = document.querySelector<HTMLCanvasElement>('.backdrop canvas')
-  if (canvas) mountBackground(canvas)
+  if (canvas && matchMedia('(hover: none) and (pointer: coarse)').matches)
+    canvas.remove()
+  else if (canvas)
+    import('../gl/background').then(({ mountBackground }) =>
+      mountBackground(canvas),
+    )
 </script>
 
 <style>
   /* The background (D015): one screen high at the top of the page, behind
      the header and the introduction. The shader fades it into the page
      itself, dithered; a CSS mask would band. The gradients show until the
-     canvas draws and stay when WebGL2 is unavailable. They are the shader's
-     glows where they start, each Gaussian drawn as a linear fall to
-     transparent over 1.6 radii, which meets it at one radius. */
+     canvas draws, and stay on touch devices or when WebGL2 is unavailable.
+     They are the shader's glows where they start, each Gaussian drawn as a
+     linear fall to transparent over 1.6 radii, which meets it at one radius. */
   .backdrop {
     --radius: calc(1.6 * (50vw + 50svh));
 
