@@ -180,7 +180,133 @@ const secondsSteam: Scale = {
   label: '',
 }
 
+/** Ticks in millions, as "50M". */
+const millions = (tick: number) => (tick === 0 ? '0' : `${tick / 1e6}M`)
+
+/** One build's median messages per second in one mode, from itch-book. */
+const rate = (label: string, value: number, native: boolean): Row => ({
+  label,
+  marks: [{ bar: value, color: native ? 'blue' : 'orange' }],
+  note: value.toLocaleString('en-US'),
+})
+
+/** p50, p99 and p99.9 of one message type in ns, from itch-book. */
+const tail = (label: string, p50: number, p99: number, p999: number): Row => ({
+  label,
+  marks: [
+    { dot: p50, color: 'blue' },
+    { dot: p99, color: 'orange' },
+    { dot: p999, color: 'aqua' },
+  ],
+})
+
+/** One symbol's rows in R-b, every one of which agreed with both references. */
+const rows = (label: string, count: number): Row => ({
+  label,
+  marks: [{ bar: count, color: 'blue' }],
+  note: count.toLocaleString('en-US'),
+})
+
 export const FIGURES: Figure[] = [
+  {
+    file: 'itch-book/throughput',
+    title: 'Messages per second on the final file, median of the rounds',
+    gutter: 330,
+    panels: [
+      {
+        title: 'decompression; framing and decoding',
+        scale: {
+          min: 0,
+          max: 200e6,
+          ticks: [0, 50e6, 100e6, 150e6, 200e6],
+          format: millions,
+          label: '',
+        },
+        rows: [
+          rate('inflate, portable', 19341970, false),
+          rate('inflate, native', 19298518, true),
+          rate('decode, portable', 158133568, false),
+          rate('decode, native', 134951774, true),
+        ],
+      },
+      {
+        title: 'with the book',
+        scale: {
+          min: 0,
+          max: 8e6,
+          ticks: [0, 2e6, 4e6, 6e6, 8e6],
+          format: millions,
+          label: '',
+        },
+        rows: [
+          rate('handler, portable', 6636590, false),
+          rate('handler, native', 6752563, true),
+          rate('latency, portable', 4335399, false),
+          rate('latency, native', 4346342, true),
+        ],
+      },
+    ],
+  },
+  {
+    file: 'itch-book/latency',
+    title: 'Time per message, native build, median of 5 rounds',
+    legend: [
+      { label: 'p50', color: 'blue' },
+      { label: 'p99', color: 'orange' },
+      { label: 'p99.9', color: 'aqua' },
+    ],
+    gutter: 420,
+    scale: {
+      min: 0,
+      max: 2500,
+      ticks: [0, 500, 1000, 1500, 2000, 2500],
+      format: fixed(0),
+      label: 'ns',
+    },
+    panels: [
+      {
+        rows: [
+          tail('all messages', 171, 595, 1337),
+          tail('Add Order', 164, 331, 663),
+          tail('Add Order with MPID', 167, 736, 2170),
+          tail('Order Executed', 176, 564, 707),
+          tail('Executed With Price', 105, 545, 697),
+          tail('Order Cancel', 102, 486, 649),
+          tail('Order Delete', 192, 576, 746),
+          tail('Order Replace', 310, 1240, 2364),
+        ],
+      },
+    ],
+  },
+  {
+    file: 'itch-book/agreement',
+    title: 'Rows compared with martinobdl/ITCH and MeatPy, all agreed',
+    gutter: 330,
+    scale: {
+      min: 0,
+      max: 3e6,
+      ticks: [0, 1e6, 2e6, 3e6],
+      format: millions,
+      label: 'rows, one after each book message of the symbol',
+    },
+    panels: [
+      {
+        rows: [
+          rows('QQQ, rank 1', 2373946),
+          rows('SPY, rank 2', 2132141),
+          rows('IWM, rank 3', 1938573),
+          rows('AAPL, rank 5', 1512179),
+          rows('XLK, rank 10', 942648),
+          rows('VNQ, rank 30', 648510),
+          rows('EFA, rank 100', 351458),
+          rows('URBN, rank 300', 179352),
+          rows('GPRO, rank 1000', 58817),
+          rows('SPTI, rank 3000', 15113),
+        ],
+      },
+    ],
+  },
+
   {
     file: 'recserve/kind-check',
     title: 'The kind check at 100 requests/s',

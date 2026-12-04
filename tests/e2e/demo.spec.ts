@@ -186,6 +186,7 @@ for (const path of [
 // tall one; then they stack.
 for (const [project, columns] of [
   ['backtest-lab', 1],
+  ['itch-book', 2],
   ['push-lab', 2],
   ['local-ledger', 2],
   ['ope-checks', 2],

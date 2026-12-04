@@ -1,0 +1,45 @@
+---
+// Architecture of itch-book: the file through decoding along the first row,
+// the book along the second, and what is checked against the references
+// along the third.
+import GridDiagram from '../GridDiagram.astro'
+
+interface Props {
+  labels: Record<string, string>
+  /** Prefix for the arrowhead marker ids, unique on the page. */
+  id: string
+}
+
+const { labels, id } = Astro.props
+---
+
+<GridDiagram
+  {labels}
+  {id}
+  core="books"
+  parts={[
+    { key: 'file', path: 'scripts/fetch.sh', at: [0, 0] },
+    { key: 'inflate', path: 'src/gzip_reader.cpp', at: [1, 0] },
+    { key: 'decoder', path: 'src/messages.cpp', at: [2, 0] },
+    { key: 'handler', path: 'src/handler.cpp', at: [2, 1] },
+    { key: 'books', path: 'include/itchbook/levels.hpp', at: [1, 1] },
+    { key: 'orders', path: 'include/itchbook/orders.hpp', at: [0, 1] },
+    { key: 'output', path: 'src/check.cpp', at: [2, 2] },
+    { key: 'compare', path: 'tools/compare.py', at: [1, 2] },
+    { key: 'references', path: 'scripts/references.sh', at: [0, 2] },
+  ]}
+  wide={[
+    'M224 40.5H248',
+    'M472 40.5H496',
+    'M608.5 80V128',
+    'M496 168.5H472',
+    'M248 168.5H224',
+    'M608.5 208V256',
+    'M496 296.5H472',
+    'M224 296.5H248',
+  ]}
+  narrow={{
+    unlinked: ['orders', 'compare'],
+    lines: ['M346 270.5H354.5V510.5H346', 'M12 670.5H3.5V590.5H12'],
+  }}
+/>

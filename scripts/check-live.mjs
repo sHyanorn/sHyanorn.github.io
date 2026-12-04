@@ -24,6 +24,7 @@ const routes = [
   'articles/recency-penalty-not-detected/',
   'articles/where-the-frozen-bundle-scored-zero/',
   'projects/backtest-lab/',
+  'projects/itch-book/',
   'projects/local-ledger/',
   'projects/matching-engine/',
   'projects/ope-checks/',

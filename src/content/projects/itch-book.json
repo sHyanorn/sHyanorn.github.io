@@ -1,0 +1,256 @@
+{
+  "title": "itch-book",
+  "order": 7,
+  "summary": {
+    "en": "A C++20 handler for Nasdaq TotalView-ITCH 5.0: it decodes a full trading day of the exchange's binary messages, rebuilds the order-level book of every symbol, and checks that book against the exchange's own executions and two open-source implementations.",
+    "zh": "用 C++20 写的 Nasdaq TotalView-ITCH 5.0 行情处理程序：解码交易所一整天的二进制消息，重建每个股票的逐笔订单簿，再用交易所自己的成交回报和两个开源实现核对这本订单簿。"
+  },
+  "tags": [
+    { "en": "C++20", "zh": "C++20" },
+    { "en": "Nasdaq ITCH 5.0", "zh": "Nasdaq ITCH 5.0" },
+    { "en": "Order book", "zh": "订单簿" },
+    { "en": "zlib-ng", "zh": "zlib-ng" },
+    { "en": "Benchmarking", "zh": "基准测试" }
+  ],
+  "demo": {
+    "images": [
+      {
+        "src": "./itch-book/throughput-light.png",
+        "dark": "./itch-book/throughput-dark.png",
+        "alt": {
+          "en": "Bar chart of messages per second on the final file, median of the rounds. Decompression and decoding: inflate, portable 19,341,970 and native 19,298,518; decode, portable 158,133,568 and native 134,951,774. With the book: handler, portable 6,636,590 and native 6,752,563; latency, portable 4,335,399 and native 4,346,342.",
+          "zh": "条形图，最终文件上每秒处理的消息数，各轮的中位数。解压与解码：inflate，portable 19,341,970，native 19,298,518；decode，portable 158,133,568，native 134,951,774。含订单簿：handler，portable 6,636,590，native 6,752,563；latency，portable 4,335,399，native 4,346,342。"
+        },
+        "caption": {
+          "en": "Messages per second on the final file, `12302019.NASDAQ_ITCH50.gz`, from `bench-results/final-slot-1/summary.json`: the median of 10 rounds, 5 for `latency`, in one slot on one vCPU of a laptop, an Intel Core Ultra 7 256V under WSL2. Both builds come from commit 416edac, `portable` with `-O2` and `native` with `-O3 -march=native`. `inflate` times decompression alone, `decode` framing and decoding, `handler` framing, decoding and the book, and `latency` the same with every message timed.",
+          "zh": "最终文件 `12302019.NASDAQ_ITCH50.gz` 上每秒处理的消息数，取自 `bench-results/final-slot-1/summary.json`：同一时段内 10 轮的中位数，`latency` 为 5 轮，在一台笔记本的一个 vCPU 上运行，处理器是 Intel Core Ultra 7 256V，系统是 WSL2。两个构建都来自提交 416edac：`portable` 用 `-O2`，`native` 用 `-O3 -march=native`。`inflate` 只计解压，`decode` 计分帧和解码，`handler` 计分帧、解码和订单簿，`latency` 与 `handler` 相同，但给每条消息单独计时。"
+        }
+      },
+      {
+        "src": "./itch-book/latency-light.png",
+        "dark": "./itch-book/latency-dark.png",
+        "alt": {
+          "en": "Dot chart of the time per message in ns, native build, as p50, p99 and p99.9. All messages: 171, 595, 1,337. Add Order: 164, 331, 663. Add Order with MPID: 167, 736, 2,170. Order Executed: 176, 564, 707. Order Executed With Price: 105, 545, 697. Order Cancel: 102, 486, 649. Order Delete: 192, 576, 746. Order Replace: 310, 1,240, 2,364.",
+          "zh": "点图，每条消息的处理时间，单位 ns，native 构建，依次为 p50、p99 和 p99.9。全部消息：171、595、1,337。Add Order：164、331、663。Add Order with MPID：167、736、2,170。Order Executed：176、564、707。Order Executed With Price：105、545、697。Order Cancel：102、486、649。Order Delete：192、576、746。Order Replace：310、1,240、2,364。"
+        },
+        "caption": {
+          "en": "Time per message in `latency` mode on the final file, `native` build at commit 416edac, median of 5 rounds, from `bench-results/final-slot-1/summary.json`, on one vCPU of the same laptop. A percentile is the lower bound of its histogram bucket, and the cost of the timing, 15 ns at p99, is not subtracted. Of the book messages, Order Replace, which removes one order and adds another, has the highest p50, p99 and p99.9.",
+          "zh": "最终文件上 `latency` 模式每条消息的处理时间，`native` 构建，提交 416edac，5 轮的中位数，取自 `bench-results/final-slot-1/summary.json`，在同一台笔记本的一个 vCPU 上运行。每个分位数取它所在直方图区间的下界；计时本身的开销在 p99 为 15 ns，没有扣除。在订单簿消息里，Order Replace 的 p50、p99 和 p99.9 都最高，它要删掉一笔订单再加一笔。"
+        }
+      },
+      {
+        "src": "./itch-book/agreement-light.png",
+        "dark": "./itch-book/agreement-dark.png",
+        "alt": {
+          "en": "Bar chart of the rows compared per symbol, every one of which agreed with both references: QQQ, rank 1, 2,373,946; SPY, rank 2, 2,132,141; IWM, rank 3, 1,938,573; AAPL, rank 5, 1,512,179; XLK, rank 10, 942,648; VNQ, rank 30, 648,510; EFA, rank 100, 351,458; URBN, rank 300, 179,352; GPRO, rank 1000, 58,817; SPTI, rank 3000, 15,113.",
+          "zh": "条形图，每个股票比较的行数，每一行都与两个参照实现一致：QQQ，第 1 名，2,373,946 行；SPY，第 2 名，2,132,141 行；IWM，第 3 名，1,938,573 行；AAPL，第 5 名，1,512,179 行；XLK，第 10 名，942,648 行；VNQ，第 30 名，648,510 行；EFA，第 100 名，351,458 行；URBN，第 300 名，179,352 行；GPRO，第 1000 名，58,817 行；SPTI，第 3000 名，15,113 行。"
+        },
+        "caption": {
+          "en": "R-b on the final file, from `bench-results/final/rb/summary.json`. After every book message of ten symbols, ranked 1 to 3000 by number of book messages, the top five levels on both sides were compared with martinobdl/ITCH at a pinned commit and MeatPy 0.5.0, both run unchanged. Every row agreed with both, and none was unpaired. The rows came from `itchbook dump` at commit 416edac on the same laptop.",
+          "zh": "最终文件上的 R-b，取自 `bench-results/final/rb/summary.json`。十个股票按订单簿消息数排第 1 到第 3000 名，在它们的每条订单簿消息之后，把买卖两边的前五档与固定提交的 martinobdl/ITCH 和 MeatPy 0.5.0 比较，两者都原样运行。每一行都与两者一致，没有配不上对的行。这些行由提交 416edac 的 `itchbook dump` 在同一台笔记本上写出。"
+        }
+      }
+    ]
+  },
+  "metrics": {
+    "items": [
+      {
+        "value": { "en": "268,744,780", "zh": "268,744,780" },
+        "label": {
+          "en": "messages of Nasdaq's sample day of 2019-12-30 decoded with every completeness check met; all 5,722,824 Order Executed messages named a live order at the best price of its side",
+          "zh": "Nasdaq 2019-12-30 样本文件解码的消息数，完整性检查全部满足；5,722,824 条 Order Executed 消息全部指向簿上仍有的订单，且都在本方最优价成交"
+        }
+      },
+      {
+        "value": { "en": "10 of 10", "zh": "10 / 10" },
+        "label": {
+          "en": "symbols whose top five levels agreed with martinobdl/ITCH and MeatPy after every book message, from rank 1 to rank 3000 by number of book messages",
+          "zh": "在每条订单簿消息之后，前五档都与 martinobdl/ITCH 和 MeatPy 一致的股票数；这十个股票按订单簿消息数排第 1 到第 3000 名"
+        }
+      },
+      {
+        "value": { "en": "6.75M", "zh": "675 万" },
+        "label": {
+          "en": "messages per second through framing, decoding and the book on one vCPU, `native` build, median of 10 rounds; decompression, about 19.3M per second, is timed apart",
+          "zh": "单个 vCPU 上分帧、解码加订单簿每秒处理的消息数，`native` 构建，10 轮的中位数；解压单独计时，约每秒 1930 万条"
+        }
+      },
+      {
+        "value": { "en": "595 ns", "zh": "595 ns" },
+        "label": {
+          "en": "p99 time per message over all messages in `latency` mode, which times every message and runs at 4.35M messages per second; the cost of the timing, 15 ns at p99, is not subtracted",
+          "zh": "`latency` 模式下全部消息每条处理时间的 p99；这个模式给每条消息单独计时，每秒处理 435 万条；计时本身的开销在 p99 为 15 ns，没有扣除"
+        }
+      }
+    ],
+    "note": {
+      "en": "Every figure comes from one laptop, an Intel Core Ultra 7 256V under WSL2 with GCC 13.3.0, on one vCPU whose physical core, performance or low-power, Windows chose. Other WSL jobs were held off during the benchmark slot; work on the Windows side was not stopped and not measured. The results cover one sample day of one market.",
+      "zh": "所有数字都来自一台笔记本：Intel Core Ultra 7 256V，WSL2，GCC 13.3.0，在一个 vCPU 上运行，这个 vCPU 落在性能核还是低功耗核由 Windows 决定。基准测试期间暂停了 WSL 里的其他任务，Windows 一侧的工作没有停止，也没有测量。结果只覆盖一个市场的一个样本日。"
+    },
+    "source": {
+      "label": { "en": "Benchmarks and results", "zh": "基准测试与结果" },
+      "url": "https://github.com/sHyanorn/itch-book/blob/957c7d68eeaddea34277a0e9e890b297457769bc/docs/BENCHMARKS.md"
+    }
+  },
+  "problem": [
+    {
+      "en": "TotalView-ITCH 5.0 is Nasdaq's binary feed of every displayed order: each add, execution, cancel, delete and replace, for every symbol. itch-book reads a day of it from Nasdaq's public sample files as a gzip stream, decodes all 22 message types, and keeps every displayed order in its place in the queue of its price level. One thread does all of it, and nothing is allocated after start.",
+      "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-book 以 gzip 流的方式读取 Nasdaq 公开样本文件中的一整天，解码全部 22 种消息，并把每笔显示订单放在它所在价位队列中的位置上。全部工作在一个线程上完成，启动之后不再分配内存。"
+    },
+    {
+      "en": "The rebuilt book is checked two ways. R-a uses the exchange's own reports: every execution, cancel, delete and replace must name a live order of its symbol, and every Order Executed message must hit the best price of its side. R-b compares the top five levels after every book message of ten symbols with two open-source implementations run unchanged on the same file, martinobdl/ITCH in C++ and MeatPy in Python.",
+      "zh": "重建的订单簿用两种方法核对。R-a 依据交易所自己的回报：每条成交、撤单、删除和改单消息都必须指向该股票一笔仍在簿上的订单，每条 Order Executed 消息都必须成交在本方的最优价。R-b 对十个股票，在每条订单簿消息之后比较前五档，对照的是在同一个文件上原样运行的两个开源实现：C++ 的 martinobdl/ITCH 和 Python 的 MeatPy。"
+    },
+    {
+      "en": "The code and the checks were developed on Nasdaq BX of 2019-12-30, about a ninth of the size. Then the annotated tag `protocol-freeze` fixed the criteria and the code, and `itchbook` refuses the final file, the main Nasdaq market of the same day, unless it was built from a clean tree that contains the tag. Every run on that file is appended to a committed log, and the verdict is the first complete run. On its 268,744,780 messages every criterion was met.",
+      "zh": "代码和各项检查都在 2019-12-30 的 Nasdaq BX 文件上开发，它约为最终文件的九分之一。随后用附注标签 `protocol-freeze` 固定标准和代码。最终文件是同一天 Nasdaq 主市场的数据，`itchbook` 只有从包含这个标签的干净代码树构建时才会处理它。在这个文件上的每次运行都追加到已提交的日志里，判定以第一次完整运行为准。它的 268,744,780 条消息上，所有标准都满足。"
+    }
+  ],
+  "architecture": {
+    "labels": {
+      "file": { "en": "ITCH 5.0 file", "zh": "ITCH 5.0 文件" },
+      "fileSub": { "en": "one trading day, gzip", "zh": "一个交易日，gzip" },
+      "inflate": { "en": "inflate", "zh": "解压" },
+      "inflateSub": {
+        "en": "zlib-ng, 1 MiB blocks",
+        "zh": "zlib-ng，1 MiB 分块"
+      },
+      "decoder": { "en": "framer and decoder", "zh": "分帧与解码" },
+      "decoderSub": {
+        "en": "length table, fixed offsets",
+        "zh": "长度表，固定偏移"
+      },
+      "handler": { "en": "handler", "zh": "处理器" },
+      "handlerSub": {
+        "en": "routes by stock locate code",
+        "zh": "按股票定位码分发"
+      },
+      "books": { "en": "books", "zh": "订单簿" },
+      "booksSub": {
+        "en": "sorted arrays of price levels",
+        "zh": "价位放在有序数组里"
+      },
+      "orders": { "en": "orders", "zh": "订单" },
+      "ordersSub": {
+        "en": "pool and open-addressing index",
+        "zh": "对象池加开放寻址索引"
+      },
+      "output": { "en": "checks and dumps", "zh": "检查与导出" },
+      "outputSub": {
+        "en": "counts, state digests, top levels",
+        "zh": "计数、状态摘要、前几档"
+      },
+      "compare": { "en": "comparison", "zh": "比较" },
+      "compareSub": {
+        "en": "top five levels, row by row",
+        "zh": "逐行比较前五档"
+      },
+      "references": { "en": "references", "zh": "参照实现" },
+      "referencesSub": {
+        "en": "martinobdl/ITCH and MeatPy",
+        "zh": "martinobdl/ITCH 和 MeatPy"
+      }
+    },
+    "description": {
+      "en": "The `.gz` file is read as a stream through zlib's API, linked against zlib-ng, in 1 MiB blocks; a frame cut by a block boundary is carried into the next. The framer checks each frame's length against a table of the types' lengths, and the decoder reads fields at fixed offsets. The handler routes each message by its stock locate code to that symbol's book, whose two sides are sorted arrays of price levels, and finds orders through an open-addressing index into a pool. Checks count what the protocol defines, state digests let every timed run be checked against the correctness run, and dumps write the top levels of chosen symbols, which `tools/compare.py` compares row by row with the rows of martinobdl/ITCH and MeatPy. One thread runs all of it.",
+      "zh": "`.gz` 文件通过 zlib 的流式接口读取，链接的是 zlib-ng，每次读 1 MiB；被块边界切断的帧带到下一块。分帧器按各类消息的长度表检查每一帧的长度，解码器按固定偏移读取字段。处理器按股票定位码把每条消息送到对应股票的订单簿：订单簿两边各是一个按价格排序的价位数组，订单则经开放寻址索引在对象池里找到。检查部分统计协议规定的各项数字；状态摘要让每次计时运行都能与正确性运行核对；导出部分写出选定股票的前几档，由 `tools/compare.py` 与 martinobdl/ITCH 和 MeatPy 的输出逐行比较。全部工作由一个线程完成。"
+    }
+  },
+  "decisions": {
+    "items": [
+      {
+        "id": "D016",
+        "title": {
+          "en": "Develop on one file, judge on another",
+          "zh": "在一个文件上开发，在另一个文件上判定"
+        },
+        "body": {
+          "en": "Everything was developed on the BX file. Before the final file was decompressed or decoded, an annotated tag fixed the criteria, the code and the choices measured on the BX file, and `itchbook` refuses the final file unless it was built from a clean tree whose commit contains the tag. Every run on that file is logged and published, and the verdict is the first complete run, which leaves no room to rerun until a criterion is met.",
+          "zh": "所有开发都在 BX 文件上完成。最终文件解压或解码之前，先用附注标签固定标准、代码和在 BX 文件上测出的选择；`itchbook` 只有从包含该标签的干净代码树构建时才处理最终文件。这个文件上的每次运行都记入日志并公开，判定以第一次完整运行为准，所以不能反复重跑直到某项标准通过。"
+        }
+      },
+      {
+        "id": "D009",
+        "title": {
+          "en": "Price levels chosen on real order flow",
+          "zh": "价位结构按真实订单流选定"
+        },
+        "body": {
+          "en": "A `std::map`, a sorted array with the best price at the end, and an array indexed by price ticks share one interface and one test suite. On the BX file, 82.5% of updates land at the best price and 97.5% within 4 levels of it. The sorted array ran the book at 23,959,585 messages per second, against 18,067,210 for the price-indexed array and 16,369,453 for the map; its range over 10 rounds overlaps neither of the others, so it became the default by the rule fixed before the measurement.",
+          "zh": "`std::map`、最优价放在末尾的有序数组、按价格刻度索引的数组，三者共用一套接口和一套测试。在 BX 文件上，82.5% 的更新落在最优价，97.5% 落在最优价 4 档以内。有序数组每秒处理 23,959,585 条消息，按价格索引的数组 18,067,210 条，`std::map` 16,369,453 条；有序数组 10 轮的区间与另外两者都不重叠，所以按测量前定好的规则成为默认结构。"
+        }
+      },
+      {
+        "id": "D007",
+        "title": {
+          "en": "Orders in a pool, found through an open-addressing index",
+          "zh": "订单放在对象池里，用开放寻址索引查找"
+        },
+        "body": {
+          "en": "Orders live in a preallocated array whose slots never move, so each level's queue links them by slot number. An open-addressing index with linear probing maps each 64-bit order reference to its slot. Timed runs size both from the peak of live orders, 1,924,078 on the final file, and exceeding a capacity stops the run. `std::unordered_map` would allocate once per order and chase a pointer per lookup.",
+          "zh": "订单存放在预先分配好的数组里，槽位从不移动，所以每个价位的队列用槽位号把订单串起来。一个线性探测的开放寻址索引把 64 位订单号映射到槽位。计时运行按簿上订单数的峰值给两者定容量，最终文件上峰值是 1,924,078 笔；超出容量就停止运行。换成 `std::unordered_map`，每笔订单要分配一次内存，每次查找要多追一次指针。"
+        }
+      },
+      {
+        "id": "D012",
+        "title": {
+          "en": "No allocation after start",
+          "zh": "启动后不再分配内存"
+        },
+        "body": {
+          "en": "Pools, index, books and buffers are allocated at start. A test counts calls to the global allocation functions during a synthetic day and requires zero after start. An allocation on the path of a message would show up in the latency tail and make runs depend on the allocator's state.",
+          "zh": "对象池、索引、订单簿和缓冲区都在启动时分配好。一个测试在合成的一天消息里统计全局内存分配函数的调用次数，要求启动之后为零。消息处理路径上的分配会出现在延迟尾部，也会让每次运行的结果取决于分配器当时的状态。"
+        }
+      }
+    ],
+    "source": "https://github.com/sHyanorn/itch-book/blob/957c7d68eeaddea34277a0e9e890b297457769bc/docs/DECISIONS.md"
+  },
+  "challenges": [
+    {
+      "title": {
+        "en": "An error all three share is invisible",
+        "zh": "三者共有的错误看不出来"
+      },
+      "body": {
+        "en": "R-b counts a row as agreeing when this book agrees with both references, so an error that all three implementations share leaves every row in agreement. R-a checks only what an execution, cancel, delete or replace message reveals about the order it names; an error in a level behind the best price is outside it.",
+        "zh": "R-b 只要本程序与两个参照实现一致，就算这一行一致，所以三者共有的错误会让每一行都一致。R-a 只检查成交、撤单、删除和改单消息能透露的、关于所指订单的信息；最优价后面某一档里的错误不在它的检查范围内。"
+      }
+    },
+    {
+      "title": {
+        "en": "No cents at 10,000 and above",
+        "zh": "价格 10,000 以上看不到分"
+      },
+      "body": {
+        "en": "martinobdl/ITCH prints prices with six significant digits. On the rows priced at 10,000.0000 or more, 781 of XLK, 9 of URBN and 353 of SPTI, the comparison with it cannot see the cents; the comparison with MeatPy covers them in full, as integers.",
+        "zh": "martinobdl/ITCH 打印价格只保留六位有效数字。价格在 10,000.0000 及以上的行有：XLK 781 行，URBN 9 行，SPTI 353 行。与 martinobdl/ITCH 比较时，这些行的分位看不到；与 MeatPy 的比较按整数完整覆盖它们。"
+      }
+    },
+    {
+      "title": {
+        "en": "Faster on the development file",
+        "zh": "开发文件上更快"
+      },
+      "body": {
+        "en": "On the development file the same configuration ran 23,959,585 messages per second in `handler` mode and had a p99 of 188 ns in `latency` mode, against 6,752,563 and 595 ns on the final file. The C++ code of the two slots differs only in the guard's fingerprint of the final file; the files differ in size, 29,156,757 against 268,744,780 messages and 76,126 against 1,924,078 peak live orders. No run isolates the cause, and none is claimed.",
+        "zh": "在开发文件上，同样的配置在 `handler` 模式每秒处理 23,959,585 条消息，`latency` 模式的 p99 为 188 ns；最终文件上是 6,752,563 条和 595 ns。两次测试的 C++ 代码只差在防护检查里最终文件的指纹；两个文件的规模不同：消息数 29,156,757 对 268,744,780，簿上订单峰值 76,126 对 1,924,078。没有哪次运行能单独确定原因，项目也不对原因下结论。"
+      }
+    },
+    {
+      "title": {
+        "en": "The builds differ by mode",
+        "zh": "两个构建各有快慢"
+      },
+      "body": {
+        "en": "On the final file `portable` decoded faster than `native`, 158,133,568 against 134,951,774 messages per second, and `native` ran the book faster, 6,752,563 against 6,636,590; in both the ranges over 10 rounds do not overlap. No file shows why.",
+        "zh": "在最终文件上，`portable` 解码比 `native` 快，每秒 158,133,568 条对 134,951,774 条；`native` 跑订单簿更快，每秒 6,752,563 条对 6,636,590 条；两处 10 轮的区间都不重叠。没有文件说明原因。"
+      }
+    }
+  ],
+  "repo": "https://github.com/sHyanorn/itch-book",
+  "headings": {
+    "decisions": { "en": "Key decisions", "zh": "关键决策" },
+    "decisionLog": { "en": "Decision log", "zh": "决策记录" },
+    "challenges": { "en": "Limits", "zh": "局限" }
+  }
+}
