@@ -115,9 +115,21 @@
         {
           "en": "CPU profiling that moved the work away from the book: a JSON key check from 5.79 µs and 79 allocations to 0.51 µs and none.",
           "zh": "CPU 剖析把优化的重点从订单簿移开：JSON 键检查从 5.79 µs、79 次内存分配降到 0.51 µs、零分配。"
+        },
+        {
+          "en": "A Nasdaq TotalView-ITCH 5.0 handler in C++20: a full trading day decoded as a gzip stream and the order-level book of every symbol rebuilt, on one thread with no allocation after start.",
+          "zh": "用 C++20 写的 Nasdaq TotalView-ITCH 5.0 行情处理程序：以 gzip 流解码一整天的消息，重建每个股票的逐笔订单簿；单线程，启动后不再分配内存。"
+        },
+        {
+          "en": "Checked by criteria fixed in a tag before the day's file was decoded: on 268,744,780 messages, every execution, cancel, delete and replace named a live order, and all 5,722,824 Order Executed messages hit the best price of their side; for ten symbols, the top five levels agreed with martinobdl/ITCH and MeatPy after every book message.",
+          "zh": "核对标准在解码这天的文件之前就用标签固定：268,744,780 条消息里，每条成交、撤单、删除和改单都指向簿上仍有的订单，5,722,824 条 Order Executed 消息全部在本方最优价成交；十个股票在每条订单簿消息之后，前五档都与 martinobdl/ITCH 和 MeatPy 一致。"
+        },
+        {
+          "en": "6,752,563 messages per second through decoding and the book on one vCPU of a laptop, decompression not counted, and a p99 of 595 ns per message with every message timed.",
+          "zh": "在一台笔记本的一个 vCPU 上，解码加订单簿每秒处理 6,752,563 条消息，不含解压；给每条消息单独计时时，每条的 p99 为 595 ns。"
         }
       ],
-      "projects": ["matching-engine"]
+      "projects": ["matching-engine", "itch-book"]
     }
   ],
   "tools": {

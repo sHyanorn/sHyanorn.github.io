@@ -2,7 +2,7 @@
 
 Content: `src/content/site/home.json` and `src/content/site/about.json`. Each row covers one fact from the English text. The Chinese text states the same facts.
 
-Repositories at: matching-engine 1d50110, vault-share d5f69e6, backtest-lab 024e743, local-ledger ae08641, push-lab 937ad77, ope-checks 7a097af, recserve c3c564a, retrieval-lab 1c82956. `site:` is this repository.
+Repositories at: matching-engine 1d50110, vault-share d5f69e6, backtest-lab 024e743, local-ledger ae08641, push-lab 937ad77, ope-checks 7a097af, recserve c3c564a, retrieval-lab 1c82956, itch-book 957c7d6. `site:` is this repository.
 
 ## Home
 
@@ -10,8 +10,8 @@ The intro, then the three areas.
 
 | Number or claim | Source |
 |---|---|
-| Each project below has tests in its repository | matching-engine cmd/engine/kill_test.go:197, README.md:75; vault-share docs/security/TEST_REPORT.md:377-381; backtest-lab README.md:59-66; local-ledger README.md:66-67; push-lab README.md:81; ope-checks README.md:112, .github/workflows/ci.yml:20; recserve README.md:77, docs/SPEC.md:115, .github/workflows/ci.yml:26; retrieval-lab internal/bm25/lucene_test.go:37, .github/workflows/ci.yml:16 |
-| Each project below has a decision log or a pre-registration in its repository | docs/DECISIONS.md:1 in matching-engine, vault-share, backtest-lab, local-ledger, push-lab, recserve and retrieval-lab; ope-checks obd/PREREGISTRATION.md:1, README.md:9 |
+| Each project below has tests in its repository | matching-engine cmd/engine/kill_test.go:197, README.md:75; vault-share docs/security/TEST_REPORT.md:377-381; backtest-lab README.md:59-66; local-ledger README.md:66-67; push-lab README.md:81; ope-checks README.md:112, .github/workflows/ci.yml:20; recserve README.md:77, docs/SPEC.md:115, .github/workflows/ci.yml:26; retrieval-lab internal/bm25/lucene_test.go:37, .github/workflows/ci.yml:16; itch-book README.md:38-43, docs/SPEC.md:142-152 |
+| Each project below has a decision log or a pre-registration in its repository | docs/DECISIONS.md:1 in matching-engine, vault-share, backtest-lab, local-ledger, push-lab, recserve and retrieval-lab; ope-checks obd/PREREGISTRATION.md:1, README.md:9; itch-book docs/DECISIONS.md:1 |
 | Algorithms: recommendation, off-policy evaluation and retrieval | push-lab README.md:3; docs/SPEC.md:11-13; ope-checks README.md:3; retrieval-lab README.md:3 |
 | Algorithms: two-tower recall | push-lab docs/SPEC.md:11, 37-38 |
 | Algorithms: gradient-boosted ranking (LightGBM) | push-lab docs/SPEC.md:12, 42; docs/DECISIONS.md:106-108 (D008) |
@@ -143,7 +143,7 @@ All paths are in recserve.
 
 ### Backend systems
 
-All paths are in matching-engine.
+Paths are in matching-engine, except in the itch-book rows at the end, which are in itch-book.
 
 | Number or claim | Source |
 |---|---|
@@ -165,6 +165,13 @@ All paths are in matching-engine.
 | Checked by gap-free `seq` and by summing a 64-bit hash of each trade | docs/DECISIONS.md:217 (D036) |
 | CPU profile: HTTP and decoding take most of the time; the matching goroutine, book included, takes about 10% | docs/BENCHMARKS.md:76, 80 |
 | JSON key check: 5.79 µs and 79 allocations before, 0.51 µs and 0 after | docs/BENCHMARKS.md:97, 99 |
+| itch-book: Nasdaq TotalView-ITCH 5.0 handler in C++20; a full trading day decoded as a gzip stream; the order-level book of every symbol rebuilt | README.md:3; docs/SPEC.md:7, 22; docs/DECISIONS.md:7 (D001) |
+| itch-book: one thread, no allocation after start | docs/SPEC.md:83; docs/DECISIONS.md:72 (D011), 78 (D012) |
+| itch-book: criteria fixed in a tag before the day's file was decoded | README.md:3, 30; docs/DECISIONS.md:102 (D016) |
+| itch-book: 268,744,780 messages; every execution, cancel, delete and replace named a live order; all 5,722,824 Order Executed messages at the best price of their side | README.md:3, 14; docs/BENCHMARKS.md:49, 72-73 |
+| itch-book: for ten symbols, the top five levels agreed with martinobdl/ITCH and MeatPy after every book message | README.md:3, 15; docs/BENCHMARKS.md:83-98 |
+| itch-book: 6,752,563 messages per second through decoding and the book on one vCPU of a laptop, decompression not counted | README.md:3, 7, 23; docs/BENCHMARKS.md:20, 110 |
+| itch-book: p99 of 595 ns per message with every message timed | README.md:3, 26; docs/BENCHMARKS.md:115, 121 |
 
 ### Earlier projects
 
