@@ -34,8 +34,8 @@
         "zh": "后端系统"
       },
       "body": {
-        "en": "Go limit order book with a write-ahead command log and open-loop load testing: 6.25M to 8.88M commands/s in the core (measured on a noisy VM, where runs of one benchmark differ by up to 1.96 times), p99 1.76 ms at 10k requests/s; 50k requests/s is near saturation, at 41 ms.",
-        "zh": "用 Go 写的限价订单簿，带预写命令日志和开环压测：撮合核心每秒 625 万到 888 万条命令（在一台噪声较大的虚拟机上测得，同一基准的各次运行最多相差 1.96 倍），每秒 1 万个请求时 p99 为 1.76 ms；每秒 5 万个请求时接近饱和，p99 为 41 ms。"
+        "en": "Go limit order book with a write-ahead command log and open-loop load testing: 6.25M to 8.88M commands/s in the core (measured on a noisy VM, where runs of one benchmark differ by up to 1.96 times), p99 1.76 ms at 10k requests/s; 50k requests/s is near saturation, at 41 ms. C++20 order-by-order book from Nasdaq ITCH, checked on a held-out day against the exchange's own executions and, for ten symbols' top five levels, two open-source implementations.",
+        "zh": "用 Go 写的限价订单簿，带预写命令日志和开环压测：撮合核心每秒 625 万到 888 万条命令（在一台噪声较大的虚拟机上测得，同一基准的各次运行最多相差 1.96 倍），每秒 1 万个请求时 p99 为 1.76 ms；每秒 5 万个请求时接近饱和，p99 为 41 ms。用 C++20 从 Nasdaq ITCH 行情重建逐笔订单簿，在一个留出日上用交易所自己的成交回报核对，并在十个股票的前五档上用两个开源实现核对。"
       }
     }
   ]

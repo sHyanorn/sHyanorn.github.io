@@ -35,6 +35,7 @@ The intro, then the three areas.
 | Backend: 6.25M to 8.88M commands/s in the matching core, measured on a noisy VM where runs of one benchmark differ by up to 1.96 times | matching-engine at 7de38f0: docs/BENCHMARKS.md:15-20, 22; README.md:15; at 3ab6a5c: README.md:67 |
 | Backend: p99 1.76 ms at 10k requests/s, from order to trade push | matching-engine docs/BENCHMARKS.md:29, 38 |
 | Backend: 50k requests/s is near saturation, at 41 ms | matching-engine at d13e727: README.md:14; docs/BENCHMARKS.md:44, 58 |
+| Backend: C++20 order-by-order book from Nasdaq ITCH, checked on a held-out day against the exchange's own executions and, for ten symbols' top five levels, two open-source implementations | itch-l3 README.md:3, 11, 16, 17, 49; docs/BENCHMARKS.md:335, 337, 346, 349-353 |
 
 ## About
 
@@ -189,6 +190,7 @@ Where each tool appears: site project tags first, then the repositories.
 | Go | site:src/content/projects/matching-engine.json:9, vault-share.json:10; matching-engine docs/DECISIONS.md:5-8 (D001); vault-share README.md:7 |
 | Python | site:src/content/projects/backtest-lab.json:11, push-lab.json:9; backtest-lab docs/DECISIONS.md:3 (D001); push-lab docs/DECISIONS.md:71 (D001) |
 | TypeScript | site:src/content/projects/local-ledger.json:11; local-ledger docs/DECISIONS.md:3 (D001); vault-share README.md:7 |
+| C++20 | site:src/content/projects/itch-l3.json:10; itch-l3 README.md:3; docs/DECISIONS.md:5-9 (D001) |
 | gRPC | recserve README.md:5, 61; go.mod:24 |
 | Kafka | recserve README.md:5, 74; go.mod:10 |
 | Valkey | recserve README.md:5, 75; go.mod:13 |
@@ -209,6 +211,7 @@ Where each tool appears: site project tags first, then the repositories.
 | faiss | site:src/content/projects/push-lab.json:111; push-lab docs/SPEC.md:38; docs/DECISIONS.md:102-104 (D007); pyproject.toml:11 |
 | NumPy | ope-checks README.md:11, 17; pyproject.toml:13 |
 | Bleve | retrieval-lab README.md:5; docs/DECISIONS.md:33 (D005); go.mod:6 |
+| CMake | itch-l3 README.md:56-65; docs/DECISIONS.md:113-117 (D018), 150-152 (D024) |
 | GitHub Actions | site:src/content/projects/backtest-lab.json:144; backtest-lab docs/SPEC.md:35; .github/workflows/data.yml:3-4 |
 | This site: Astro | site:docs/SPEC.md:41; site:docs/DECISIONS.md:11-16 (D003); site:README.md:3 |
 | This site: hand-written WebGL2 and GLSL | site:docs/SPEC.md:43; site:docs/DECISIONS.md:3-5 (D001), 108-110 (D015); site:src/gl/shaders/background.frag.glsl; site:README.md:3 |

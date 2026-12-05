@@ -138,8 +138,8 @@
       "zh": "技术栈"
     },
     "body": {
-      "en": "Go, Python, TypeScript. gRPC, Kafka, Valkey, ONNX Runtime, Kubernetes, Prometheus, OpenTelemetry. React, FastAPI, Electron. SQLite, SQLCipher 4 format, DuckDB, Parquet. Web Crypto, Argon2id. LightGBM, faiss, NumPy, Bleve. GitHub Actions. This site: Astro and hand-written WebGL2 and GLSL.",
-      "zh": "Go、Python、TypeScript。gRPC、Kafka、Valkey、ONNX Runtime、Kubernetes、Prometheus、OpenTelemetry。React、FastAPI、Electron。SQLite、SQLCipher 4 格式、DuckDB、Parquet。Web Crypto、Argon2id。LightGBM、faiss、NumPy、Bleve。GitHub Actions。本站：Astro，以及手写的 WebGL2 和 GLSL。"
+      "en": "Go, Python, TypeScript, C++20. gRPC, Kafka, Valkey, ONNX Runtime, Kubernetes, Prometheus, OpenTelemetry. React, FastAPI, Electron. SQLite, SQLCipher 4 format, DuckDB, Parquet. Web Crypto, Argon2id. LightGBM, faiss, NumPy, Bleve. CMake, GitHub Actions. This site: Astro and hand-written WebGL2 and GLSL.",
+      "zh": "Go、Python、TypeScript、C++20。gRPC、Kafka、Valkey、ONNX Runtime、Kubernetes、Prometheus、OpenTelemetry。React、FastAPI、Electron。SQLite、SQLCipher 4 格式、DuckDB、Parquet。Web Crypto、Argon2id。LightGBM、faiss、NumPy、Bleve。CMake、GitHub Actions。本站：Astro，以及手写的 WebGL2 和 GLSL。"
     }
   },
   "direction": {
