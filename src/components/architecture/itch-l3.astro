@@ -1,5 +1,5 @@
 ---
-// Architecture of itch-book: the file through decoding along the first row,
+// Architecture of itch-l3: the file through decoding along the first row,
 // the book along the second, and what is checked against the references
 // along the third.
 import GridDiagram from '../GridDiagram.astro'
@@ -21,9 +21,9 @@ const { labels, id } = Astro.props
     { key: 'file', path: 'scripts/fetch.sh', at: [0, 0] },
     { key: 'inflate', path: 'src/gzip_reader.cpp', at: [1, 0] },
     { key: 'decoder', path: 'src/messages.cpp', at: [2, 0] },
-    { key: 'handler', path: 'src/handler.cpp', at: [2, 1] },
-    { key: 'books', path: 'include/itchbook/levels.hpp', at: [1, 1] },
-    { key: 'orders', path: 'include/itchbook/orders.hpp', at: [0, 1] },
+    { key: 'handler', path: 'include/itchl3/book.hpp', at: [2, 1] },
+    { key: 'books', path: 'include/itchl3/levels.hpp', at: [1, 1] },
+    { key: 'orders', path: 'include/itchl3/orders.hpp', at: [0, 1] },
     { key: 'output', path: 'src/check.cpp', at: [2, 2] },
     { key: 'compare', path: 'tools/compare.py', at: [1, 2] },
     { key: 'references', path: 'scripts/references.sh', at: [0, 2] },

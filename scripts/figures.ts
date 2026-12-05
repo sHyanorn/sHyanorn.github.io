@@ -180,17 +180,25 @@ const secondsSteam: Scale = {
   label: '',
 }
 
-/** Ticks in millions, as "50M". */
+/** Ticks in millions, as "5M". */
 const millions = (tick: number) => (tick === 0 ? '0' : `${tick / 1e6}M`)
 
-/** One build's median messages per second in one mode, from itch-book. */
-const rate = (label: string, value: number, native: boolean): Row => ({
+/** One entry of itch-l3's comparison: the range of its 10 rounds and their
+ * median, blue if its levels keep a queue of orders. */
+const speed = (
+  label: string,
+  [min, median, max]: [number, number, number],
+  queue: boolean,
+): Row => ({
   label,
-  marks: [{ bar: value, color: native ? 'blue' : 'orange' }],
-  note: value.toLocaleString('en-US'),
+  marks: [
+    { from: min, to: max, color: queue ? 'blue' : 'orange' },
+    { dot: median, color: queue ? 'blue' : 'orange' },
+  ],
+  note: median.toLocaleString('en-US'),
 })
 
-/** p50, p99 and p99.9 of one message type in ns, from itch-book. */
+/** p50, p99 and p99.9 of one message type in ns, from itch-l3. */
 const tail = (label: string, p50: number, p99: number, p999: number): Row => ({
   label,
   marks: [
@@ -209,47 +217,42 @@ const rows = (label: string, count: number): Row => ({
 
 export const FIGURES: Figure[] = [
   {
-    file: 'itch-book/throughput',
-    title: 'Messages per second on the final file, median of the rounds',
-    gutter: 330,
+    file: 'itch-l3/comparison',
+    title: 'Messages per second, 2019-12-30 main file, one container',
+    legend: [
+      { label: 'a queue of orders in each level', color: 'blue' },
+      { label: 'totals per level', color: 'orange' },
+    ],
+    gutter: 560,
+    scale: {
+      min: 0,
+      max: 20e6,
+      ticks: [0, 5e6, 10e6, 15e6, 20e6],
+      format: millions,
+      label: 'median and range of 10 rounds',
+    },
     panels: [
       {
-        title: 'decompression; framing and decoding',
-        scale: {
-          min: 0,
-          max: 200e6,
-          ticks: [0, 50e6, 100e6, 150e6, 200e6],
-          format: millions,
-          label: '',
-        },
         rows: [
-          rate('inflate, portable', 19341970, false),
-          rate('inflate, native', 19298518, true),
-          rate('decode, portable', 158133568, false),
-          rate('decode, native', 134951774, true),
-        ],
-      },
-      {
-        title: 'with the book',
-        scale: {
-          min: 0,
-          max: 8e6,
-          ticks: [0, 2e6, 4e6, 6e6, 8e6],
-          format: millions,
-          label: '',
-        },
-        rows: [
-          rate('handler, portable', 6636590, false),
-          rate('handler, native', 6752563, true),
-          rate('latency, portable', 4335399, false),
-          rate('latency, native', 4346342, true),
+          speed('itch-l3, book mode', [4791895, 4999199, 5177678], true),
+          speed('itch-l3, common harness', [4844110, 5065245, 5220485], true),
+          speed('groovg/itch-book', [4710548, 5066985, 5327868], true),
+          speed('bbalouki/itchcpp', [3035975, 3207694, 3357967], true),
+          speed('CppTrader, market manager', [2218030, 2358683, 2446706], true),
+          speed(
+            'charles-cooper/itch-order-book',
+            [13224814, 14504606, 15946403],
+            false,
+          ),
+          { label: 'CppTrader, optimized', note: 'not run' },
+          { label: 'CppTrader, aggressive', note: 'not run' },
         ],
       },
     ],
   },
   {
-    file: 'itch-book/latency',
-    title: 'Time per message, native build, median of 5 rounds',
+    file: 'itch-l3/latency',
+    title: 'Time per message, held-out main file, native build',
     legend: [
       { label: 'p50', color: 'blue' },
       { label: 'p99', color: 'orange' },
@@ -261,47 +264,47 @@ export const FIGURES: Figure[] = [
       max: 2500,
       ticks: [0, 500, 1000, 1500, 2000, 2500],
       format: fixed(0),
-      label: 'ns',
+      label: 'ns, median of 5 rounds',
     },
     panels: [
       {
         rows: [
-          tail('all messages', 171, 595, 1337),
-          tail('Add Order', 164, 331, 663),
-          tail('Add Order with MPID', 167, 736, 2170),
-          tail('Order Executed', 176, 564, 707),
-          tail('Executed With Price', 105, 545, 697),
-          tail('Order Cancel', 102, 486, 649),
-          tail('Order Delete', 192, 576, 746),
-          tail('Order Replace', 310, 1240, 2364),
+          tail('all messages', 163, 564, 1225),
+          tail('Add Order', 158, 317, 530),
+          tail('Add Order with MPID', 163, 528, 1472),
+          tail('Order Executed', 162, 525, 658),
+          tail('Executed With Price', 97, 520, 663),
+          tail('Order Cancel', 89, 465, 625),
+          tail('Order Delete', 171, 547, 707),
+          tail('Order Replace', 288, 1143, 2315),
         ],
       },
     ],
   },
   {
-    file: 'itch-book/agreement',
+    file: 'itch-l3/agreement',
     title: 'Rows compared with martinobdl/ITCH and MeatPy, all agreed',
     gutter: 330,
     scale: {
       min: 0,
-      max: 3e6,
-      ticks: [0, 1e6, 2e6, 3e6],
+      max: 6e6,
+      ticks: [0, 2e6, 4e6, 6e6],
       format: millions,
-      label: 'rows, one after each book message of the symbol',
+      label: 'rows, one after each order message of the symbol',
     },
     panels: [
       {
         rows: [
-          rows('QQQ, rank 1', 2373946),
-          rows('SPY, rank 2', 2132141),
-          rows('IWM, rank 3', 1938573),
-          rows('AAPL, rank 5', 1512179),
-          rows('XLK, rank 10', 942648),
-          rows('VNQ, rank 30', 648510),
-          rows('EFA, rank 100', 351458),
-          rows('URBN, rank 300', 179352),
-          rows('GPRO, rank 1000', 58817),
-          rows('SPTI, rank 3000', 15113),
+          rows('QQQ, rank 1', 4750091),
+          rows('SPY, rank 2', 4456521),
+          rows('TQQQ, rank 3', 3353716),
+          rows('AMD, rank 5', 2367456),
+          rows('TVIX, rank 10', 1757417),
+          rows('XLY, rank 30', 1230550),
+          rows('UWT, rank 100', 601672),
+          rows('UGLD, rank 300', 284520),
+          rows('MTOR, rank 1000', 86432),
+          rows('CAJ, rank 3000', 19990),
         ],
       },
     ],
