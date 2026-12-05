@@ -125,8 +125,8 @@
           "zh": "在一个留出日上核对，核对标准在解码这天的文件之前就用标签固定，只有一次有记录的测试解码过主市场文件开头 2,000,000 字节的副本：主市场的 423,285,709 条消息里，每条成交、撤单、删除和改单都指向簿上仍有的订单，8,415,610 条 Order Executed 消息全部在本方最优价成交；十个股票在每条订单消息之后，前五档都与 martinobdl/ITCH 和 MeatPy 一致。"
         },
         {
-          "en": "7,302,258 messages per second through decoding and the book on one vCPU of a laptop, decompression not counted, and a p99 of 564 ns per message with every message timed. In a comparison on one rented container, charles-cooper/itch-order-book, which keeps no queue of orders, ran 2.9 times as fast on the main-market file of 2019-12-30, and itch-l3 was level with groovg/itch-book.",
-          "zh": "在一台笔记本的一个 vCPU 上，解码加订单簿每秒处理 7,302,258 条消息，不含解压；给每条消息单独计时时，每条的 p99 为 564 ns。在一台租用容器上的对比中，不保留订单队列的 charles-cooper/itch-order-book 在 2019-12-30 的主市场文件上快 2.9 倍，itch-l3 与 groovg/itch-book 持平。"
+          "en": "7,302,258 messages per second through decoding and the book on the held-out main file, on one vCPU of a laptop, `native` build, decompression not counted, and a p99 of 564 ns per message with every message timed. In a comparison on one rented container, charles-cooper/itch-order-book, which keeps no queue of orders, ran 2.9 times as fast on the main-market file of 2019-12-30, and itch-l3 was level with groovg/itch-book.",
+          "zh": "在留出主市场文件上，用一台笔记本的一个 vCPU，`native` 构建，解码加订单簿每秒处理 7,302,258 条消息，不含解压；给每条消息单独计时时，每条的 p99 为 564 ns。在一台租用容器上的对比中，不保留订单队列的 charles-cooper/itch-order-book 在 2019-12-30 的主市场文件上的速度是 itch-l3 的 2.9 倍，itch-l3 与 groovg/itch-book 持平。"
         }
       ],
       "projects": ["matching-engine", "itch-l3"]

@@ -170,7 +170,7 @@ Paths are in matching-engine, except in the itch-l3 rows at the end, which are i
 | itch-l3: criteria tagged before the held-out day's files were decoded, apart from one recorded test on a 2,000,000-byte copy of the main file's start | README.md:3, 49; docs/BENCHMARKS.md:335, 337 |
 | itch-l3: 423,285,709 messages of the main market; every execution, cancel, delete and replace named a live order; all 8,415,610 Order Executed messages at the best price of their side | README.md:11, 16; docs/BENCHMARKS.md:341, 345-347 |
 | itch-l3: for ten symbols, the top five levels agreed with martinobdl/ITCH and MeatPy after every order message | README.md:11, 17; docs/BENCHMARKS.md:349-353 |
-| itch-l3: 7,302,258 messages per second through decoding and the book on one vCPU of a laptop, decompression not counted | README.md:3, 19, 25; docs/BENCHMARKS.md:364 |
+| itch-l3: 7,302,258 messages per second through decoding and the book on the held-out main file, one vCPU of a laptop, `native`, decompression not counted | README.md:3, 19, 25; docs/BENCHMARKS.md:364 |
 | itch-l3: p99 of 564 ns per message with every message timed | README.md:3, 28; docs/BENCHMARKS.md:373 |
 | itch-l3: on one rented container, charles-cooper/itch-order-book, which keeps no queue of orders, 2.9 times as fast on the 2019-12-30 main file; itch-l3 level with groovg/itch-book | README.md:3, 39, 43; docs/BENCHMARKS.md:443, 445 |
 
