@@ -16,6 +16,8 @@ All paths are in github.com/sHyanorn/seqrec-lab at commit 45bf026, except in the
 | Metrics, note: log NDCG@10, relative differences, Welch intervals; Holm over the registered family size; one BERT4Rec seed and the underpowered label; anchor reads for four arms; Steam | docs/METHODS.md:162, 170, 378-383; docs/RESULTS.md:7-8, 10, 18, 23-24, 32, 72, 200; docs/DECISIONS.md:338 (D033), 755-760 (D051) |
 | Metrics, report link: Results | docs/RESULTS.md (the file's title) |
 | Problem: BERT4Rec was reported to beat SASRec. Later work traced most of that gap to … | docs/SPEC.md:15-16 |
+| Problem: those studies do not state how many training runs stand behind a reported Transformer result | at edcc08c: docs/SPEC.md:16; docs/REPORT.md:28 |
+| Problem: among SASRec runs, near-ties in the commonly reported 1 to 2% range change the winner with the seed | at edcc08c: docs/SPEC.md:16 (source [17]) |
 | Problem: seqrec-lab reimplements SASRec, BERT4Rec and gSASRec in plain PyTorch and compares five arms … | docs/SPEC.md:5-9, 26, 31, 45-48; docs/METHODS.md:3, 140, 166, 218; docs/DECISIONS.md:200-205 (D024) |
 | Architecture, labels: datasets / models / tuning / rented GPU / final runs / test reads / export / registration / analysis | README.md:44-68; docs/SPEC.md:92; docs/METHODS.md:3, 135-141, 170-175, 218, 293, 394-404; docs/RESULTS.md:17, 199 |
 | Architecture, description: `seqrec data prepare` downloads the four datasets, checks each file by SHA-256 … | README.md:44-68; src/seqrec/data/splits.py; src/seqrec/runner/tune.py; docs/METHODS.md:3, 135-141, 293, 394-404; docs/RESULTS.md:3, 17, 199 |

@@ -124,8 +124,8 @@
   },
   "problem": [
     {
-      "en": "BERT4Rec was reported to beat SASRec. Later work traced most of that gap to SASRec's training objective, binary cross-entropy with one sampled negative, and to training length, and found SASRec with full cross-entropy ahead on most datasets. Those studies mostly report single runs, tune with unequal or unstated budgets and use leave-one-out splits, while differences of 1 to 2% between SASRec runs can change winner with the seed.",
-      "zh": "曾有研究报告 BERT4Rec 胜过 SASRec。后来的工作把这个差距的大部分归因于 SASRec 的训练目标（只用一个采样负样本的二元交叉熵）和训练时长，并发现用完整交叉熵训练的 SASRec 在多数数据集上领先。这些研究大多只报告单次训练、调参预算不等或没有说明，并采用留一法划分；而 SASRec 不同运行之间 1% 到 2% 的差别，换个种子就可能分出不同的胜者。"
+      "en": "BERT4Rec was reported to beat SASRec. Later work traced most of that gap to SASRec's training objective, binary cross-entropy with one sampled negative, and to training length, and found SASRec with full cross-entropy ahead on most datasets. Those studies do not state how many training runs stand behind a reported Transformer result, tune with unequal or unstated budgets and use leave-one-out splits, while near-ties among SASRec runs in the commonly reported 1 to 2% range change the winner with the seed.",
+      "zh": "曾有研究报告 BERT4Rec 胜过 SASRec。后来的工作把这个差距的大部分归因于 SASRec 的训练目标（只用一个采样负样本的二元交叉熵）和训练时长，并发现用完整交叉熵训练的 SASRec 在多数数据集上领先。这些研究未说明所报告的 Transformer 结果来自几次训练、调参预算不等或没有说明，并采用留一法划分；而在 SASRec 的多次运行之间，常被报告的 1% 到 2% 量级的近似平局，换个种子胜者就会改变。"
     },
     {
       "en": "seqrec-lab reimplements SASRec, BERT4Rec and gSASRec in plain PyTorch and compares five arms on three datasets: SASRec trained with BCE, full cross-entropy, sampled softmax or gBCE, and BERT4Rec, with two floor baselines. Every arm gets the same tuning budget, items are ranked against the full catalogue, and the number of seeds follows a power rule. The study asks which published gaps survive, and what each training objective costs in time to a target quality. Its hypotheses, tests and the 2% smallest effect of interest were frozen before any model was trained on real data.",
