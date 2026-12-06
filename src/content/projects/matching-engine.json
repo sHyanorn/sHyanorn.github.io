@@ -52,12 +52,12 @@
       }
     ],
     "note": {
-      "en": "The latency figure was measured on one 4 vCPU cloud VM with Go 1.24.7, and the throughput and memory figures on a second 4 vCPU cloud VM with Go 1.27.4, at earlier commits; in the end-to-end runs the engine shares the first VM with the load generator. The project now builds with Go 1.27.4, and the end-to-end runs predate later changes to the engine, including its API code and matching core; the repository holds no end-to-end run on the first VM after them.",
-      "zh": "延迟的数字在一台 4 vCPU 的云虚拟机上、用 Go 1.24.7 测得，吞吐和内存的数字在第二台 4 vCPU 的云虚拟机上、用 Go 1.27.4 测得，都是在较早的提交上；端到端测试时，引擎和压测程序共用第一台机器。项目现在用 Go 1.27.4 构建；端到端测试早于引擎后来的修改（包括接口代码和撮合核心），仓库里没有这些修改之后在第一台机器上做的端到端测试。"
+      "en": "The latency figure was measured on one 4 vCPU cloud VM with Go 1.24.7, and the throughput and memory figures on a second 4 vCPU cloud VM with Go 1.27.4, at earlier commits; in the end-to-end runs the engine shares the first VM with the load generator. The project now builds with Go 1.27.4, and the end-to-end runs on the first VM predate later changes to the engine, including its API code and matching core. After those changes, the same sweep on a laptop in WSL2 gave a p99 of 0.97 ms at 10k requests/s, under 5 ms up to 25k and 105 ms at the target rate of 71,429; the laptop and the first VM differ in hardware, Go version and engine code, and nothing measured says which accounts for the difference.",
+      "zh": "延迟的数字在一台 4 vCPU 的云虚拟机上、用 Go 1.24.7 测得，吞吐和内存的数字在第二台 4 vCPU 的云虚拟机上、用 Go 1.27.4 测得，都是在较早的提交上；端到端测试时，引擎和压测程序共用第一台机器。项目现在用 Go 1.27.4 构建；第一台机器上的端到端测试早于引擎后来的修改（包括接口代码和撮合核心）。这些修改之后，同一组测试在一台笔记本的 WSL2 里测得：每秒 1 万个请求时 p99 为 0.97 ms，每秒 2.5 万个请求以内低于 5 ms，在目标速率每秒约 7.1 万个请求时为 105 ms。笔记本和第一台机器的硬件、Go 版本和引擎代码都不同，现有测量分不出差别来自哪一项。"
     },
     "source": {
       "label": { "en": "Benchmark report", "zh": "基准测试报告" },
-      "url": "https://github.com/sHyanorn/matching-engine/blob/3ab6a5cd9356d1f9798b7974697e623dab79b18d/docs/BENCHMARKS.md"
+      "url": "https://github.com/sHyanorn/matching-engine/blob/171d3abeb22c2378ae5bf4e18183f87cd92e4645/docs/BENCHMARKS.md"
     }
   },
   "problem": [
@@ -142,7 +142,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/matching-engine/blob/3ab6a5cd9356d1f9798b7974697e623dab79b18d/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/matching-engine/blob/171d3abeb22c2378ae5bf4e18183f87cd92e4645/docs/DECISIONS.md"
   },
   "challenges": [
     {
@@ -151,8 +151,8 @@
         "zh": "瓶颈不在订单簿"
       },
       "body": {
-        "en": "A CPU profile at 25k requests/s put the matching goroutine, book included, at about 10%, against about 19% for HTTP system calls and 14% for decoding request bodies, 9 points of which went to checking their keys. Checking the keys in one scan instead of through a `json.Decoder` took the check from 5.79 µs and 79 allocations to 0.51 µs and none, and cut the engine's CPU per request by 5% to 8%. In the profiles before and after the optimizations, `Book.Apply` is 1.4% to 2% of the engine's CPU. The book has since gained its own order index and now reuses the nodes of orders that leave it; the end-to-end figures were measured before that and have not been measured again.",
-        "zh": "在每秒 2.5 万个请求下做 CPU 剖析，撮合 goroutine 连同订单簿只占约 10%，HTTP 的系统调用约占 19%，解析请求体占 14%，其中检查字段名就占了 9 个百分点。改为一次扫描检查字段名，不再经过 `json.Decoder`，这项检查从 5.79 µs、79 次内存分配降到 0.51 µs、零分配，引擎处理每个请求的 CPU 时间减少 5% 到 8%。在优化前后的 CPU 剖析里，`Book.Apply` 都只占引擎 CPU 的 1.4% 到 2%。订单簿后来改用自己的订单索引，并复用离开订单簿的订单节点；端到端的数字都在这之前测得，之后没有重测。"
+        "en": "A CPU profile at 25k requests/s put the matching goroutine, book included, at about 10%, against about 19% for HTTP system calls and 14% for decoding request bodies, 9 points of which went to checking their keys. Checking the keys in one scan instead of through a `json.Decoder` took the check from 5.79 µs and 79 allocations to 0.51 µs and none, and cut the engine's CPU per request by 5% to 8%. In the profiles before and after the optimizations, `Book.Apply` is 1.4% to 2% of the engine's CPU. The book has since gained its own order index and now reuses the nodes of orders that leave it; the first VM's end-to-end figures were measured before that and have not been measured again on it.",
+        "zh": "在每秒 2.5 万个请求下做 CPU 剖析，撮合 goroutine 连同订单簿只占约 10%，HTTP 的系统调用约占 19%，解析请求体占 14%，其中检查字段名就占了 9 个百分点。改为一次扫描检查字段名，不再经过 `json.Decoder`，这项检查从 5.79 µs、79 次内存分配降到 0.51 µs、零分配，引擎处理每个请求的 CPU 时间减少 5% 到 8%。在优化前后的 CPU 剖析里，`Book.Apply` 都只占引擎 CPU 的 1.4% 到 2%。订单簿后来改用自己的订单索引，并复用离开订单簿的订单节点；第一台机器上端到端的数字都在这之前测得，之后没有在这台机器上重测。"
       }
     },
     {
@@ -177,12 +177,12 @@
     },
     {
       "title": {
-        "en": "Compared with other engines on one VM",
-        "zh": "在同一台虚拟机上和其他引擎比较"
+        "en": "Compared with other engines on one laptop",
+        "zh": "在同一台笔记本上和其他引擎比较"
       },
       "body": {
-        "en": "The flash1-dev matching engine benchmark ran the matching core, Liquibook, CppTrader and geseq on one 4 vCPU VM in ten rounds, one engine after another, and checked every run's reports against a published hash. The core and CppTrader are not compared like for like: the core's adapter takes messages and hands reports over in batches, while CppTrader's takes one message per call. With one call and one push per message, the core's adapter ran a median of 2.22M messages/s on the normal scenario, measured separately; CppTrader's median there is 4.97M. One engine's runs of a scenario vary by up to 2.09 times, so these results hold for that VM only and say nothing about absolute throughput. No geseq run passes the benchmark's rule on probe time.",
-        "zh": "flash1-dev 撮合引擎基准测试在一台 4 vCPU 的虚拟机上运行撮合核心、Liquibook、CppTrader 和 geseq，共 10 轮，各引擎依次运行，每次运行的回报都和公布的哈希值核对。撮合核心和 CppTrader 不是同等条件下的比较：撮合核心的适配器成批接收消息、成批交出回报，CppTrader 的适配器每次调用接收一条消息。每条消息一次调用、一次推送时，撮合核心的适配器在 normal 场景每秒处理消息数的中位数是 222 万条（单独测量）；CppTrader 在该场景的中位数是每秒 497 万条。同一引擎在同一场景下的各次运行相差最多 2.09 倍，所以这些结果只适用于这台虚拟机，对绝对吞吐不作结论。geseq 没有一次运行满足基准测试关于探测耗时的规则。"
+        "en": "The flash1-dev matching engine benchmark drives an engine through a C interface and checks every run's reports against a published hash. On a laptop, in WSL2, the matching core, CppTrader and Kautenja ran in ten rounds, each engine once per scenario in every round, and every run had the published hash and was VALID. The benchmark ranks an engine by the median of its worst scenario: CppTrader 10.56M messages/s, taking one message per call; Kautenja 9.58M, taking many per call; the core 7.87M with many and 4.48M with one. Both were faster than the core in all 10 rounds of every scenario. The core's reports also match by hash on all 10,000 seeds the benchmark publishes for each of its five scenarios, its state matches Liquibook's on 100 of them, and CI checks 20 fresh seeds on every push. The ranking holds on this laptop only: one slot, with light work on the Windows side, one seed per scenario, and Windows choosing a performance or a low-power core for each pinned vCPU.",
+        "zh": "flash1-dev 撮合引擎基准测试通过 C 接口驱动引擎，每次运行的回报都和公布的哈希值核对。在一台笔记本的 WSL2 里，撮合核心、CppTrader 和 Kautenja 共跑 10 轮，每轮各引擎在每个场景各跑一次，所有运行的哈希都和公布值一致，结果都是 VALID。基准测试按引擎最差场景的中位数排名：CppTrader 每秒 1,056 万条消息，每次调用接收一条；Kautenja 958 万条，每次调用接收多条；撮合核心每次接收多条时 787 万条，每次接收一条时 448 万条。在每个场景的全部 10 轮里，两者都比撮合核心快。撮合核心的回报在基准测试为五个场景各公布的全部 10,000 个种子上哈希都一致，其中 100 个种子上的订单簿状态和 Liquibook 一致；CI 每次推送代码都另抽 20 个新种子检查。这个排名只适用于这台笔记本：只跑了一个时段，期间 Windows 一侧有少量其他工作，每个场景只用一个种子，每个绑定的 vCPU 由 Windows 决定放在性能核还是低功耗核上。"
       }
     }
   ],
