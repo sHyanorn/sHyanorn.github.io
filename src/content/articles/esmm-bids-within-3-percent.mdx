@@ -1,0 +1,94 @@
+---
+title: 'ESMM against two separately trained networks: bid utility "within 3%" in a pre-registered test'
+project: bidding-lab
+date: 2026-12-06
+summary: 'On the Criteo Attribution dataset, ESMM, which trains click and conversion prediction jointly, was compared with PROD, two DeepFM networks trained apart, as implemented here, 10 configurations per network. ESMM - PROD in CTCVR AUC is -0.0006, "undecided" (MDD 0.0018). ESMM over PROD in bid utility is -1.1%: its 95% interval excludes 0, but the seed rule fails, so under the labels fixed before any fit it is "within 3%", not "lower".'
+kind: note
+math: false
+draft: true
+---
+
+ESMM trains click and conversion prediction together, and its paper reports AUC gains on conversion prediction but not what the gains are worth in bids. bidding-lab asked whether such AUC differences carry into the value of bids, comparing ESMM with PROD, a click network times a conversion network trained apart. On the test days of the Criteo Attribution dataset, as implemented here, 10 configurations per network, ESMM - PROD in CTCVR AUC is -0.0006, labelled "undecided" (MDD 0.0018). ESMM over PROD in bid utility is -1.1%. Its 95% interval, [-2.2%, -0.035%], excludes 0, but the five training seeds do not agree in sign, so the registered rules give it no direction: the label is "within 3%", not "lower". The labels were fixed in a [registration](https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/docs/PREREGISTRATION.md) committed before any fit. The main limit: the replay holds only auctions the logging bidder won, at prices that do not react to the replayed bids, so it shows which won auctions to skip, never which lost auctions to win.
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| CTCVR | an impression is clicked, and the click is credited with a conversion as its last click |
+| `U_LC` | value of the conversions won, credited to their last click, minus the prices paid |
+| β | β = 1000: each price is drawn from a Gamma distribution around the logged price; β = ∞: the logged price is paid |
+| Campaign-day | one campaign's rows on one day, with at least 200 rows and a positive logged spend |
+| `r` | the budget of a campaign-day, as a share of its logged spend |
+| Pacers | `dual` divides each bid by 1 + μ, μ updated hourly against a spending plan; `none` and `pid` are the others |
+| Holm | correction for several tests in one family: 3 contrasts in H1 and in H3, 6 in H5, family-wise level 0.05 |
+| Seed rule | holds when seeds 0 to 4 all give the sign of seed 0, whose value is reported |
+| "higher", "lower" | p below 0.05 (Holm-adjusted, unadjusted at β = ∞) and the seed rule holds |
+| "within 3%" | otherwise, the 90% interval of a relative contrast lies inside (-3%, 3%) |
+| "undecided" | neither of the above |
+| MDD | smallest difference detectable with 80% power in a two-sided 5% test, unadjusted for multiplicity |
+
+## Results
+
+Test days 22 to 28, 3,537,873 rows; intervals from 2,000 replicates that resample campaigns. Every H1 statement below is meant as implemented here, 10 configurations per network.
+
+| Hypothesis | ESMM against PROD | Value | 95% interval | 90% interval | MDD | p | Seed rule | Label |
+|---|---|---|---|---|---|---|---|---|
+| H1 | CTCVR AUC, ESMM - PROD | -0.0006 | [-0.0020, +0.0006] | n/a | 0.0018 | 0.366 | fails | undecided |
+| H3 | `U_LC` at β = 1000 | -1.1% | [-2.2%, -0.035%] | [-2.1%, -0.2%] | 1.6% | 0.043 | fails | within 3% |
+| H3 | `U_LC` at β = ∞ | +0.60% | [+0.01%, +1.24%] | [+0.11%, +1.13%] | 0.86% | 0.047 | fails | within 3% |
+| H5 | budgeted, `dual`, `r` = 0.25 | -1.3% | [-2.5%, -0.1%] | [-2.3%, -0.3%] | 1.7% | 0.066 | fails | within 3% |
+| H5 | budgeted, `dual`, `r` = 0.5 | +0.4% | [-0.3%, +1.1%] | [-0.2%, +1.0%] | 1.0% | 0.314 | fails | within 3% |
+
+For H1 the registered reading is: "no difference is shown, and differences below the MDD were not testable." At β = 1000 and at β = ∞ the 95% interval excludes 0 and p is below 0.05, but the seed rule fails (seeds 0 to 4: - + - + + and + + + + -), so both are "within 3%". At `r` = 0.25 the 95% interval also excludes 0, but the Holm p of 0.066 is above 0.05 and the seed rule fails (- - - + -); the label is "within 3%".
+
+H3 asks, per pair, whether a ranking difference carries into the value of bids under the paper's utility. For ESMM against PROD the agreement of H1 and H3 is "neither": neither label has a direction. H5's budgeted utility pays the logged price, so it is read against the β = ∞ row, which is "within 3%"; so "there is no order to hold and the H5 label is read on its own."
+
+Against a logistic regression (LR) on the same fields, both networks are "higher":
+
+| Contrast | Value | 95% interval | 90% interval | MDD | p | Seed rule | Label |
+|---|---|---|---|---|---|---|---|
+| CTCVR AUC, ESMM - LR | +0.0096 | [+0.0068, +0.0130] | n/a | 0.0045 | < 0.001 | holds | higher |
+| CTCVR AUC, PROD - LR | +0.0102 | [+0.0077, +0.0133] | n/a | 0.0041 | < 0.001 | holds | higher |
+| `U_LC` at β = 1000, ESMM over LR | +13.8% | [+10.2%, +18.4%] | [+10.7%, +17.6%] | 5.8% | < 0.001 | holds | higher |
+| `U_LC` at β = 1000, PROD over LR | +15.0% | [+11.5%, +19.9%] | [+11.9%, +19.1%] | 6.2% | < 0.001 | holds | higher |
+
+Reported without a rule, the ESMM paper's own protocol gives ESMM PROD's click prediction, so that only the conversion prediction differs. The registration sets its result beside that paper's gain of ESMM over BASE, its version of PROD, under different settings:
+
+| | ESMM paper | Here |
+|---|---|---|
+| Data | its public dataset | Criteo Attribution |
+| Towers | MLP | DeepFM |
+| CTCVR AUC of BASE or PROD | 0.6207 | 0.8558 |
+| CTCVR AUC of ESMM under the protocol | 0.6532 | 0.8551 |
+| Difference | +0.0325 | -0.0007 [-0.0021, +0.0006] |
+
+The other registered outputs, H2 on ESMM's conversion-rate estimate ("not distinguishable") and H4 on the pacers against each other (all 18 "higher"), do not compare ESMM with PROD; they are in [docs/RESULTS.md](https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/docs/RESULTS.md).
+
+## Method in short
+
+- **Data.** Days 0 to 18 train, 19 to 21 validate, and 22 to 28, in a separate file, test.
+- **Models.** PROD multiplies a click DeepFM, trained on all rows, by a conversion DeepFM, trained on clicked rows. ESMM has one shared embedding and two DeepFM towers, trained on all rows with a loss on clicks and on CTCVR. In form, they differ in objective and sharing only. Each network ran 10 configurations, chosen by validation CTCVR log loss, and the selected settings differ: ESMM uses configuration 38, the best of its 10; PROD pairs click configuration 37 with conversion configuration 64, the best of 100 pairs.
+- **Bids.** A bid is the predicted CTCVR probability, rescaled each day to the training mean of the label, times the conversion's value; it wins when above the logged price. ESMM bids on its own CTCVR prediction, its click times its conversion prediction.
+- **The anchor.** Before the main read, Table 1 of Diemert et al. (2017) was "reproduced": the paper's values lie outside this study's paired 95% intervals and within the registered tolerances. The registered consequence: "the labels, utilities and bidding code match the paper's on this file."
+
+| Attribution bidder over last-click bidder | Value | 95% interval | Paper | Tolerance |
+|---|---|---|---|---|
+| attribution-weighted utility | +10.34% | [+9.81%, +10.86%] | +12.32% | 3.00% |
+| `U_LC` | -12.14% | [-13.30%, -11.01%] | -14.15% | 4.37% |
+
+## Limits
+
+Among the registration's limits:
+
+- The replay covers only auctions the logging bidder won, and competing bidders do not react to the replayed bids or budgets.
+- Each network is tuned over 10 configurations; with more tuning, differences between networks may shrink.
+- ESMM's towers are DeepFM's, not the ESMM paper's MLPs, and ESMM bids with its own click prediction, where the ESMM paper's CTCVR comparison gave every model one shared click network.
+- One dataset of 700 campaigns; intervals cover the sampling of campaigns, and training variation enters only through the seed rule.
+- The published prices are transformed, so utilities are in transformed units, and a budget on a sample of a campaign's auctions is a test construct.
+- Training labels include conversions recorded after the test days begin, and 679 conversions have two last-click rows, so they count twice.
+
+"undecided" does not show that the two models rank equally, and "within 3%" says only that the 90% interval lies inside the band, not that the utilities are equal. No reason for any result is given; a reason would be post hoc.
+
+## How to check it
+
+At commit 990efa1: the rules in [PREREGISTRATION.md, Section 8](https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/docs/PREREGISTRATION.md#8-main-propositions) and the limits in [Section 14](https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/docs/PREREGISTRATION.md#14-limits); every result in [docs/RESULTS.md](https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/docs/RESULTS.md), rendered from [results/main.json](https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/results/main.json) (keys `h1`, `h3` and `h5`) and the other committed records; the models and tuning in [METHODS.md](https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/docs/METHODS.md), Sections 5 and 6, and the selection in [records/selection.json](https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/records/selection.json). `uv run --locked bidding-lab report --check`, run in CI, exits 0 only when README.md and docs/RESULTS.md equal what the committed results render to.
