@@ -1,0 +1,325 @@
+{
+  "title": "bidding-lab",
+  "order": 8,
+  "summary": {
+    "en": "A pre-registered study of whether better conversion models give better bids, on the Criteo Attribution dataset. As implemented here, 10 configurations per network, ESMM, which learns clicks and conversions jointly, is compared with PROD, the product of two DeepFM networks trained apart. In AUC for click-then-convert (CTCVR), ESMM against PROD is \"undecided\", −0.0006; in bid utility it is \"within 3%\", −1.1%, whose 95% interval excludes 0 while the training seeds disagree in sign. Both networks are \"higher\" than a logistic regression (LR), and under daily budgets PID and dual pacing, which lower bids through the day, give more utility than no pacing for every model. The replay holds only auctions the logging bidder won, so it shows which to skip, never which lost auctions to win.",
+    "zh": "一项预注册研究：在 Criteo Attribution 数据集上，更好的转化预测模型能不能带来更好的出价。按这里的实现、每个网络 10 组配置，把联合学习点击和转化的 ESMM 与 PROD（两个分开训练的 DeepFM 网络的乘积）比较。在“点击并转化”（CTCVR）的 AUC 上，ESMM 对 PROD 无法判定（“undecided”），差 −0.0006；在出价效用上相差在 3% 以内（“within 3%”），差 −1.1%，其 95% 区间不含 0，但各训练种子的符号不一致。两个网络都高于（“higher”）逻辑回归（LR）；有每日预算时，PID 和 dual 两种控速（在一天中压低出价）对每个模型都比不控速效用更高。回放只包含记录中出价方赢下的竞价，所以只能说明其中哪些该放弃，说明不了哪些输掉的竞价该赢下。"
+  },
+  "tags": [
+    {
+      "en": "Python",
+      "zh": "Python"
+    },
+    {
+      "en": "PyTorch",
+      "zh": "PyTorch"
+    },
+    {
+      "en": "Go",
+      "zh": "Go"
+    },
+    {
+      "en": "Bidding and budget pacing",
+      "zh": "出价与预算控速"
+    },
+    {
+      "en": "Pre-registration",
+      "zh": "预注册"
+    }
+  ],
+  "demo": {
+    "images": [
+      {
+        "src": "./bidding-lab/esmm-prod-light.png",
+        "dark": "./bidding-lab/esmm-prod-dark.png",
+        "alt": {
+          "en": "Interval chart of ESMM against PROD on test days 22 to 28, with 95% intervals. CTCVR AUC, ESMM − PROD: −0.0006 (−0.0020 to +0.0006), undecided. Utility, ESMM over PROD, with ±3% shaded: no budget at β = 1000, −1.1% (−2.2% to −0.035%); no budget at β = ∞, +0.60% (+0.01% to +1.24%); dual pacing at r = 0.25, −1.3% (−2.5% to −0.1%); dual pacing at r = 0.5, +0.4% (−0.3% to +1.1%); all four within 3%.",
+          "zh": "区间图，测试日 22 到 28 上 ESMM 对 PROD 的比较，带 95% 区间。CTCVR AUC，ESMM − PROD：−0.0006（−0.0020 到 +0.0006），无法判定（“undecided”）。效用，ESMM 相对 PROD，阴影为 ±3%：无预算、β = 1000 时 −1.1%（−2.2% 到 −0.035%）；无预算、β = ∞ 时 +0.60%（+0.01% 到 +1.24%）；dual 控速、r = 0.25 时 −1.3%（−2.5% 到 −0.1%）；dual 控速、r = 0.5 时 +0.4%（−0.3% 到 +1.1%）；四项都是 3% 以内（“within 3%”）。"
+        },
+        "caption": {
+          "en": "ESMM against PROD, as implemented here, 10 configurations per network. The CTCVR AUC difference is \"undecided\" (H1): no difference is shown, and differences below its MDD of 0.0018, the smallest difference the test days could detect with 80% power, were not testable. Every utility contrast is \"within 3%\" (H3 at β = 1000 and β = ∞, H5 under dual pacing). Three of the four 95% intervals exclude 0, but in each the five training seeds disagree in sign, so none takes a direction. β sets the price: at β = 1000 each price is drawn around the logged one; at β = ∞, as under a budget, the logged price is paid. r is the daily budget as a share of each campaign-day's logged spend.",
+          "zh": "按这里的实现、每个网络 10 组配置，ESMM 对 PROD 的比较。CTCVR AUC 的差无法判定（H1）：没有显示出差异，小于其 MDD 0.0018 的差无法检出；MDD 是测试日以 80% 功效能检出的最小差。每个效用比较都在 3% 以内（无预算、β = 1000 和 β = ∞ 时为 H3，dual 控速下为 H5）。四个 95% 区间中有三个不含 0，但每一个的五个训练种子符号都不一致，所以都不判方向。β 决定价格：β = 1000 时每次的价格围绕记录价格随机抽取；β = ∞ 时与有预算时一样，按记录价格支付。r 是每日预算占每个活动日记录花费的比例。"
+        }
+      },
+      {
+        "src": "./bidding-lab/over-lr-light.png",
+        "dark": "./bidding-lab/over-lr-dark.png",
+        "alt": {
+          "en": "Interval chart of ESMM and PROD against LR on the test days, with 95% intervals. CTCVR AUC: ESMM − LR +0.0096 (+0.0068 to +0.0130), PROD − LR +0.0102 (+0.0077 to +0.0133). Utility over LR, with ±3% shaded: at β = 1000, ESMM +13.8% (+10.2% to +18.4%) and PROD +15.0% (+11.5% to +19.9%); at β = ∞, ESMM +1.6% (+0.7% to +2.6%) and PROD +1.0% (+0.2% to +1.9%); with dual pacing at r = 0.25, ESMM +4.5% (+2.8% to +6.3%) and PROD +5.9% (+4.2% to +7.8%); at r = 0.5, ESMM +2.1% (+1.2% to +3.3%) and PROD +1.8% (+0.8% to +2.9%). PROD at β = ∞ is within 3%, every other contrast higher.",
+          "zh": "区间图，测试日上 ESMM 和 PROD 对 LR 的比较，带 95% 区间。CTCVR AUC：ESMM − LR +0.0096（+0.0068 到 +0.0130），PROD − LR +0.0102（+0.0077 到 +0.0133）。相对 LR 的效用，阴影为 ±3%：β = 1000 时 ESMM +13.8%（+10.2% 到 +18.4%），PROD +15.0%（+11.5% 到 +19.9%）；β = ∞ 时 ESMM +1.6%（+0.7% 到 +2.6%），PROD +1.0%（+0.2% 到 +1.9%）；dual 控速、r = 0.25 时 ESMM +4.5%（+2.8% 到 +6.3%），PROD +5.9%（+4.2% 到 +7.8%）；r = 0.5 时 ESMM +2.1%（+1.2% 到 +3.3%），PROD +1.8%（+0.8% 到 +2.9%）。β = ∞ 时的 PROD 在 3% 以内（“within 3%”），其余都更高（“higher”）。"
+        },
+        "caption": {
+          "en": "Each network against a logistic regression on the same fields, as implemented here, 10 configurations per network: \"higher\" in CTCVR AUC (H1), in utility at β = 1000 (H3) and under dual pacing at both budgets (H5). At β = ∞, where p is not Holm-adjusted, PROD over LR is \"within 3%\": its 95% interval excludes 0, but one of the five seeds has the other sign. ESMM over LR at β = ∞ and PROD over LR at r = 0.5 are \"higher\" with their 90% intervals inside ±3%, differences of no practical size.",
+          "zh": "按这里的实现、每个网络 10 组配置，每个网络对同样字段上的逻辑回归：在 CTCVR AUC 上（H1）、在 β = 1000 的效用上（H3）、在两档预算的 dual 控速下（H5）都更高。β = ∞ 时 p 不做 Holm 校正，PROD 相对 LR 在 3% 以内：它的 95% 区间不含 0，但五个种子里有一个符号相反。β = ∞ 时 ESMM 相对 LR、r = 0.5 时 PROD 相对 LR 都更高，但 90% 区间落在 ±3% 以内，差距没有实际意义。"
+        }
+      },
+      {
+        "src": "./bidding-lab/pacers-light.png",
+        "dark": "./bidding-lab/pacers-dark.png",
+        "alt": {
+          "en": "Interval chart of the pacer contrasts in budgeted utility on the test days, each a value with its 95% interval, in the order pid over none, dual over none, dual over pid. Budget r = 0.25: LR +38.6% (+32.4% to +44.6%), +48.7% (+41.2% to +55.6%), +7.3% (+5.3% to +9.4%); PROD +39.8% (+33.9% to +45.7%), +51.4% (+44.7% to +58.0%), +8.3% (+6.4% to +10.5%); ESMM +42.2% (+36.0% to +48.1%), +55.5% (+48.7% to +61.9%), +9.4% (+7.2% to +11.8%). Budget r = 0.5: LR +10.4% (+7.6% to +13.2%), +13.4% (+9.5% to +17.0%), +2.7% (+1.2% to +4.2%); PROD +10.1% (+7.5% to +12.6%), +13.2% (+10.0% to +16.1%), +2.8% (+1.7% to +4.1%); ESMM +12.0% (+9.3% to +14.3%), +17.0% (+13.7% to +19.9%), +4.5% (+3.2% to +6.0%).",
+          "zh": "区间图，测试日上各控速方式之间预算内效用的比较，每项是数值和 95% 区间，顺序为 pid 相对 none、dual 相对 none、dual 相对 pid。预算 r = 0.25：LR +38.6%（+32.4% 到 +44.6%）、+48.7%（+41.2% 到 +55.6%）、+7.3%（+5.3% 到 +9.4%）；PROD +39.8%（+33.9% 到 +45.7%）、+51.4%（+44.7% 到 +58.0%）、+8.3%（+6.4% 到 +10.5%）；ESMM +42.2%（+36.0% 到 +48.1%）、+55.5%（+48.7% 到 +61.9%）、+9.4%（+7.2% 到 +11.8%）。预算 r = 0.5：LR +10.4%（+7.6% 到 +13.2%）、+13.4%（+9.5% 到 +17.0%）、+2.7%（+1.2% 到 +4.2%）；PROD +10.1%（+7.5% 到 +12.6%）、+13.2%（+10.0% 到 +16.1%）、+2.8%（+1.7% 到 +4.1%）；ESMM +12.0%（+9.3% 到 +14.3%）、+17.0%（+13.7% 到 +19.9%）、+4.5%（+3.2% 到 +6.0%）。"
+        },
+        "caption": {
+          "en": "Relative differences in budgeted utility between the pacers, for each model and a daily budget r of 0.25 or 0.5 of each campaign-day's logged spend (H4). none bids value times prediction; PID scales each bid by a factor updated hourly from the gap between the planned and the spent share of the budget; dual divides each bid by 1 + μ, with μ updated hourly by a gradient step on that gap. All 18 contrasts are \"higher\": PID and dual give more utility than no pacing, and dual more than PID. The registration expected pacing to win against none: without pacing a budget goes to the first auctions of the day whose bid exceeds their price; a pacer lowers bids so that the budget reaches the auctions with more value per cost over the whole day. Each pacer was tuned per model and r on the validation days.",
+          "zh": "各控速方式之间预算内效用的相对差，按模型和每日预算分开，预算 r 是每个活动日记录花费的 0.25 或 0.5（H4）。none 按价值乘以预测出价；PID 把每次出价乘以一个系数，系数每小时按计划花费与实际花费的预算比例之差更新；dual 把每次出价除以 1 + μ，μ 每小时按同一差值做一步梯度更新。18 个比较都更高：PID 和 dual 的效用都高于不控速，dual 也高于 PID。预注册时就预期控速胜过不控速：不控速时，预算花在当天最早一批出价高于价格的竞价上；控速会压低出价，让预算覆盖全天每单位花费价值更高的竞价。每种控速方式都按模型和 r 在验证日上调参。"
+        }
+      }
+    ]
+  },
+  "metrics": {
+    "items": [
+      {
+        "value": {
+          "en": "−0.0006",
+          "zh": "−0.0006"
+        },
+        "label": {
+          "en": "ESMM minus PROD in CTCVR AUC on the test days, as implemented here, 10 configurations per network: \"undecided\". No difference is shown, and differences below its MDD of 0.0018 were not testable (H1)",
+          "zh": "测试日上 ESMM 减 PROD 的 CTCVR AUC，按这里的实现、每个网络 10 组配置：无法判定。没有显示出差异，小于其 MDD 0.0018 的差无法检出（H1）"
+        }
+      },
+      {
+        "value": {
+          "en": "−1.1%",
+          "zh": "−1.1%"
+        },
+        "label": {
+          "en": "ESMM over PROD in last-click utility without a budget at β = 1000 (H3). Its 95% interval, −2.2% to −0.035%, excludes 0, but seeds 0 to 4 disagree in sign, so it takes no direction and is labelled \"within 3%\"",
+          "zh": "无预算、β = 1000 时 ESMM 相对 PROD 的末次点击效用（H3）。95% 区间 −2.2% 到 −0.035% 不含 0，但种子 0 到 4 的符号不一致，所以不判方向，标签为 3% 以内"
+        }
+      },
+      {
+        "value": {
+          "en": "+13.8%, +15.0%",
+          "zh": "+13.8%、+15.0%"
+        },
+        "label": {
+          "en": "ESMM and PROD over LR in the same utility, both \"higher\" (H3). In CTCVR AUC, as implemented here, 10 configurations per network, they are +0.0096 and +0.0102 over LR, also \"higher\" (H1)",
+          "zh": "ESMM 和 PROD 相对 LR 的同一效用，都更高（H3）。按这里的实现、每个网络 10 组配置，在 CTCVR AUC 上它们比 LR 高 0.0096 和 0.0102，也都更高（H1）"
+        }
+      },
+      {
+        "value": {
+          "en": "+55.5%, +17.0%",
+          "zh": "+55.5%、+17.0%"
+        },
+        "label": {
+          "en": "dual pacing over no pacing for ESMM, at daily budgets of 0.25 and 0.5 of logged spend; all 18 pacer contrasts are \"higher\" (H4). On won auctions at fixed prices, with budgets that are a test construct",
+          "zh": "ESMM 在每日预算为记录花费的 0.25 和 0.5 时，dual 控速相对不控速的效用；18 个控速比较都更高（H4）。只在赢下的竞价和固定价格上成立，预算是检验用的构造"
+        }
+      }
+    ],
+    "note": {
+      "en": "Test days 22 to 28, 3,537,873 rows, read once by the main read after the manifest of the frozen models and pacers was committed. Utility is the value of the conversions won, each credited to its last click, minus the prices paid. Intervals come from 2,000 replicates that resample campaigns, and p is Holm-adjusted within each family, except at β = ∞. \"higher\" or \"lower\" needs p below 0.05 and, for a contrast that involves a network, seeds 0 to 4 sharing the sign of seed 0; otherwise a relative contrast whose 90% interval lies inside (−3%, 3%) is \"within 3%\", and the rest are \"undecided\".",
+      "zh": "测试日 22 到 28，共 3,537,873 行，在冻结的模型和控速配置的清单提交之后，由正式读取读了一次。效用是赢下的转化价值（每个转化记在它的末次点击上）减去支付的价格。区间来自按活动重抽样的 2,000 次重复，p 值在每个检验族内做 Holm 校正，β = ∞ 时除外。判为更高或更低（“lower”）要求 p 小于 0.05，涉及网络的比较还要求种子 0 到 4 都与种子 0 同号；否则，90% 区间落在 (−3%, 3%) 以内的相对比较记为 3% 以内，其余记为无法判定。"
+    },
+    "source": {
+      "label": {
+        "en": "Results",
+        "zh": "结果"
+      },
+      "url": "https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/docs/RESULTS.md"
+    }
+  },
+  "problem": [
+    {
+      "en": "A bidder in a second-price auction bids the value of a conversion times its predicted probability. Diemert et al. (2017) released the Criteo Attribution dataset and replayed its logged auctions with logistic-regression bidders, compared by utility and without budgets. Multi-task models such as ESMM report AUC gains on conversion prediction, but not what those gains are worth in bids.",
+      "zh": "在二价拍卖中，出价方按“转化价值乘以预测的转化概率”出价。Diemert 等人（2017）发布了 Criteo Attribution 数据集，并用逻辑回归出价方在其历史竞价上回放，按效用比较，没有预算。ESMM 这类多任务模型报告了转化预测上的 AUC 提升，但没有说明这些提升在出价上值多少。"
+    },
+    {
+      "en": "bidding-lab first reproduces Table 1 of that paper on the released file. The attribution bidder over the last-click bidder is +10.34% in attributed utility against the paper's +12.32%, and −12.14% in last-click utility against −14.15%: each within its registered tolerance, with the paper's signs and 95% intervals that exclude 0, so the anchor is \"reproduced\". It then compares three models that predict that an ad is clicked and then converts (CTCVR): LR; PROD, a click network times a conversion network, both DeepFM and trained apart; and ESMM, two DeepFM towers on one shared embedding, trained together. Their predictions become bids, replayed on the logged auctions of test days 22 to 28 without a budget, and under daily budgets of 0.25 or 0.5 of each campaign-day's logged spend with no pacing, PID pacing or dual pacing. The questions, tests and labels were committed before any fit, and once written, the test file is opened only by the anchor read and one main read.",
+      "zh": "bidding-lab 先在发布的数据文件上复现这篇论文的表 1。归因出价方相对末次点击出价方，在归因效用上是 +10.34%（论文 +12.32%），在末次点击效用上是 −12.14%（论文 −14.15%），都在登记的容差以内，符号与论文相同，95% 区间不含 0，所以锚点结论是已复现（“reproduced”）。然后比较三个预测“广告被点击并转化”（CTCVR）的模型：LR；PROD，点击网络乘以转化网络，两者都是 DeepFM，分开训练；ESMM，两个 DeepFM 塔共用一个嵌入层，一起训练。它们的预测变成出价，在测试日 22 到 28 的历史竞价上回放：一种没有预算，另一种按每个活动日记录花费的 0.25 或 0.5 设每日预算，分别不控速、用 PID 控速或用 dual 控速。研究问题、检验和标签都在任何模型训练之前提交，测试文件写出之后，只由锚点读取和一次正式读取打开。"
+    },
+    {
+      "en": "As implemented here, 10 configurations per network: in CTCVR AUC, ESMM and PROD are each \"higher\" than LR, and ESMM against PROD is \"undecided\" (H1). ESMM's mean conversion-rate estimate over the observed post-click rate is 1.008, 95% interval 0.954 to 1.076, \"not distinguishable\" from 1 (H2). In last-click utility without a budget, ESMM and PROD are \"higher\" than LR, and ESMM over PROD is \"within 3%\" (H3). Under a budget, PID and dual pacing are \"higher\" than no pacing, and dual than PID, in all 18 contrasts (H4). With dual pacing, ESMM and PROD are \"higher\" than LR at both budgets, and ESMM over PROD is \"within 3%\" (H5). Against the same pairs at β = ∞, only ESMM over LR has an order, and it holds; the other two pairs are read on their own.",
+      "zh": "按这里的实现、每个网络 10 组配置：在 CTCVR AUC 上，ESMM 和 PROD 都高于 LR，ESMM 对 PROD 无法判定（H1）。ESMM 的平均转化率估计与实际点击后转化率之比是 1.008，95% 区间 0.954 到 1.076，与 1 分不出差别（“not distinguishable”）（H2）。无预算时的末次点击效用上，ESMM 和 PROD 都高于 LR，ESMM 相对 PROD 在 3% 以内（H3）。有预算时，在全部 18 个比较中，PID 和 dual 控速都高于不控速，dual 也高于 PID（H4）。用 dual 控速时，ESMM 和 PROD 在两档预算下都高于 LR，ESMM 相对 PROD 在 3% 以内（H5）。与同一对在 β = ∞ 下的比较对照，只有 ESMM 相对 LR 有顺序，并且保持了；另外两对单独解读。"
+    }
+  ],
+  "architecture": {
+    "labels": {
+      "data": {
+        "en": "data",
+        "zh": "数据"
+      },
+      "dataSub": {
+        "en": "test days in a file apart",
+        "zh": "测试日单独存为一个文件"
+      },
+      "models": {
+        "en": "models",
+        "zh": "模型"
+      },
+      "modelsSub": {
+        "en": "LR, DeepFM, ESMM as PyTorch modules",
+        "zh": "LR、DeepFM、ESMM，PyTorch 模块"
+      },
+      "search": {
+        "en": "search",
+        "zh": "配置搜索"
+      },
+      "searchSub": {
+        "en": "10 configurations a network",
+        "zh": "每个网络 10 组配置"
+      },
+      "export": {
+        "en": "export",
+        "zh": "导出"
+      },
+      "exportSub": {
+        "en": "float32 and int8 ONNX graphs",
+        "zh": "float32 和 int8 的 ONNX 图"
+      },
+      "pacers": {
+        "en": "pacers",
+        "zh": "控速"
+      },
+      "pacersSub": {
+        "en": "none, pid, dual in Go",
+        "zh": "Go 实现的 none、pid、dual"
+      },
+      "replay": {
+        "en": "replay",
+        "zh": "回放"
+      },
+      "replaySub": {
+        "en": "ONNX Runtime, under budgets",
+        "zh": "ONNX Runtime，有预算的回放"
+      },
+      "read": {
+        "en": "main read",
+        "zh": "正式读取"
+      },
+      "readSub": {
+        "en": "test file once, by manifest",
+        "zh": "按清单只读一次测试文件"
+      },
+      "analysis": {
+        "en": "statistics",
+        "zh": "统计"
+      },
+      "analysisSub": {
+        "en": "campaign bootstrap, Holm",
+        "zh": "按活动自助抽样，Holm"
+      },
+      "registration": {
+        "en": "registration",
+        "zh": "预注册"
+      },
+      "registrationSub": {
+        "en": "committed before any fit",
+        "zh": "在任何训练之前提交"
+      }
+    },
+    "description": {
+      "en": "`bidding-lab download` fetches the Criteo file and checks its SHA-256, and `bidding-lab checks` runs the whole-file checks and writes days 0 to 21 and the test days 22 to 28 to two Parquet files. `src/bidding_lab/models.py` holds LR, fitted by scikit-learn and kept as a PyTorch module, and DeepFM and ESMM in PyTorch. `bidding-lab search` tries 10 configurations of each network on days 0 to 18, `select` takes the one with the lowest CTCVR log loss on days 19 to 21, and `finals` fits it at seeds 0 to 4. `bidding-lab export` writes each frozen model as a float32 and an int8 ONNX graph. Utilities without a budget are computed in Python from the scores. The Go command `replay` scores rows through ONNX Runtime and replays the bids on the logged auctions under daily budgets, with the pacers of the Go package `pacing`, tuned per model and `r` on the validation days; its scores equal Python's bit for bit, and on the validation days its replays give the same wins and totals as a Python reference replay. `bidding-lab read-main` checks the frozen files against the manifest and commits its read entry before it reads the test file, once. `src/bidding_lab/stats.py` resamples campaigns 2,000 times, and the labels follow the rules of `docs/PREREGISTRATION.md`, committed before any fit.",
+      "zh": "`bidding-lab download` 下载 Criteo 数据文件并校验 SHA-256，`bidding-lab checks` 做全文件检查，把第 0 到 21 天和测试日第 22 到 28 天分别写入两个 Parquet 文件。`src/bidding_lab/models.py` 中，LR 由 scikit-learn 拟合后存为 PyTorch 模块，DeepFM 和 ESMM 用 PyTorch 实现。`bidding-lab search` 在第 0 到 18 天上为每个网络试 10 组配置，`select` 选出第 19 到 21 天上 CTCVR log loss 最低的一组，`finals` 再用种子 0 到 4 训练它。`bidding-lab export` 把每个冻结的模型导出为 float32 和 int8 两个 ONNX 图。无预算时的效用由 Python 根据打分计算。Go 命令 `replay` 通过 ONNX Runtime 给每行打分，并在历史竞价上按每日预算回放出价，使用 Go 包 `pacing` 中的控速方式，这些控速方式按模型和 `r` 在验证日上调参；它的打分与 Python 逐位相同，在验证日上它的回放与 Python 参考回放赢下的竞价和总额都相同。`bidding-lab read-main` 先按清单核对冻结的文件，提交读取记录，然后只读一次测试文件。`src/bidding_lab/stats.py` 按活动做 2,000 次重抽样，标签按 `docs/PREREGISTRATION.md` 的规则给出，该文件在任何训练之前提交。"
+    }
+  },
+  "decisions": {
+    "items": [
+      {
+        "id": "§7",
+        "title": {
+          "en": "An anchor before the models",
+          "zh": "先复现锚点，再比较模型"
+        },
+        "body": {
+          "en": "Before any model of its own, the study reproduces Table 1 of the paper that released the data, with bidders built as its notebook builds them. \"reproduced\" needed both statistics within their tolerances, with the paper's signs and 95% intervals that exclude 0. The attribution bidder over the last-click bidder came out +10.34% in `U_A` against +12.32% (tolerance 3.00%) and −12.14% in `U_LC` against −14.15% (tolerance 4.37%): \"reproduced\", so the labels, utilities and bidding code match the paper's on this file. The paper's values lie outside this study's paired 95% intervals; the label rests on the registered tolerances, which combine the two bidders' sampling errors unpaired, and both point values fall inside them.",
+          "zh": "在训练任何自己的模型之前，研究先按发布数据的那篇论文的 notebook 构建出价方，复现论文的表 1。已复现要求两个统计量都在各自容差以内，符号与论文相同，且 95% 区间不含 0。归因出价方相对末次点击出价方，`U_A` 是 +10.34%（论文 +12.32%，容差 3.00%），`U_LC` 是 −12.14%（论文 −14.15%，容差 4.37%）：结论为已复现，说明在这个文件上，标签、效用和出价代码与论文一致。论文的数值落在本研究的配对 95% 区间之外；标签依据的是登记的容差，它把两个出价方的抽样误差按非配对方式合成，两个点值都在容差以内。"
+        }
+      },
+      {
+        "id": "§8",
+        "title": {
+          "en": "A direction needs every seed",
+          "zh": "判方向要求每个种子同号"
+        },
+        "body": {
+          "en": "A contrast is \"higher\" or \"lower\" only when its Holm-adjusted p is below 0.05 and, if it involves a network, its values at training seeds 0 to 4 all share the sign of seed 0; LR has one fit. Otherwise a relative utility contrast whose 90% interval lies inside (−3%, 3%) is \"within 3%\", and the rest are \"undecided\", each reported with the smallest difference the test days could detect. The 3% margin is set from the paper, which calls a 2.3% gap in utility \"quite on par\". Intervals resample campaigns with the models fixed, so training variation enters only through the seed rule.",
+          "zh": "一个比较只有在 Holm 校正后的 p 小于 0.05，并且（涉及网络时）训练种子 0 到 4 的值都与种子 0 同号时，才记为更高或更低；LR 只拟合一次。否则，90% 区间落在 (−3%, 3%) 以内的相对效用比较记为 3% 以内，其余记为无法判定，每项都报告测试日能检出的最小差值。3% 的界限依据论文定出：论文把效用上 2.3% 的差距称为“quite on par”（基本相当）。区间按活动重抽样，模型固定不变，所以训练带来的波动只通过种子规则体现。"
+        }
+      },
+      {
+        "id": "H5",
+        "title": {
+          "en": "Dual pacing fixed for the model comparison",
+          "zh": "模型比较固定用 dual 控速"
+        },
+        "body": {
+          "en": "Under a budget the models are compared with the dual pacer, chosen before any result because its update has a regret guarantee and it never bids above value; the pacer comparison H4 could not change it. Each pair's label is then read against the same pair without a budget at β = ∞, where the logged price is also paid, so that only the budget differs. Where that contrast has no direction, as for ESMM over PROD and PROD over LR, there is no order to hold and the budgeted label is read on its own.",
+          "zh": "有预算时，模型之间用 dual 控速比较。这在任何结果出来之前就定下，因为它的更新有遗憾界保证，而且出价从不超过价值；控速方式之间的比较 H4 无论结果如何都不改变这一点。每对模型的标签再与同一对模型在无预算、β = ∞ 时的比较对照，两者都按记录价格支付，只差在有没有预算。如果无预算的比较没有方向，比如 ESMM 相对 PROD 和 PROD 相对 LR，就没有顺序可谈，有预算的标签单独解读。"
+        }
+      },
+      {
+        "id": "§12",
+        "title": {
+          "en": "The test file read once",
+          "zh": "测试文件只读一次"
+        },
+        "body": {
+          "en": "Days 22 to 28 are written to a file of their own and opened only by the anchor read and the main read. The read command checks that the registration is an ancestor of the commit it runs, that the working tree is clean, that the read has no entry yet and that the frozen files match the manifest; it commits its entry before reading and refuses a second run. The main read ran at 2026-12-06T11:40:59Z on code da5b609.",
+          "zh": "第 22 到 28 天单独写成一个文件，只由锚点读取和正式读取打开。读取命令会检查：预注册文件是当前运行提交的祖先，工作区干净，这次读取还没有记录，冻结的文件与清单一致；它先提交读取记录再读数据，并拒绝第二次运行。正式读取在 2026-12-06T11:40:59Z 用代码 da5b609 运行。"
+        }
+      }
+    ],
+    "source": "https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/docs/PREREGISTRATION.md"
+  },
+  "challenges": [
+    {
+      "title": {
+        "en": "Only auctions the logging bidder won",
+        "zh": "只有记录中赢下的竞价"
+      },
+      "body": {
+        "en": "The file holds only auctions the logging bidder won, at prices that do not react to the replayed bids or budgets, so the replay shows which won auctions to skip, never which lost auctions to win. Prices are transformed, so utilities are in transformed units. A budget on a 30-day sample of a campaign's auctions is a test construct, so gains such as ESMM's +55.5% with dual pacing at r = 0.25 hold on these won auctions at fixed prices.",
+        "zh": "数据文件只包含记录中出价方赢下的竞价，价格不随回放的出价或预算变化，所以回放只能说明哪些赢下的竞价应该放弃，说明不了哪些输掉的竞价应该赢下。价格经过变换，所以效用也是变换后的单位。在一个活动 30 天的抽样竞价上设的预算只是检验用的构造，所以 ESMM 在 r = 0.25 时 dual 控速带来的 +55.5% 这类提升，只在这些赢下的竞价和固定价格上成立。"
+      }
+    },
+    {
+      "title": {
+        "en": "Seeds disagree where intervals exclude 0",
+        "zh": "区间不含 0 的地方种子不一致"
+      },
+      "body": {
+        "en": "Intervals cover the sampling of the 700 campaigns; training variation enters only through the seed rule. Four \"within 3%\" contrasts have a 95% interval that excludes 0: ESMM over PROD without a budget at β = 1000 and at β = ∞ and under dual pacing at r = 0.25, and PROD over LR at β = ∞. In all four the seeds disagree in sign, for ESMM over PROD at β = 1000 − + − + +, so none takes a direction. ESMM over PROD at r = 0.25 also has a Holm p of 0.066.",
+        "zh": "区间只反映 700 个活动的抽样波动，训练带来的波动只通过种子规则体现。有四个在 3% 以内的比较，95% 区间不含 0：ESMM 相对 PROD 在无预算的 β = 1000 和 β = ∞ 下、在 r = 0.25 的 dual 控速下，以及 PROD 相对 LR 在 β = ∞ 下。这四项的种子符号都不一致，比如 ESMM 相对 PROD 在 β = 1000 时是 − + − + +，所以都不判方向。ESMM 相对 PROD 在 r = 0.25 时，Holm 校正后的 p 也有 0.066。"
+      }
+    },
+    {
+      "title": {
+        "en": "Ten configurations and DeepFM towers",
+        "zh": "10 组配置和 DeepFM 塔"
+      },
+      "body": {
+        "en": "Each network was tuned over 10 configurations, and with more tuning differences between networks may shrink (BARS-CTR). ESMM's towers are DeepFM, where the ESMM paper used MLPs, and ESMM bids with its own `pCTR`, where the ESMM paper's comparison gave every model one shared click network. Every statement about ESMM against PROD holds as implemented here.",
+        "zh": "每个网络只在 10 组配置上调参，调参更充分时网络之间的差距可能缩小（BARS-CTR）。ESMM 的塔用 DeepFM，ESMM 论文用 MLP；ESMM 用自己的 `pCTR` 出价，而 ESMM 论文的比较让所有模型共用一个点击网络。关于 ESMM 对 PROD 的每个结论都只对这里的实现成立。"
+      }
+    },
+    {
+      "title": {
+        "en": "Pacer gains at the edge of their grid",
+        "zh": "控速参数取在网格边缘"
+      },
+      "body": {
+        "en": "The pacers were tuned on the validation days. The selected PID gains are `K_P` 4 and `K_I` 1, the largest of the grid, for every model and `r`; larger gains were not tried.",
+        "zh": "控速方式在验证日上调参。对每个模型和 `r`，选中的 PID 参数都是 `K_P` 4 和 `K_I` 1，即网格里的最大值；更大的参数没有试过。"
+      }
+    }
+  ],
+  "repo": "https://github.com/sHyanorn/bidding-lab",
+  "headings": {
+    "decisions": {
+      "en": "Registered rules",
+      "zh": "登记的规则"
+    },
+    "decisionLog": {
+      "en": "Pre-registration",
+      "zh": "预注册文件"
+    },
+    "challenges": {
+      "en": "Limits",
+      "zh": "局限"
+    }
+  }
+}

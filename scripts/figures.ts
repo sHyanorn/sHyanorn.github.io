@@ -32,8 +32,8 @@ type Color = 'blue' | 'orange' | 'aqua' | 'ink'
 /** What a row draws on its line; values are in the units of the scale. */
 type Mark =
   | { bar: number; color: Color }
-  | { from: number; to: number; color: Color; shift?: number }
-  | { dot: number; color: Color; ring?: boolean }
+  | { from: number; to: number; color: Color; shift?: number; width?: number }
+  | { dot: number; color: Color; ring?: boolean; shift?: number }
 
 interface Row {
   label: string
@@ -62,6 +62,8 @@ interface Panel {
   rows: Row[]
   /** A panel's own scale, drawn under it, in place of the figure's. */
   scale?: Scale
+  /** Where notes start at the least, on the scale, to keep them off a band. */
+  noteAt?: number
 }
 
 export interface Figure {
@@ -72,6 +74,9 @@ export interface Figure {
   gutter: number
   scale?: Scale
   panels: Panel[]
+  /** Size of the text under the title, and height of a row, in px. */
+  font?: number
+  row?: number
 }
 
 const fixed = (digits: number) => (tick: number) =>
@@ -215,7 +220,238 @@ const rows = (label: string, count: number): Row => ({
   note: count.toLocaleString('en-US'),
 })
 
+/** A contrast of bidding-lab with its 95% interval, as its tables print it,
+ * and its value and label after the marks. */
+const contrast = (
+  label: string,
+  value: number,
+  [low, high]: [number, number],
+  note: string,
+  color: Color = 'blue',
+): Row => ({
+  label,
+  marks: [
+    { from: low, to: high, color },
+    { dot: value, color },
+  ],
+  note,
+})
+
+/** Signed percent ticks, as "+5%". */
+const signedPercent = (tick: number) =>
+  `${tick > 0 ? '+' : ''}${fixed(0)(tick)}%`
+
+/** One model's three pacer contrasts at one `r`: value and 95% interval
+ * each, set apart in the row. */
+const pacers = (
+  label: string,
+  contrasts: [value: number, low: number, high: number][],
+): Row => ({
+  label,
+  marks: contrasts.flatMap(([value, low, high], i) => {
+    const color = (['orange', 'blue', 'aqua'] as const)[i]!
+    const shift = (i - 1) * 32
+    return [
+      { from: low, to: high, color, shift, width: 8 },
+      { dot: value, color, shift },
+    ]
+  }),
+})
+
 export const FIGURES: Figure[] = [
+  {
+    file: 'bidding-lab/esmm-prod',
+    title: 'ESMM against PROD on the test days',
+    legend: [{ label: '±3%', color: 'aqua' }],
+    gutter: 440,
+    font: 40,
+    panels: [
+      {
+        title: 'CTCVR AUC, ESMM − PROD',
+        scale: {
+          min: -0.003,
+          max: 0.003,
+          ticks: [-0.002, -0.001, 0, 0.001, 0.002],
+          format: fixed(3),
+          label: '',
+          line: 0,
+        },
+        rows: [
+          contrast(
+            'all test rows',
+            -0.0006,
+            [-0.002, 0.0006],
+            '−0.0006, undecided',
+          ),
+        ],
+      },
+      {
+        title: 'Utility, ESMM over PROD',
+        scale: {
+          min: -4,
+          max: 8,
+          ticks: [-4, -2, 0, 2, 4],
+          format: signedPercent,
+          label: '',
+          line: 0,
+          band: [-3, 3],
+        },
+        noteAt: 3,
+        rows: [
+          contrast(
+            'no budget, β = 1000',
+            -1.1,
+            [-2.2, -0.035],
+            '−1.1%, within 3%',
+          ),
+          contrast('no budget, β = ∞', 0.6, [0.01, 1.24], '+0.60%, within 3%'),
+          contrast('r = 0.25, dual', -1.3, [-2.5, -0.1], '−1.3%, within 3%'),
+          contrast('r = 0.5, dual', 0.4, [-0.3, 1.1], '+0.4%, within 3%'),
+        ],
+      },
+    ],
+  },
+  {
+    file: 'bidding-lab/over-lr',
+    title: 'ESMM and PROD against LR on the test days',
+    legend: [
+      { label: 'ESMM', color: 'blue' },
+      { label: 'PROD', color: 'orange' },
+      { label: '±3%', color: 'aqua' },
+    ],
+    gutter: 460,
+    font: 40,
+    panels: [
+      {
+        title: 'CTCVR AUC, network − LR',
+        scale: {
+          min: 0,
+          max: 0.02,
+          ticks: [0, 0.005, 0.01, 0.015, 0.02],
+          format: fixed(3),
+          label: '',
+        },
+        rows: [
+          contrast('ESMM − LR', 0.0096, [0.0068, 0.013], '+0.0096, higher'),
+          contrast(
+            'PROD − LR',
+            0.0102,
+            [0.0077, 0.0133],
+            '+0.0102, higher',
+            'orange',
+          ),
+        ],
+      },
+      {
+        title: 'Utility, network over LR',
+        scale: {
+          min: -5,
+          max: 33,
+          ticks: [-5, 0, 5, 10, 15, 20, 25, 30],
+          format: signedPercent,
+          label: '',
+          line: 0,
+          band: [-3, 3],
+        },
+        noteAt: 3,
+        rows: [
+          contrast('ESMM, β = 1000', 13.8, [10.2, 18.4], '+13.8%, higher'),
+          contrast(
+            'PROD, β = 1000',
+            15.0,
+            [11.5, 19.9],
+            '+15.0%, higher',
+            'orange',
+          ),
+          contrast('ESMM, β = ∞', 1.6, [0.7, 2.6], '+1.6%, higher'),
+          contrast(
+            'PROD, β = ∞',
+            1.0,
+            [0.2, 1.9],
+            '+1.0%, within 3%',
+            'orange',
+          ),
+          contrast('ESMM, r = 0.25, dual', 4.5, [2.8, 6.3], '+4.5%, higher'),
+          contrast(
+            'PROD, r = 0.25, dual',
+            5.9,
+            [4.2, 7.8],
+            '+5.9%, higher',
+            'orange',
+          ),
+          contrast('ESMM, r = 0.5, dual', 2.1, [1.2, 3.3], '+2.1%, higher'),
+          contrast(
+            'PROD, r = 0.5, dual',
+            1.8,
+            [0.8, 2.9],
+            '+1.8%, higher',
+            'orange',
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    file: 'bidding-lab/pacers',
+    title: 'Pacers under a daily budget, relative difference in utility',
+    legend: [
+      { label: 'pid over none', color: 'orange' },
+      { label: 'dual over none', color: 'blue' },
+      { label: 'dual over pid', color: 'aqua' },
+    ],
+    gutter: 200,
+    font: 40,
+    row: 120,
+    scale: {
+      min: 0,
+      max: 70,
+      ticks: [0, 10, 20, 30, 40, 50, 60, 70],
+      format: signedPercent,
+      label: 'value and 95% interval',
+    },
+    panels: [
+      {
+        title: 'budget r = 0.25 of logged spend',
+        rows: [
+          pacers('LR', [
+            [38.6, 32.4, 44.6],
+            [48.7, 41.2, 55.6],
+            [7.3, 5.3, 9.4],
+          ]),
+          pacers('PROD', [
+            [39.8, 33.9, 45.7],
+            [51.4, 44.7, 58.0],
+            [8.3, 6.4, 10.5],
+          ]),
+          pacers('ESMM', [
+            [42.2, 36.0, 48.1],
+            [55.5, 48.7, 61.9],
+            [9.4, 7.2, 11.8],
+          ]),
+        ],
+      },
+      {
+        title: 'budget r = 0.5 of logged spend',
+        rows: [
+          pacers('LR', [
+            [10.4, 7.6, 13.2],
+            [13.4, 9.5, 17.0],
+            [2.7, 1.2, 4.2],
+          ]),
+          pacers('PROD', [
+            [10.1, 7.5, 12.6],
+            [13.2, 10.0, 16.1],
+            [2.8, 1.7, 4.1],
+          ]),
+          pacers('ESMM', [
+            [12.0, 9.3, 14.3],
+            [17.0, 13.7, 19.9],
+            [4.5, 3.2, 6.0],
+          ]),
+        ],
+      },
+    ],
+  },
   {
     file: 'itch-l3/comparison',
     title: 'Messages per second, 2019-12-30 main file, one container',
@@ -692,6 +928,10 @@ const escape = (text: string) =>
 export function svg(figure: Figure, theme: Theme): string {
   const left = figure.gutter + 60
   const right = WIDTH - 60
+  const font = figure.font ?? FONT
+  const rowHeight = figure.row ?? ROW
+  // Puts a label's middle on its row's line.
+  const baseline = Math.round(font * 0.35)
   const out: string[] = []
   const text = (
     x: number,
@@ -699,7 +939,7 @@ export function svg(figure: Figure, theme: Theme): string {
     value: string,
     fill: string,
     extra = '',
-    size = FONT,
+    size = font,
   ) =>
     out.push(
       `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" ${extra}>${escape(value)}</text>`,
@@ -717,7 +957,7 @@ export function svg(figure: Figure, theme: Theme): string {
           : `<circle cx="${x + 12}" cy="${y - 12}" r="11" fill="${theme[color]}"/>`,
       )
       text(x + 38, y, label, theme.secondary)
-      x += 38 + label.length * 19 + 70
+      x += 38 + label.length * Math.round(font * 0.56) + 70
     }
   }
   y += 34
@@ -735,7 +975,7 @@ export function svg(figure: Figure, theme: Theme): string {
       y += 18
     }
     const top = y
-    const bottom = top + panel.rows.length * ROW
+    const bottom = top + panel.rows.length * rowHeight
     if (scale.band)
       out.push(
         `<rect x="${at(scale.band[0])}" y="${top}" width="${at(scale.band[1]) - at(scale.band[0])}" height="${bottom - top}" fill="${theme.aqua}" opacity="0.14"/>`,
@@ -750,10 +990,10 @@ export function svg(figure: Figure, theme: Theme): string {
       )
 
     for (const [i, row] of panel.rows.entries()) {
-      const mid = top + i * ROW + ROW / 2
+      const mid = top + i * rowHeight + rowHeight / 2
       text(
         figure.gutter,
-        mid + 12,
+        mid + baseline,
         row.label,
         row.header ? theme.ink : theme.secondary,
         `text-anchor="end"${row.header ? ' font-weight="bold"' : ''}`,
@@ -771,22 +1011,24 @@ export function svg(figure: Figure, theme: Theme): string {
         } else if ('from' in mark) {
           const [a, b] = [at(mark.from), at(mark.to)]
           const line = mid + (mark.shift ?? 0)
-          const width = mark.shift === undefined ? 6 : 14
+          const width = mark.width ?? (mark.shift === undefined ? 6 : 14)
           out.push(
             `<line x1="${a}" x2="${b}" y1="${line}" y2="${line}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`,
           )
           end = Math.max(end, a + width / 2, b + width / 2)
         } else {
           const x = at(mark.dot)
+          const cy = mid + (mark.shift ?? 0)
           out.push(
             mark.ring
-              ? `<circle cx="${x}" cy="${mid}" r="19" fill="${theme.surface}" stroke="${color}" stroke-width="3"/>`
-              : `<circle cx="${x}" cy="${mid}" r="12" fill="${color}" stroke="${theme.surface}" stroke-width="3"/>`,
+              ? `<circle cx="${x}" cy="${cy}" r="19" fill="${theme.surface}" stroke="${color}" stroke-width="3"/>`
+              : `<circle cx="${x}" cy="${cy}" r="12" fill="${color}" stroke="${theme.surface}" stroke-width="3"/>`,
           )
           end = Math.max(end, x + (mark.ring ? 19 : 12))
         }
       }
-      if (row.note) text(end + 20, mid + 12, row.note, theme.secondary)
+      if (panel.noteAt !== undefined) end = Math.max(end, at(panel.noteAt))
+      if (row.note) text(end + 20, mid + baseline, row.note, theme.secondary)
     }
 
     y = bottom

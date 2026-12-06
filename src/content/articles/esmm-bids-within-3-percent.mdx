@@ -5,7 +5,7 @@ date: 2026-12-06
 summary: 'On the Criteo Attribution dataset, ESMM, which trains click and conversion prediction jointly, was compared with PROD, two DeepFM networks trained apart, as implemented here, 10 configurations per network. ESMM - PROD in CTCVR AUC is -0.0006, "undecided" (MDD 0.0018). ESMM over PROD in bid utility is -1.1%: its 95% interval excludes 0, but the seed rule fails, so under the labels fixed before any fit it is "within 3%", not "lower".'
 kind: note
 math: false
-draft: true
+draft: false
 ---
 
 ESMM trains click and conversion prediction together, and its paper reports AUC gains on conversion prediction but not what the gains are worth in bids. bidding-lab asked whether such AUC differences carry into the value of bids, comparing ESMM with PROD, a click network times a conversion network trained apart. On the test days of the Criteo Attribution dataset, as implemented here, 10 configurations per network, ESMM - PROD in CTCVR AUC is -0.0006, labelled "undecided" (MDD 0.0018). ESMM over PROD in bid utility is -1.1%. Its 95% interval, [-2.2%, -0.035%], excludes 0, but the five training seeds do not agree in sign, so the registered rules give it no direction: the label is "within 3%", not "lower". The labels were fixed in a [registration](https://github.com/sHyanorn/bidding-lab/blob/990efa1d89637984cab07ea682afcdd309c6f607/docs/PREREGISTRATION.md) committed before any fit. The main limit: the replay holds only auctions the logging bidder won, at prices that do not react to the replayed bids, so it shows which won auctions to skip, never which lost auctions to win.

@@ -1,0 +1,50 @@
+---
+// Architecture of bidding-lab: what goes in along the first row, the fits
+// and the replay along the second, and how the test days are read along the
+// third.
+import GridDiagram from '../GridDiagram.astro'
+
+interface Props {
+  labels: Record<string, string>
+  /** Prefix for the arrowhead marker ids, unique on the page. */
+  id: string
+}
+
+const { labels, id } = Astro.props
+---
+
+<GridDiagram
+  {labels}
+  {id}
+  core="registration"
+  parts={[
+    { key: 'data', path: 'src/bidding_lab/checks.py', at: [0, 0] },
+    { key: 'models', path: 'src/bidding_lab/models.py', at: [1, 0] },
+    { key: 'search', path: 'src/bidding_lab/train.py', at: [0, 1] },
+    { key: 'export', path: 'src/bidding_lab/serving.py', at: [1, 1] },
+    { key: 'pacers', path: 'pacing', at: [2, 0] },
+    { key: 'replay', path: 'cmd/replay', at: [2, 1] },
+    { key: 'read', path: 'src/bidding_lab/reads.py', at: [2, 2] },
+    { key: 'analysis', path: 'src/bidding_lab/stats.py', at: [1, 2] },
+    { key: 'registration', path: 'docs/PREREGISTRATION.md', at: [0, 2] },
+  ]}
+  wide={[
+    'M112.5 80V128',
+    // The networks go into the search; the pacers into the replay.
+    'M320.5 80V104.5H152.5V128',
+    'M608.5 80V128',
+    'M224 168.5H248',
+    'M472 168.5H496',
+    'M608.5 208V256',
+    'M496 296.5H472',
+    'M224 296.5H248',
+  ]}
+  narrow={{
+    unlinked: ['data', 'export', 'analysis'],
+    lines: [
+      'M12 30.5H3.5V190.5H12',
+      'M346 270.5H354.5V430.5H346',
+      'M346 670.5H354.5V590.5H346',
+    ],
+  }}
+/>
