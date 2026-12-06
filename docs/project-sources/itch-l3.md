@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/itch-l3.json`, the figures in `scripts/figures.ts` (`itch-l3/*`) and the itch-l3 items of `src/content/site/about.json`.
 
-Paths are in github.com/sHyanorn/itch-l3 at commit 867eb347cc44244bb16a7d6872093806d48118d4, the commit of the tag `v1.0.0`. A JSON path names the field that holds the number. `held-out summary` is `bench-results/held-out/main-slot-1/summary.json`; `compare summary` is `bench-results/compare/pod/12302019.NASDAQ/summary.json`.
+Paths are in github.com/sHyanorn/itch-l3 at commit d7506ce9d1963fde8597e37784acd10e9a316382, the commit of the tag `v1.0.0`. A JSON path names the field that holds the number. `held-out summary` is `bench-results/held-out/main-slot-1/summary.json`; `compare summary` is `bench-results/compare/pod/12302019.NASDAQ/summary.json`.
 
 The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.57M = 457 万); each is one of the numbers below, rounded as the English value is.
 
@@ -58,7 +58,7 @@ The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.
 | Note: work on the Windows side not stopped during the slots | README.md:99; docs/BENCHMARKS.md:379, 470 |
 | Note: the held-out BX file, 53,268,643 messages, met every criterion | README.md:12; docs/BENCHMARKS.md:341-351 |
 | Note: the comparison's figures come from a rented container and are not compared with the laptop's | docs/BENCHMARKS.md:423, 472 |
-| Note: results measured at the tag `protocol-v2`, commit c3a3189, the comparison at 3abb3e9; 1.0.0 adds packaging after them and leaves every compile and link command of the measured code unchanged | README.md:52; docs/BENCHMARKS.md:335, 381, 421; docs/DECISIONS.md:152 (D024) |
+| Note: results measured at the tag `protocol-v2`, commit 99fd1f9, the comparison at 71f3b23; 1.0.0 adds packaging after them and leaves every compile and link command of the measured code unchanged | README.md:52; docs/BENCHMARKS.md:335, 381, 421; docs/DECISIONS.md:152 (D024) |
 
 ## Demo figures
 
@@ -69,16 +69,16 @@ Every number a figure draws is in its alt text in both languages (`scripts/figur
 | Comparison on `12302019.NASDAQ_ITCH50.gz`, median (minimum to maximum) of 10 rounds: itch-l3 book mode 4,999,199 (4,791,895 to 5,177,678); itch-l3 common harness 5,065,245 (4,844,110 to 5,220,485); groovg 5,066,985 (4,710,548 to 5,327,868); itchcpp 3,207,694 (3,035,975 to 3,357,967); CppTrader market manager 2,358,683 (2,218,030 to 2,446,706); charles-cooper 14,504,606 (13,224,814 to 15,946,403); CppTrader optimized and aggressive not run | docs/BENCHMARKS.md:431-438; compare summary `entries.<entry>.messages_per_second`, `entries.<entry>.not_run` |
 | Which entries keep a queue of orders in each level | README.md:32-41; docs/BENCHMARKS.md:460 |
 | One vCPU of a rented container, AMD EPYC 7702P host shared with other tenants | README.md:30; docs/BENCHMARKS.md:423 (pinned to CPU 18), 472 |
-| Built as published; itch-l3 at commit 3abb3e9; same file decompressed into memory; a run counts only with the file's 268,744,780 messages | docs/BENCHMARKS.md:381, 421, 425; compare summary `check.messages` |
+| Built as published; itch-l3 at commit 71f3b23; same file decompressed into memory; a run counts only with the file's 268,744,780 messages | docs/BENCHMARKS.md:381, 421, 425; compare summary `check.messages` |
 | CppTrader's optimized and aggressive managers index an array of 300,000,000 orders by reference; the file holds larger references | README.md:43; docs/BENCHMARKS.md:425 |
 | Time per message on the held-out main file, `native`, median of 5 rounds, p50 / p99 / p99.9 in ns: all 163 / 564 / 1,225; Add Order 158 / 317 / 530; Add Order with MPID 163 / 528 / 1,472; Order Executed 162 / 525 / 658; Order Executed With Price 97 / 520 / 663; Order Cancel 89 / 465 / 625; Order Delete 171 / 547 / 707; Order Replace 288 / 1,143 / 2,315 | docs/BENCHMARKS.md:368, 373; held-out summary `configs.latency-native.latency_ns.all` and `.by_type.{A,F,E,C,X,D,U}`, each `.median` |
-| `native` build at commit c3a3189 | docs/BENCHMARKS.md:335, 355; `bench-results/held-out/main-slot-1/build.json` |
+| `native` build at commit 99fd1f9 | docs/BENCHMARKS.md:335, 355; `bench-results/held-out/main-slot-1/build.json` |
 | A percentile is the lower bound of its histogram bucket | docs/BENCHMARKS.md:45; docs/PROTOCOL.md:230, 419 |
 | Order Replace removes one order and adds another; it has the highest p50, p99 and p99.9 of the order messages | docs/SPEC.md:108; held-out summary `.by_type` |
 | R-b rows per symbol on the held-out main file, all agreed: QQQ 4,750,091; SPY 4,456,521; TQQQ 3,353,716; AMD 2,367,456; TVIX 1,757,417; XLY 1,230,550; UWT 601,672; UGLD 284,520; MTOR 86,432; CAJ 19,990; ranks 1, 2, 3, 5, 10, 30, 100, 300, 1000, 3000 | docs/BENCHMARKS.md:350, 353; `bench-results/held-out/main/rb/summary.json` `symbols[].rows`, `.agree`; `bench-results/held-out/main/check.json` `ranking.compared` |
 | No unpaired row | docs/BENCHMARKS.md:353 |
 | martinobdl/ITCH at a pinned commit, MeatPy 0.5.0, both unchanged | README.md:17; docs/DECISIONS.md:128 (D020) |
-| Rows from `itchl3 dump` at commit c3a3189 on the laptop | docs/BENCHMARKS.md:335; `bench-results/held-out/runs.jsonl` (the `dump` lines) |
+| Rows from `itchl3 dump` at commit 99fd1f9 on the laptop | docs/BENCHMARKS.md:335; `bench-results/held-out/runs.jsonl` (the `dump` lines) |
 
 ## Decisions
 

@@ -37,8 +37,8 @@
           "zh": "点图，2019-12-30 主市场文件上每秒处理的消息数，在同一台容器上测得：10 轮的中位数，以及从最小到最大的区间。每个价位保留订单队列的：itch-l3 的 book 模式 4,999,199（4,791,895 到 5,177,678）；itch-l3 接入共用测试程序 5,065,245（4,844,110 到 5,220,485）；groovg/itch-book 5,066,985（4,710,548 到 5,327,868）；bbalouki/itchcpp 3,207,694（3,035,975 到 3,357,967）；CppTrader 的 market manager 2,358,683（2,218,030 到 2,446,706）。每个价位只记总量的：charles-cooper/itch-order-book 14,504,606（13,224,814 到 15,946,403）。CppTrader 的 optimized 和 aggressive 两个管理器没有在这个文件上运行。"
         },
         "caption": {
-          "en": "Messages per second on `12302019.NASDAQ_ITCH50.gz`, from `bench-results/compare/pod/12302019.NASDAQ/summary.json`, on one vCPU of a rented container whose host, an AMD EPYC 7702P, other tenants shared. Each program was built as its repository publishes it, itch-l3 at commit 3abb3e9, and read the same file, decompressed into memory before timing; a run counted only if it reported the file's 268,744,780 messages. itch-l3 ran twice: in its own `book` mode, and driven by the harness the other entries share. CppTrader's optimized and aggressive managers index an array of 300,000,000 orders by reference, and this file holds larger references, so they were not run on it.",
-          "zh": "`12302019.NASDAQ_ITCH50.gz` 上每秒处理的消息数，取自 `bench-results/compare/pod/12302019.NASDAQ/summary.json`，在一台租用容器的一个 vCPU 上运行，宿主机的处理器是 AMD EPYC 7702P，与其他租户共用。每个程序都按它的仓库发布的方式构建，itch-l3 用提交 3abb3e9；所有程序读取同一个文件，计时前先解压到内存；一次运行只有报出这个文件的 268,744,780 条消息才算数。itch-l3 跑了两次：一次用它自己的 `book` 模式，一次由其他程序共用的测试程序驱动。CppTrader 的 optimized 和 aggressive 两个管理器按订单号直接索引一个 300,000,000 项的数组，这个文件里有更大的订单号，所以没有在它上面运行。"
+          "en": "Messages per second on `12302019.NASDAQ_ITCH50.gz`, from `bench-results/compare/pod/12302019.NASDAQ/summary.json`, on one vCPU of a rented container whose host, an AMD EPYC 7702P, other tenants shared. Each program was built as its repository publishes it, itch-l3 at commit 71f3b23, and read the same file, decompressed into memory before timing; a run counted only if it reported the file's 268,744,780 messages. itch-l3 ran twice: in its own `book` mode, and driven by the harness the other entries share. CppTrader's optimized and aggressive managers index an array of 300,000,000 orders by reference, and this file holds larger references, so they were not run on it.",
+          "zh": "`12302019.NASDAQ_ITCH50.gz` 上每秒处理的消息数，取自 `bench-results/compare/pod/12302019.NASDAQ/summary.json`，在一台租用容器的一个 vCPU 上运行，宿主机的处理器是 AMD EPYC 7702P，与其他租户共用。每个程序都按它的仓库发布的方式构建，itch-l3 用提交 71f3b23；所有程序读取同一个文件，计时前先解压到内存；一次运行只有报出这个文件的 268,744,780 条消息才算数。itch-l3 跑了两次：一次用它自己的 `book` 模式，一次由其他程序共用的测试程序驱动。CppTrader 的 optimized 和 aggressive 两个管理器按订单号直接索引一个 300,000,000 项的数组，这个文件里有更大的订单号，所以没有在它上面运行。"
         }
       },
       {
@@ -49,8 +49,8 @@
           "zh": "点图，留出主市场文件上每条消息的处理时间，单位 ns，native 构建，依次为 p50、p99 和 p99.9。全部消息：163、564、1,225。Add Order：158、317、530。Add Order with MPID：163、528、1,472。Order Executed：162、525、658。Order Executed With Price：97、520、663。Order Cancel：89、465、625。Order Delete：171、547、707。Order Replace：288、1,143、2,315。"
         },
         "caption": {
-          "en": "Time per message in `latency` mode on the held-out main file, `01302020.NASDAQ_ITCH50.gz`, `native` build at commit c3a3189, median of 5 rounds, from `bench-results/held-out/main-slot-1/summary.json`, on one vCPU of a laptop, an Intel Core Ultra 7 256V under WSL2. A percentile is the lower bound of its histogram bucket, and the cost of the timing, 15 ns at p99, is not subtracted. Of the order messages, Order Replace, which removes one order and adds another, has the highest p50, p99 and p99.9.",
-          "zh": "留出主市场文件 `01302020.NASDAQ_ITCH50.gz` 上 `latency` 模式每条消息的处理时间，`native` 构建，提交 c3a3189，5 轮的中位数，取自 `bench-results/held-out/main-slot-1/summary.json`，在一台笔记本的一个 vCPU 上运行，处理器是 Intel Core Ultra 7 256V，系统是 WSL2。每个分位数取它所在直方图区间的下界；计时本身的开销在 p99 为 15 ns，没有扣除。在订单消息里，Order Replace 的 p50、p99 和 p99.9 都最高，它要删掉一笔订单再加一笔。"
+          "en": "Time per message in `latency` mode on the held-out main file, `01302020.NASDAQ_ITCH50.gz`, `native` build at commit 99fd1f9, median of 5 rounds, from `bench-results/held-out/main-slot-1/summary.json`, on one vCPU of a laptop, an Intel Core Ultra 7 256V under WSL2. A percentile is the lower bound of its histogram bucket, and the cost of the timing, 15 ns at p99, is not subtracted. Of the order messages, Order Replace, which removes one order and adds another, has the highest p50, p99 and p99.9.",
+          "zh": "留出主市场文件 `01302020.NASDAQ_ITCH50.gz` 上 `latency` 模式每条消息的处理时间，`native` 构建，提交 99fd1f9，5 轮的中位数，取自 `bench-results/held-out/main-slot-1/summary.json`，在一台笔记本的一个 vCPU 上运行，处理器是 Intel Core Ultra 7 256V，系统是 WSL2。每个分位数取它所在直方图区间的下界；计时本身的开销在 p99 为 15 ns，没有扣除。在订单消息里，Order Replace 的 p50、p99 和 p99.9 都最高，它要删掉一笔订单再加一笔。"
         }
       },
       {
@@ -61,8 +61,8 @@
           "zh": "条形图，留出主市场文件上每个股票比较的行数，每一行都与两个参照实现一致：QQQ，第 1 名，4,750,091 行；SPY，第 2 名，4,456,521 行；TQQQ，第 3 名，3,353,716 行；AMD，第 5 名，2,367,456 行；TVIX，第 10 名，1,757,417 行；XLY，第 30 名，1,230,550 行；UWT，第 100 名，601,672 行；UGLD，第 300 名，284,520 行；MTOR，第 1000 名，86,432 行；CAJ，第 3000 名，19,990 行。"
         },
         "caption": {
-          "en": "R-b on the held-out main file, from `bench-results/held-out/main/rb/summary.json`. After every order message of ten symbols, at ranks 1, 2, 3, 5, 10, 30, 100, 300, 1000 and 3000 by number of order messages, the top five levels on both sides were compared with martinobdl/ITCH at a pinned commit and MeatPy 0.5.0, both run unchanged. All 18,908,365 rows agreed with both, and none was unpaired. The rows came from `itchl3 dump` at commit c3a3189 on the same laptop.",
-          "zh": "留出主市场文件上的 R-b，取自 `bench-results/held-out/main/rb/summary.json`。十个股票按订单消息数分别排第 1、2、3、5、10、30、100、300、1000 和 3000 名，在它们的每条订单消息之后，把买卖两边的前五档与固定提交的 martinobdl/ITCH 和 MeatPy 0.5.0 比较，两者都原样运行。全部 18,908,365 行都与两者一致，没有配不上对的行。这些行由提交 c3a3189 的 `itchl3 dump` 在同一台笔记本上写出。"
+          "en": "R-b on the held-out main file, from `bench-results/held-out/main/rb/summary.json`. After every order message of ten symbols, at ranks 1, 2, 3, 5, 10, 30, 100, 300, 1000 and 3000 by number of order messages, the top five levels on both sides were compared with martinobdl/ITCH at a pinned commit and MeatPy 0.5.0, both run unchanged. All 18,908,365 rows agreed with both, and none was unpaired. The rows came from `itchl3 dump` at commit 99fd1f9 on the same laptop.",
+          "zh": "留出主市场文件上的 R-b，取自 `bench-results/held-out/main/rb/summary.json`。十个股票按订单消息数分别排第 1、2、3、5、10、30、100、300、1000 和 3000 名，在它们的每条订单消息之后，把买卖两边的前五档与固定提交的 martinobdl/ITCH 和 MeatPy 0.5.0 比较，两者都原样运行。全部 18,908,365 行都与两者一致，没有配不上对的行。这些行由提交 99fd1f9 的 `itchl3 dump` 在同一台笔记本上写出。"
         }
       }
     ]
@@ -111,15 +111,15 @@
       }
     ],
     "note": {
-      "en": "The laptop is an Intel Core Ultra 7 256V under WSL2 with GCC 13.3.0, and each run used one vCPU whose physical core, performance or low-power, Windows chose; work on the Windows side was not stopped during the slots. The held-out BX file of the same day, 53,268,643 messages, also met every criterion. The comparison's figures come from a rented container and are not compared with the laptop's. The results were measured at the tag `protocol-v2`, commit c3a3189, and the comparison at commit 3abb3e9; release 1.0.0 adds packaging after them and leaves every compile and link command of the measured code unchanged.",
-      "zh": "笔记本的处理器是 Intel Core Ultra 7 256V，系统是 WSL2，编译器是 GCC 13.3.0；每次运行用一个 vCPU，它落在性能核还是低功耗核由 Windows 决定；测试期间 Windows 一侧的工作没有停止。同一天的留出 BX 文件有 53,268,643 条消息，也满足了全部标准。对比测试的数字来自一台租用容器，不与笔记本的数字相比。结果在标签 `protocol-v2`（提交 c3a3189）上测得，对比测试在提交 3abb3e9 上测得；1.0.0 版在这之后加入打包，被测代码的每条编译和链接命令都没有改变。"
+      "en": "The laptop is an Intel Core Ultra 7 256V under WSL2 with GCC 13.3.0, and each run used one vCPU whose physical core, performance or low-power, Windows chose; work on the Windows side was not stopped during the slots. The held-out BX file of the same day, 53,268,643 messages, also met every criterion. The comparison's figures come from a rented container and are not compared with the laptop's. The results were measured at the tag `protocol-v2`, commit 99fd1f9, and the comparison at commit 71f3b23; release 1.0.0 adds packaging after them and leaves every compile and link command of the measured code unchanged.",
+      "zh": "笔记本的处理器是 Intel Core Ultra 7 256V，系统是 WSL2，编译器是 GCC 13.3.0；每次运行用一个 vCPU，它落在性能核还是低功耗核由 Windows 决定；测试期间 Windows 一侧的工作没有停止。同一天的留出 BX 文件有 53,268,643 条消息，也满足了全部标准。对比测试的数字来自一台租用容器，不与笔记本的数字相比。结果在标签 `protocol-v2`（提交 99fd1f9）上测得，对比测试在提交 71f3b23 上测得；1.0.0 版在这之后加入打包，被测代码的每条编译和链接命令都没有改变。"
     },
     "source": {
       "label": {
         "en": "Benchmarks and results",
         "zh": "基准测试与结果"
       },
-      "url": "https://github.com/sHyanorn/itch-l3/blob/867eb347cc44244bb16a7d6872093806d48118d4/docs/BENCHMARKS.md"
+      "url": "https://github.com/sHyanorn/itch-l3/blob/d7506ce9d1963fde8597e37784acd10e9a316382/docs/BENCHMARKS.md"
     }
   },
   "problem": [
@@ -267,7 +267,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/itch-l3/blob/867eb347cc44244bb16a7d6872093806d48118d4/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/itch-l3/blob/d7506ce9d1963fde8597e37784acd10e9a316382/docs/DECISIONS.md"
   },
   "challenges": [
     {
