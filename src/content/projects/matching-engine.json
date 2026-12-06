@@ -52,8 +52,8 @@
       }
     ],
     "note": {
-      "en": "The latency figure was measured on one 4 vCPU cloud VM with Go 1.24.7, and the throughput and memory figures on a second 4 vCPU cloud VM with Go 1.27.4, at earlier commits; in the end-to-end runs the engine shares the first VM with the load generator. The project now builds with Go 1.27.4, and the end-to-end runs on the first VM predate later changes to the engine, including its API code and matching core. After those changes, the same sweep on a laptop in WSL2 gave a p99 of 0.97 ms at 10k requests/s, under 5 ms up to 25k and 105 ms at the target rate of 71,429; the laptop and the first VM differ in hardware, Go version and engine code, and nothing measured says which accounts for the difference.",
-      "zh": "延迟的数字在一台 4 vCPU 的云虚拟机上、用 Go 1.24.7 测得，吞吐和内存的数字在第二台 4 vCPU 的云虚拟机上、用 Go 1.27.4 测得，都是在较早的提交上；端到端测试时，引擎和压测程序共用第一台机器。项目现在用 Go 1.27.4 构建；第一台机器上的端到端测试早于引擎后来的修改（包括接口代码和撮合核心）。这些修改之后，同一组测试在一台笔记本的 WSL2 里测得：每秒 1 万个请求时 p99 为 0.97 ms，每秒 2.5 万个请求以内低于 5 ms，在目标速率每秒约 7.1 万个请求时为 105 ms。笔记本和第一台机器的硬件、Go 版本和引擎代码都不同，现有测量分不出差别来自哪一项。"
+      "en": "The latency figure was measured on one 4 vCPU cloud VM with Go 1.24.7, and the throughput and memory figures on a second 4 vCPU cloud VM with Go 1.27.4, at earlier commits; in the end-to-end runs the engine shares the first VM with the load generator. The project now builds with Go 1.27.4, and the end-to-end runs on the first VM predate later changes to the engine, including its API code and matching core. After those changes, the same sweep on a laptop in WSL2 gave a p99 of 0.97 ms at 10k requests/s, under 5 ms up to 25k and 105 ms at 71,429 requests/s, the target rate; the laptop and the first VM differ in hardware, Go version and engine code, and nothing measured says which accounts for the difference.",
+      "zh": "延迟的数字在一台 4 vCPU 的云虚拟机上、用 Go 1.24.7 测得，吞吐和内存的数字在第二台 4 vCPU 的云虚拟机上、用 Go 1.27.4 测得，都是在较早的提交上；端到端测试时，引擎和压测程序共用第一台机器。项目现在用 Go 1.27.4 构建；第一台机器上的端到端测试早于引擎后来的修改（包括接口代码和撮合核心）。这些修改之后，同一组测试在一台笔记本的 WSL2 里测得：每秒 1 万个请求时 p99 为 0.97 ms，每秒 2.5 万个请求以内低于 5 ms，每秒约 7.1 万个请求（即目标速率）时为 105 ms。笔记本和第一台机器的硬件、Go 版本和引擎代码都不同，现有测量分不出差别来自哪一项。"
     },
     "source": {
       "label": { "en": "Benchmark report", "zh": "基准测试报告" },
@@ -161,8 +161,8 @@
         "zh": "一次 fsync 拖住所有命令"
       },
       "body": {
-        "en": "Every 10 ms the symbol's goroutine stopped for its fsync, 0.8 ms on average and tens of milliseconds at times, and every command waited. A helper goroutine now runs the fsync, as Redis, Kafka and PostgreSQL flush their logs on a background thread (D031). The median p99 at 10k requests/s fell from 5.32 to 3.82 ms, and the three runs at 25k/s went from 20.0, 36.4 and 215 ms to 19.6, 19.8 and 28.7 ms. These sweeps ran at earlier commits on a slower VM of the first VM's type, so they compare only with each other.",
-        "zh": "原先交易对的 goroutine 每 10 ms 停下来 fsync 一次，平均 0.8 ms，有时几十毫秒，所有命令都得等着。现在 fsync 交给一个辅助 goroutine，Redis、Kafka 和 PostgreSQL 也都在后台线程刷日志（D031）。每秒 1 万个请求时，三次运行的 p99 延迟中位数从 5.32 ms 降到 3.82 ms；每秒 2.5 万个请求的三次运行从 20.0、36.4、215 ms 降到 19.6、19.8、28.7 ms。这几轮测试跑在更早的提交上，用的是和第一台同型号但更慢的一台虚拟机，只能互相比较。"
+        "en": "Every 10 ms the symbol's goroutine stopped for its fsync, 0.8 ms on average and tens of milliseconds at times, and every command waited. A helper goroutine now runs the fsync, as Redis, Kafka and PostgreSQL flush their logs on a background thread (D031). The median p99 at 10k requests/s fell from 5.32 to 3.82 ms, though the runs' ranges overlap, and the three runs at 25k/s went from 20.0, 36.4 and 215 ms to 19.6, 19.8 and 28.7 ms. At 30k/s the median p99 rose from 37.7 to 42.3 ms. These sweeps ran at earlier commits on a slower VM of the first VM's type, so they compare only with each other.",
+        "zh": "原先交易对的 goroutine 每 10 ms 停下来 fsync 一次，平均 0.8 ms，有时几十毫秒，所有命令都得等着。现在 fsync 交给一个辅助 goroutine，Redis、Kafka 和 PostgreSQL 也都在后台线程刷日志（D031）。每秒 1 万个请求时，三次运行的 p99 延迟中位数从 5.32 ms 降到 3.82 ms，但前后两组运行的范围有重叠；每秒 2.5 万个请求的三次运行从 20.0、36.4、215 ms 降到 19.6、19.8、28.7 ms。每秒 3 万个请求时，p99 延迟中位数从 37.7 ms 升到 42.3 ms。这几轮测试跑在更早的提交上，用的是和第一台同型号但更慢的一台虚拟机，只能互相比较。"
       }
     },
     {

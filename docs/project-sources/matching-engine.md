@@ -37,6 +37,7 @@ The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); eve
 | Redis, Kafka and PostgreSQL flush on a background thread | docs/DECISIONS.md:195 (D031) |
 | At 10k/s p99 5.32 to 3.82 ms, the run with the median p99 | docs/BENCHMARKS.md:111, 30 |
 | At 25k/s p99 of the runs 20.0, 36.4 and 215 ms to 19.6, 19.8 and 28.7 ms | docs/BENCHMARKS.md:112 |
+| At 10k/s the runs' ranges overlap (3.95 to 6.03 ms before, 3.81 to 7.68 ms after); at 30k/s the median p99 rose from 37.7 to 42.3 ms | 171d3ab: docs/BENCHMARKS.md:171, 178 |
 | Optimization sweeps at earlier commits on a slower VM of the first VM's type | 7de38f0: docs/BENCHMARKS.md:3, 82, 120 |
 | seq without gaps; pushes, replies and `matching_engine_trades_total` agree in number; pushes and replies agree by a sum of 64-bit hashes | docs/DECISIONS.md:224 (D036) |
 | Valid run: 99% of the target rate, no failed request, every trade pushed once and in order | docs/BENCHMARKS.md:30 |

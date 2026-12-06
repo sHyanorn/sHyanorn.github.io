@@ -30,7 +30,7 @@ The CPU profiles were taken during the optimization work, which ran on a differe
 - garbage collection: about 10%
 - the matching goroutine, book included: about 10%
 
-Across this profile and the one taken after both changes, `Book.Apply` on its own was 1.4% to 2% of the engine's CPU. The book has since gained its own order index and reuses the nodes of orders that leave it (D038, D039); the end-to-end figures were measured before that and have not been measured again.
+Across this profile and the one taken after both changes, `Book.Apply` on its own was 1.4% to 2% of the engine's CPU. The book has since gained its own order index and reuses the nodes of orders that leave it (D038, D039); the headline end-to-end figures were measured before that and have not been measured again on their VM.
 
 ## The two changes that helped
 
@@ -38,7 +38,7 @@ Both were measured on the slower VM, with a full sweep for each step.
 
 **Checking request keys with one scan.** A request body has to be one JSON object with exactly the expected field names. The original check walked the body with `json.Decoder` tokens, and the decoder builds a syntax error after each key and scalar and then throws it away. The new check runs `json.Valid` and then scans once for the keys, and a fuzz test holds it to the old check's answers. It went from 5.79 µs and 79 allocations to 0.51 µs and none. Its share of the CPU profile fell from 9.2% to 1.1%, CPU per request fell 5% to 8%, and 30k requests/s became sustainable on that VM. Before the change, this one input check used almost as much CPU as the whole matching goroutine (9% against about 10%).
 
-**Running the fsync beside the matching goroutine (D031).** The command log is fsynced every 10 ms. At first the symbol's goroutine did this itself and stopped for about 0.8 ms on average, sometimes for tens of milliseconds, while every queued command waited. A helper goroutine now runs the fsync, which is also how Redis, Kafka and PostgreSQL handle their logs. At 10k/s, p90 fell from 0.91 to 0.57 ms and p99 from 5.32 to 3.82 ms. At 25k/s the three runs' p99 went from 20.0, 36.4 and 215 ms to 19.6, 19.8 and 28.7 ms. CPU per request rose by up to 3%. The crash window also grew: a machine crash can now lose up to one interval of commands, plus any taken while an fsync was still running.
+**Running the fsync beside the matching goroutine (D031).** The command log is fsynced every 10 ms. At first the symbol's goroutine did this itself and stopped for about 0.8 ms on average, sometimes for tens of milliseconds, while every queued command waited. A helper goroutine now runs the fsync, which is also how Redis, Kafka and PostgreSQL handle their logs. At 10k/s, p90 fell from 0.91 to 0.57 ms and the median run's p99 from 5.32 to 3.82 ms, though the runs' ranges overlap (3.95 to 6.03 ms before, 3.81 to 7.68 ms after). At 25k/s the three runs' p99 went from 20.0, 36.4 and 215 ms to 19.6, 19.8 and 28.7 ms. At 30k/s the median p99 rose from 37.7 to 42.3 ms. CPU per request rose by up to 4%. The crash window also grew: a machine crash can now lose up to one interval of commands, plus any taken while an fsync was still running.
 
 On the faster VM, the headline end-to-end runs reached a p99 from order to trade push of 1.76 ms at 10k requests/s. 50k/s is near saturation for this setup: the three headline runs had a median p99 of 41.1 ms, and the same sweep on a second 4 vCPU VM had 141.1 ms. At 50k/s the p99 depends on the machine.
 
