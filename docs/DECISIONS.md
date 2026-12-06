@@ -121,6 +121,7 @@
 - Alternatives: summaries only in the feed (a reader has to leave the feed reader); KaTeX's HTML with an inline stylesheet (feed readers strip styles)
 - Borrowed: the full-content recipe with the Container API from Astro's RSS guide
 - Amendment 2026-11-28: a project can have more than one article, and its page links each, newest first. A project's report names the article on its study (`report.article` in the project's content file); the article list and that article's page link it, and the project page links it as before. The build fails when `report.article` names no file in `src/content/articles`. Before, the project page linked only the newest article, and every article of a project linked the report
+- Amendment 2026-12-06: a paper's report has no title, since its article carries the paper's title: the list, the article page and the project page show the label "Paper, PDF, not peer-reviewed" as the link to the PDF. A note's report keeps its title under the label "Technical report, PDF, not peer-reviewed". The build fails when a paper's report has a title or a note's has none
 
 ## D017 Home introduction and About page
 - Date: 2026-11-09

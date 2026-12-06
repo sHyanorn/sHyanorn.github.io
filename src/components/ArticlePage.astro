@@ -3,7 +3,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import { render, type CollectionEntry } from 'astro:content'
 import katexStyles from 'katex/dist/katex.min.css?url'
 import Base from '../layouts/Base.astro'
-import { projectOf } from '../lib/articles'
+import { projectOf, reportOf } from '../lib/articles'
 import { formatDate, formatMinutes, t, toLang } from '../lib/i18n'
 import RepoLink from './RepoLink.astro'
 
@@ -15,6 +15,7 @@ const { article } = Astro.props
 const a = article.data
 const lang = toLang(Astro.currentLocale)
 const project = await projectOf(article)
+const report = reportOf(project, article)
 const { Content, headings, remarkPluginFrontmatter } = await render(article)
 const sections = headings.filter((h) => h.depth === 2)
 ---
@@ -76,12 +77,18 @@ const sections = headings.filter((h) => h.depth === 2)
       {
         // One expression, so a page without a report gains no whitespace.
         [
-          project.data.report?.article === article.id && (
+          report && (
             <p class="report">
-              <span>{t(lang, 'report')}</span>
-              <a href={project.data.report.url} lang="en">
-                {project.data.report.title}
-              </a>
+              {report.title === undefined ? (
+                <a href={report.url}>{t(lang, 'paperPdf')}</a>
+              ) : (
+                <Fragment>
+                  <span>{t(lang, 'report')}</span>
+                  <a href={report.url} lang="en">
+                    {report.title}
+                  </a>
+                </Fragment>
+              )}
             </p>
           ),
           <RepoLink href={project.data.repo} {lang} />,

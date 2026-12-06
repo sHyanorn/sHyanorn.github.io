@@ -165,7 +165,14 @@ for (const width of [1440, 1920])
         const end = prose.y + prose.height - 900
         for (const y of [end / 2, end]) {
           await page.evaluate((y) => scrollTo(0, y), y)
-          expect((await aside.boundingBox())!.y, `at ${y}`).toBeCloseTo(top, 0)
+          const box = (await aside.boundingBox())!
+          // A body that scrolls less than the column's distance to its top,
+          // such as a paper's abstract, leaves the column where it is, in view.
+          if (box.y > top) {
+            expect(box.y + box.height, `at ${y}`).toBeLessThanOrEqual(900)
+            continue
+          }
+          expect(box.y, `at ${y}`).toBeCloseTo(top, 0)
         }
       })
   })

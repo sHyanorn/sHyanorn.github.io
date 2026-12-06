@@ -117,7 +117,7 @@ const reports = articles
     const project = /^project:\s*["']?([\w-]+)/m.exec(mdx)![1]
     const { report } = JSON.parse(
       readFileSync(`src/content/projects/${project}.json`, 'utf8'),
-    ) as { report?: { title: string; url: string; article: string } }
+    ) as { report?: { title?: string; url: string; article: string } }
     // A project's report goes with the one article it names.
     return { slug, report: report?.article === slug ? report : undefined }
   })
@@ -146,6 +146,15 @@ for (const { slug, report } of reported)
         const main = page.locator('main')
         const link = main.locator(`a[href="${report.url}"]`)
         await expect(link).toHaveCount(1)
+        // A paper's article carries the paper's title: the label is the link.
+        if (report.title === undefined) {
+          await expect(link).toHaveText(t(lang, 'paperPdf'))
+          await expect(link).toBeVisible()
+          await expect(main).not.toContainText(
+            t(lang === 'en' ? 'zh' : 'en', 'paperPdf'),
+          )
+          return
+        }
         await expect(link).toHaveText(report.title)
         await expect(link).toHaveAttribute('lang', 'en')
         await expect(link).toBeVisible()

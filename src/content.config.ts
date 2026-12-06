@@ -96,10 +96,12 @@ const projects = defineCollection({
       // 8. Links
       repo: z.url(),
       /** A written report of the study: linked on the project page, and under
-       * `article`, the study's article, in the list and on its page. */
+       * `article`, the study's article, in the list and on its page. A paper's
+       * article carries the paper's title, so its report has no `title` and
+       * the label is the link (reportOf in src/lib/articles.ts). */
       report: z
         .strictObject({
-          title: z.string(),
+          title: z.string().optional(),
           url: z.url(),
           article: z.string().refine((id) => articleIds.has(id), {
             message: 'names no article in src/content/articles',

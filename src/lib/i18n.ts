@@ -59,6 +59,10 @@ const ui = {
     en: 'Technical report, PDF, not peer-reviewed',
     zh: '技术报告（英文 PDF，未经同行评审）',
   },
+  paperPdf: {
+    en: 'Paper, PDF, not peer-reviewed',
+    zh: '论文（英文 PDF，未经同行评审）',
+  },
   close: { en: 'Close', zh: '关闭' },
   // The kinds of article, by their names in the content schema.
   note: { en: 'Note', zh: '短文' },

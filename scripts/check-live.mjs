@@ -23,6 +23,7 @@ const routes = [
   'articles/order-book-cpu/',
   'articles/push-volume-logging-designs/',
   'articles/recency-penalty-not-detected/',
+  'articles/training-objectives/',
   'articles/where-the-frozen-bundle-scored-zero/',
   'projects/backtest-lab/',
   'projects/bidding-lab/',

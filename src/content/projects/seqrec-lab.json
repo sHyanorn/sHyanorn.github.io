@@ -302,6 +302,10 @@
     }
   ],
   "repo": "https://github.com/sHyanorn/seqrec-lab",
+  "report": {
+    "url": "https://github.com/sHyanorn/seqrec-lab/blob/edcc08cd363d1cc5c85c53978367f427e1554092/paper/training-objectives.pdf",
+    "article": "training-objectives"
+  },
   "headings": {
     "decisions": {
       "en": "Registered rules",

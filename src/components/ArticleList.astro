@@ -2,16 +2,21 @@
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { render } from 'astro:content'
 import Base from '../layouts/Base.astro'
-import { projectOf, publishedArticles } from '../lib/articles'
+import { projectOf, publishedArticles, reportOf } from '../lib/articles'
 import { formatDate, formatMinutes, t, toLang } from '../lib/i18n'
 
 const lang = toLang(Astro.currentLocale)
 const articles = await Promise.all(
-  (await publishedArticles()).map(async (article) => ({
-    article,
-    project: await projectOf(article),
-    minutes: (await render(article)).remarkPluginFrontmatter.minutes as number,
-  })),
+  (await publishedArticles()).map(async (article) => {
+    const project = await projectOf(article)
+    return {
+      article,
+      project,
+      report: reportOf(project, article),
+      minutes: (await render(article)).remarkPluginFrontmatter
+        .minutes as number,
+    }
+  }),
 )
 ---
 
@@ -21,7 +26,7 @@ const articles = await Promise.all(
 >
   <h1 class="rise">{t(lang, 'articles')}</h1>
   <ol class="list rise" style="--rise: 1">
-    {articles.map(({ article, project, minutes }) => (
+    {articles.map(({ article, report, project, minutes }) => (
       <li>
         <h2 lang="en">
           <a href={getRelativeLocaleUrl(lang, `articles/${article.id}/`)}>
@@ -45,12 +50,18 @@ const articles = await Promise.all(
                 <span class="english">{t(lang, 'english')}</span>
               )}
             </p>,
-            project.data.report?.article === article.id && (
+            report && (
               <p class="report">
-                <span>{t(lang, 'report')}</span>
-                <a href={project.data.report.url} lang="en">
-                  {project.data.report.title}
-                </a>
+                {report.title === undefined ? (
+                  <a href={report.url}>{t(lang, 'paperPdf')}</a>
+                ) : (
+                  <Fragment>
+                    <span>{t(lang, 'report')}</span>
+                    <a href={report.url} lang="en">
+                      {report.title}
+                    </a>
+                  </Fragment>
+                )}
               </p>
             ),
           ]

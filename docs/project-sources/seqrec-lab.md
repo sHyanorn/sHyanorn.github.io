@@ -49,3 +49,4 @@ All paths are in github.com/sHyanorn/seqrec-lab at commit 45bf026, except in the
 | Rule §11: each of the 223 final runs read its test data once | at 9b4694d: docs/RESULTS.md:19, 202, 369 (every run read test data once: 99, 65 and 59 runs); docs/DECISIONS.md:990 (D069, test reads) |
 | Rule §3: the unshuffled SASRec-CE is ahead by 75.4% on Steam | at 9b4694d: docs/RESULTS.md:473-475 (F4, +75.4%, rejected; BERT4Rec control registered on the two MovieLens datasets only); results/analysis/tests.csv (F4, steam) |
 | Limit: on Steam the test of H2a against SASRec-BCE rests on five runs that never reached the target | at 9b4694d: README.md:17; docs/RESULTS.md:460, 465; results/analysis/times.csv (steam, sasrec-bce, seeds 1 to 5: inf) |
+| Report: the paper, PDF, not peer-reviewed | at edcc08c: paper/training-objectives.pdf; paper/README.md:5 |
