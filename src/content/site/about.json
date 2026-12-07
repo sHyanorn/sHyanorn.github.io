@@ -39,15 +39,33 @@
           "zh": "事后分析，三个活动都是如此：按 10 分钟时间块重采样时，这个比值的标准差是按行或按曝光重采样时的 1.31 到 1.47 倍。"
         },
         {
+          "en": "A pre-registered study of how uplift models are compared, on the randomised test sets of Criteo, Lazada and Hillstrom: nine models tuned by validation R-loss, fourteen versions of the Qini, uplift and RATE statistics, and intervals over half-samples that hold for all pairs at once.",
+          "zh": "对增益模型怎样比较做的预注册研究，用 Criteo、Lazada 和 Hillstrom 的随机化测试集：九个按验证集 R-loss 调参的模型，Qini、uplift 和 RATE 统计量的十四个版本，以及对半样本重采样得到、对所有模型对同时成立的区间。"
+        },
+        {
+          "en": "On Criteo's 4,195,534 test rows the intervals separate 10 of 36 model pairs, on Lazada and Hillstrom none; each deep model, as implemented here, is undecided against the best non-deep one on all three. 78 of 78 published gaps between models on Lazada are smaller than the difference a test set of that size detects with 80% power.",
+          "zh": "在 Criteo 的 4,195,534 行测试数据上，区间分开了 36 对模型中的 10 对，在 Lazada 和 Hillstrom 上一对也没有；三个深度模型（按这里的实现）在三个数据集上对最好的非深度模型都没有定论。Lazada 上已发表的 78 个模型间差距，全部小于该规模测试集在 80% 功效下能检出的差异。"
+        },
+        {
           "en": "BM25 retrieval in Go, with Lucene's scoring computed from a Bleve index: on six BEIR test sets its nDCG@10 and Recall@100 equal Pyserini's published BM25 numbers to all four decimals, and the run files reproduce byte for byte from committed checksums.",
           "zh": "用 Go 实现的 BM25 检索，在 Bleve 的索引上按 Lucene 的公式打分：在六个 BEIR 测试集上，nDCG@10 和 Recall@100 与 Pyserini 公布的 BM25 数字四位小数全部一致，结果文件可以按已提交的校验和逐字节复现。"
         },
         {
           "en": "Dense retrieval with BGE-base-en-v1.5 on ONNX Runtime and exact search: on six BEIR test sets its nDCG@10 is within 0.0006 of Pyserini's, and within 0.0004 on all but TREC-COVID. Comparing every document vector of SciFact and ArguAna with Pyserini's found 28 documents below a cosine of 0.9999, each holding Unicode format characters that Pyserini's tokenizer removes and the Go library kept.",
           "zh": "稠密检索用 ONNX Runtime 上的 BGE-base-en-v1.5 加精确搜索：在六个 BEIR 测试集上，nDCG@10 与 Pyserini 的相差不超过 0.0006，除 TREC-COVID 外不超过 0.0004。把 SciFact 和 ArguAna 每篇文档的向量与 Pyserini 的逐一比较，查出 28 篇余弦低于 0.9999，每一篇都含有 Unicode 格式字符：Pyserini 的分词器会删掉它们，Go 的分词库没有删。"
+        },
+        {
+          "en": "An HNSW library in Go, split out of recserve so that it and retrieval-lab import one version: the float32 search and its file format kept bit for bit since the first version, checked in CI by eight SHA-256 values, and Recall@10 of 0.9921 at ef 200 on FiQA's 57,638 documents, also with int8 codes steering the search and every candidate rescored exactly.",
+          "zh": "用 Go 写的 HNSW 库，从 recserve 中拆出来，让它和 retrieval-lab 导入同一个版本：float32 搜索和它的文件格式从第一个版本起逐位不变，CI 用八个 SHA-256 值检查；在 FiQA 的 57,638 篇文档上，ef 为 200 时 Recall@10 是 0.9921，用 int8 编码引导搜索、每个候选按精确值重打分时也是。"
         }
       ],
-      "projects": ["push-lab", "ope-checks", "retrieval-lab"]
+      "projects": [
+        "push-lab",
+        "ope-checks",
+        "uplift-checks",
+        "retrieval-lab",
+        "vecindex"
+      ]
     },
     {
       "title": {

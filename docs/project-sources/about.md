@@ -2,7 +2,7 @@
 
 Content: `src/content/site/home.json` and `src/content/site/about.json`. Each row covers one fact from the English text. The Chinese text states the same facts.
 
-Repositories at: matching-engine 1d50110, vault-share d5f69e6, backtest-lab 024e743, local-ledger ae08641, push-lab 937ad77, ope-checks 7a097af, recserve c3c564a, retrieval-lab 1c82956, itch-l3 d7506ce. `site:` is this repository.
+Repositories at: matching-engine 1d50110, vault-share d5f69e6, backtest-lab 024e743, local-ledger ae08641, push-lab 937ad77, ope-checks 7a097af, recserve c3c564a, retrieval-lab 1c82956, itch-l3 d7506ce, uplift-checks 3c19af2, vecindex acea6eb. `site:` is this repository.
 
 ## Home
 
@@ -81,7 +81,19 @@ Items 5 to 7. All paths are in ope-checks.
 | One of up to 8.5% is not excluded: 1 minus the lower end of the interval, 0.915 | README.md:28; obd/results/pooled.json (`quantities["h3.ips"].interval`, lower end 0.9146) |
 | Post hoc, on all three campaigns: the standard deviation of the ratio with ten-minute blocks is 1.31 to 1.47 times the one with rows or impressions | README.md:83; obd/posthoc/README.md:34-41; obd/posthoc/results/units.json (`all`, `men`, `women`: `h3.sd_of_blocks_over`) |
 
-Items 8 and 9. All paths are in retrieval-lab.
+Items 8 and 9. All paths are in uplift-checks; RES and PRE are `ranking/RESULTS.md` and `ranking/PREREGISTRATION.md`.
+
+| Number or claim | Source |
+|---|---|
+| A pre-registered study of how uplift models are compared, on the randomised test sets of Criteo, Lazada and Hillstrom | README.md:3; PRE:1, 5 |
+| Nine models tuned by validation R-loss | README.md:39; PRE:8 |
+| Fourteen versions of the Qini, uplift and RATE statistics | README.md:40 |
+| Intervals over half-samples that hold for all pairs at once | README.md:41; PRE:141-143 |
+| On Criteo's 4,195,534 test rows the intervals separate 10 of 36 model pairs, on Lazada and Hillstrom none | README.md:25, 28; RES:10, 64 |
+| Each deep model, as implemented here, undecided against the best non-deep one on all three | README.md:29; RES:125 |
+| 78 of 78 published gaps between models on Lazada are smaller than the difference a test set of that size detects with 80% power | README.md:31; RES:159, 162 |
+
+Items 10 and 11. All paths are in retrieval-lab.
 
 | Number or claim | Source |
 |---|---|
@@ -96,6 +108,16 @@ Items 8 and 9. All paths are in retrieval-lab.
 | Within 0.0004 on all but TREC-COVID | README.md:5; docs/BENCHMARKS.md:95-100 (TREC-COVID −0.0006, the others 0.0000 to −0.0004) |
 | Comparing every document vector of SciFact and ArguAna with Pyserini's found 28 documents below a cosine of 0.9999 | docs/DECISIONS.md:73 (D010); docs/BENCHMARKS.md:105 |
 | Each held Unicode format characters that Pyserini's tokenizer removes and the Go library kept | docs/DECISIONS.md:73 (D010) |
+
+Item 12. All paths are in vecindex.
+
+| Number or claim | Source |
+|---|---|
+| An HNSW library in Go | README.md:5 |
+| Split out of recserve so that it and retrieval-lab import one version | docs/DECISIONS.md:7-8 (D001) |
+| The float32 search and its file format kept bit for bit since the first version | README.md:7 |
+| Checked in CI by eight SHA-256 values | README.md:7, 68; docs/DECISIONS.md:51 (D006) |
+| Recall@10 of 0.9921 at ef 200 on FiQA's 57,638 documents, also with int8 codes steering the search and every candidate rescored exactly | README.md:9 |
 
 ### Server-side systems
 

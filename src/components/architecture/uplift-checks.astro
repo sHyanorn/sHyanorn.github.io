@@ -1,0 +1,42 @@
+---
+// Architecture of uplift-checks: the registration and the data along the
+// first row, the models and their fits along the second, right to left, and
+// the single test read and its results along the third.
+import GridDiagram from '../GridDiagram.astro'
+
+interface Props {
+  labels: Record<string, string>
+  /** Prefix for the arrowhead marker ids, unique on the page. */
+  id: string
+}
+
+const { labels, id } = Astro.props
+---
+
+<GridDiagram
+  {labels}
+  {id}
+  core="registration"
+  parts={[
+    { key: 'registration', path: 'ranking/PREREGISTRATION.md', at: [0, 0] },
+    { key: 'data', path: 'uplift_ranking/data.py', at: [1, 0] },
+    { key: 'roles', path: 'uplift_ranking/roles.py', at: [2, 0] },
+    { key: 'models', path: 'uplift_ranking/learners.py', at: [2, 1] },
+    { key: 'tuning', path: 'uplift_ranking/tuning.py', at: [1, 1] },
+    { key: 'freeze', path: 'uplift_ranking/run.py', at: [0, 1] },
+    { key: 'read', path: 'records/reads.jsonl', at: [0, 2] },
+    { key: 'statistics', path: 'uplift_ranking/resample.py', at: [1, 2] },
+    { key: 'results', path: 'ranking/results/', at: [2, 2] },
+  ]}
+  wide={[
+    'M224 40.5H248',
+    'M472 40.5H496',
+    'M608.5 80V128',
+    'M496 168.5H472',
+    'M248 168.5H224',
+    'M112.5 208V256',
+    'M224 296.5H248',
+    'M472 296.5H496',
+  ]}
+  narrow={{ unlinked: [], lines: [] }}
+/>

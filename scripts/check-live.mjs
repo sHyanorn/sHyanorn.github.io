@@ -35,7 +35,9 @@ const routes = [
   'projects/recserve/',
   'projects/retrieval-lab/',
   'projects/seqrec-lab/',
+  'projects/uplift-checks/',
   'projects/vault-share/',
+  'projects/vecindex/',
 ]
 const pages = routes.flatMap((r) => [r, `zh/${r}`])
 

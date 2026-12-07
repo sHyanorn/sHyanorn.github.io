@@ -1,7 +1,8 @@
 // The figures of project pages whose repositories publish tables and no
 // charts: drawn here from the numbers those tables hold, in the style of the
 // ope-checks figures, a light and a dark copy each. Every number is traced in
-// docs/project-sources. Run after changing a figure: node scripts/figures.ts
+// docs/project-sources. Run after changing a figure: node scripts/figures.ts,
+// with the figure files to draw, such as `retrieval-lab/bge`, or none for all
 import sharp from 'sharp'
 
 export const THEMES = {
@@ -256,6 +257,85 @@ const pacers = (
       { dot: value, color, shift },
     ]
   }),
+})
+
+/** vecindex's Recall@10 on FiQA: ef, float32 search, int8 codes steering
+ * the search with exact rescoring (README.md:9). */
+const VECINDEX_FIQA = [
+  [40, 0.9265, 0.9259],
+  [200, 0.9921, 0.9921],
+] as const
+
+/** vecindex's Recall@10 on CI's synthetic set: ef, M 16, M 32
+ * (bench-results/ann/ci-recall.tsv). */
+const VECINDEX_CI = [
+  [10, 0.6235, 0.7625],
+  [20, 0.794, 0.9085],
+  [40, 0.927, 0.983],
+  [80, 0.9845, 0.999],
+  [120, 0.9955, 1],
+  [200, 0.999, 1],
+  [400, 1, 1],
+  [600, 1, 1],
+  [800, 1, 1],
+] as const
+
+/** A symmetric scale of uplift-checks' differences, ticks every `step`. */
+const upliftScale = (limit: number, step: number, digits: number): Scale => {
+  const ticks: number[] = []
+  for (let t = -limit; t <= limit + 1e-12; t += step) ticks.push(+t.toFixed(6))
+  return {
+    min: -limit,
+    max: limit,
+    ticks,
+    format: fixed(digits),
+    label: 'difference in V2*',
+    line: 0,
+  }
+}
+
+/** A deep model minus R*, its value at seed 0 and simultaneous interval. */
+const deep = (
+  label: string,
+  value: number,
+  low: number,
+  high: number,
+): Row => ({
+  label,
+  marks: [
+    { from: low, to: high, color: 'blue' },
+    { dot: value, color: 'blue' },
+  ],
+})
+
+/** A published gain over a T-learner, then ours with its interval. */
+const published = (
+  label: string,
+  gain: number,
+  ours: number,
+  low: number,
+  high: number,
+  note: string,
+): Row[] => [
+  {
+    label: `${label}, published`,
+    marks: [{ dot: gain, color: 'ink', ring: true }],
+  },
+  {
+    label: `${label}, ours`,
+    marks: [
+      { from: low, to: high, color: 'blue' },
+      { dot: ours, color: 'blue' },
+    ],
+    note,
+  },
+]
+
+/** One group of published gaps: the share below MDD_L, in %. */
+const gaps = (label: string, share: number, note: string): Row => ({
+  label,
+  marks: [{ bar: share, color: 'blue' }],
+  note,
 })
 
 export const FIGURES: Figure[] = [
@@ -914,6 +994,217 @@ export const FIGURES: Figure[] = [
       },
     ],
   },
+  {
+    file: 'vecindex/fiqa',
+    title: 'FiQA, Recall@10 against exact search',
+    gutter: 200,
+    scale: {
+      min: 0.9,
+      // Room right of 1 for the values.
+      max: 1.06,
+      ticks: [0.9, 0.92, 0.94, 0.96, 0.98, 1],
+      format: fixed(2),
+      label: 'Recall@10, vecindex v0.3.0, one graph',
+    },
+    panels: (
+      [
+        ['float32 search', 'blue', 1],
+        ['int8 codes steer the search, exact rescoring', 'orange', 2],
+      ] as const
+    ).map(([title, color, column]) => ({
+      title,
+      rows: VECINDEX_FIQA.map((row) => ({
+        label: `ef ${row[0]}`,
+        marks: [{ dot: row[column], color }],
+        note: row[column].toFixed(4),
+      })),
+    })),
+  },
+  {
+    file: 'vecindex/ci-recall',
+    title: 'Synthetic set of CI, Recall@10 against ef',
+    legend: [
+      { label: 'M 16', color: 'blue' },
+      { label: 'M 32', color: 'orange' },
+    ],
+    gutter: 200,
+    scale: {
+      min: 0.6,
+      max: 1,
+      ticks: [0.6, 0.7, 0.8, 0.9, 1],
+      format: fixed(1),
+      label: 'Recall@10, efConstruction 500, seed 1',
+    },
+    panels: [
+      {
+        rows: VECINDEX_CI.map(([ef, m16, m32]) => ({
+          label: `ef ${ef}`,
+          marks: [
+            { dot: m16, color: 'blue', shift: -12 },
+            { dot: m32, color: 'orange', shift: 12 },
+          ],
+        })),
+      },
+    ],
+  },
+  {
+    file: 'vecindex/example',
+    title: 'Search for (1, 0), k 2, ef 100, node 0 skipped',
+    legend: [
+      { label: 'returned', color: 'blue' },
+      { label: 'skipped', color: 'orange', ring: true },
+      { label: 'not returned', color: 'ink', ring: true },
+    ],
+    gutter: 400,
+    font: 40,
+    row: 120,
+    scale: {
+      min: -1,
+      max: 1.6,
+      ticks: [-1, -0.5, 0, 0.5, 1],
+      format: fixed(1),
+      label: 'inner product with the query',
+      line: 0,
+    },
+    panels: [
+      {
+        rows: [
+          {
+            label: 'node 0, (1, 0)',
+            marks: [{ dot: 1, color: 'orange', ring: true }],
+            note: 'skipped',
+          },
+          {
+            label: 'node 1, (0.8, 0.6)',
+            marks: [{ dot: 0.8, color: 'blue' }],
+            note: 'first hit, 0.8',
+          },
+          {
+            label: 'node 2, (0, 1)',
+            marks: [{ dot: 0, color: 'blue' }],
+            note: 'second hit, 0.0',
+          },
+          {
+            label: 'node 3, (−1, 0)',
+            marks: [{ dot: -1, color: 'ink', ring: true }],
+            note: 'not returned',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    file: 'uplift-checks/deep',
+    title: 'Deep model minus R*, V2*, as implemented here',
+    legend: [
+      { label: 'value at seed 0, simultaneous 95% interval', color: 'blue' },
+    ],
+    gutter: 260,
+    panels: [
+      {
+        title: 'Criteo (visit), R* = X',
+        scale: upliftScale(0.015, 0.005, 3),
+        rows: [
+          deep('TARNet', -0.00614, -0.0109, -0.00143),
+          deep('DESCN', 0.00555, -0.000286, 0.0114),
+          deep('EFIN', -0.00404, -0.00831, 0.000227),
+        ],
+      },
+      {
+        title: 'Lazada, R* = DR',
+        scale: upliftScale(0.03, 0.01, 2),
+        rows: [
+          deep('TARNet', 0.00557, -0.0107, 0.0219),
+          deep('DESCN', 0.0033, -0.0139, 0.0205),
+          deep('EFIN', 0.000442, -0.0156, 0.0164),
+        ],
+      },
+      {
+        title: 'Hillstrom, R* = DR',
+        scale: upliftScale(0.06, 0.02, 2),
+        rows: [
+          deep('TARNet', 0.0145, -0.0127, 0.0418),
+          deep('DESCN', -0.00117, -0.0296, 0.0273),
+          deep('EFIN', 0.0208, -0.00736, 0.0489),
+        ],
+      },
+    ],
+  },
+  {
+    file: 'uplift-checks/published',
+    title: 'Gain over a T-learner, V2*: published and ours',
+    legend: [
+      { label: 'published, Liu et al. 2024', color: 'ink', ring: true },
+      { label: 'ours, seed 0 and 95% interval', color: 'blue' },
+    ],
+    gutter: 460,
+    scale: {
+      min: -0.01,
+      max: 0.06,
+      ticks: [-0.01, 0, 0.01, 0.02, 0.03],
+      format: fixed(2),
+      label: 'model minus T-learner, V2*',
+      line: 0,
+    },
+    panels: [
+      {
+        rows: [
+          ...published(
+            'Criteo, EFIN',
+            0.0167,
+            0.00284,
+            -0.00341,
+            0.00909,
+            'contradicted',
+          ),
+          ...published(
+            'Criteo, TARNet',
+            0.001,
+            0.000738,
+            -0.00579,
+            0.00726,
+            'not tested at this size',
+          ),
+          ...published(
+            'Lazada, DESCN',
+            0.0021,
+            0.0108,
+            -0.00868,
+            0.0302,
+            'not tested at this size',
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    file: 'uplift-checks/gaps',
+    title: 'Published gaps below the detectable difference',
+    gutter: 620,
+    font: 40,
+    row: 150,
+    scale: {
+      min: 0,
+      max: 115,
+      ticks: [0, 25, 50, 75, 100],
+      format: fixed(0),
+      label: "share of the group's gaps below MDD_L, %",
+      line: 50,
+    },
+    panels: [
+      {
+        // Notes right of the rule's line, so that none crosses it.
+        noteAt: 52,
+        rows: [
+          gaps('L1 Criteo, Liu et al. 2024', 32.1, '25 of 78'),
+          gaps('L2, Liu et al. 2023', 0, '0 of 11'),
+          gaps('L4, Singh 2026', 66.7, '2 of 3'),
+          gaps('L1 Lazada, Liu et al. 2024', 100, '78 of 78'),
+          gaps('L3, Zhong et al. 2022', 85.7, '6 of 7'),
+        ],
+      },
+    ],
+  },
 ]
 
 const WIDTH = 1800
@@ -1080,8 +1371,13 @@ export function words(figure: Figure): string[] {
   ].filter((word): word is string => Boolean(word))
 }
 
+// Arguments, if any, keep the figures whose file starts with one of them.
+const only = process.argv.slice(2)
 if (import.meta.main)
-  for (const figure of FIGURES)
+  for (const figure of FIGURES.filter(
+    (f) =>
+      only.length === 0 || only.some((prefix) => f.file.startsWith(prefix)),
+  ))
     for (const [mode, theme] of Object.entries(THEMES)) {
       const file = `src/content/projects/${figure.file}-${mode}.png`
       await sharp(Buffer.from(svg(figure, theme)))

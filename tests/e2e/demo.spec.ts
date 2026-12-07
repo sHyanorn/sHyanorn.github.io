@@ -194,6 +194,8 @@ for (const [project, columns] of [
   ['recserve', 2],
   ['retrieval-lab', 2],
   ['seqrec-lab', 2],
+  ['uplift-checks', 2],
+  ['vecindex', 2],
 ] as const)
   test(`${project}: later screenshots in ${columns} column(s)`, async ({
     page,

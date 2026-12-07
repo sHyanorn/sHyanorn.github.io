@@ -1,6 +1,6 @@
 {
   "title": "seqrec-lab",
-  "order": 4,
+  "order": 5,
   "summary": {
     "en": "A pre-registered study of Transformer sequential recommenders, SASRec, BERT4Rec and gSASRec, with equal tuning budgets, five to ten seeds per arm and full-ranking evaluation on one rented consumer GPU. On MovieLens-1M, Video_Games and Steam, SASRec with full cross-entropy is ahead of BERT4Rec and gSASRec, and SASRec with BCE and one negative trails it by more than 2%. MovieLens-1M's test targets had been read for anchor checks before its final runs. MovieLens-20M was dropped for cost before any tuning trial or final run on it.",
     "zh": "对 Transformer 序列推荐模型 SASRec、BERT4Rec 和 gSASRec 的预注册研究：各组调参预算相同，每组 5 到 10 个种子，在全部物品上排序评测，在一块租用的消费级 GPU 上进行。在 MovieLens-1M、Video_Games 和 Steam 上，用完整交叉熵训练的 SASRec 领先 BERT4Rec 和 gSASRec，用 BCE 加一个负样本训练的 SASRec 比它低 2% 以上。MovieLens-1M 的测试目标在正式运行之前已被锚点检查读过。MovieLens-20M 出于成本考虑，在任何调参试验和正式运行之前就被移出了研究。"

@@ -1,6 +1,6 @@
 {
   "title": "bidding-lab",
-  "order": 8,
+  "order": 9,
   "summary": {
     "en": "A pre-registered study of whether better conversion models give better bids, on the Criteo Attribution dataset. As implemented here, 10 configurations per network, ESMM, which learns clicks and conversions jointly, is compared with PROD, the product of two DeepFM networks trained apart. In AUC for click-then-convert (CTCVR), ESMM against PROD is \"undecided\", −0.0006; in bid utility it is \"within 3%\", −1.1%, whose 95% interval excludes 0 while the training seeds disagree in sign. Both networks are \"higher\" than a logistic regression (LR), and under daily budgets PID and dual pacing, which lower bids through the day, give more utility than no pacing for every model. The replay holds only auctions the logging bidder won, so it shows which to skip, never which lost auctions to win.",
     "zh": "一项预注册研究：在 Criteo Attribution 数据集上，更好的转化预测模型能不能带来更好的出价。按这里的实现、每个网络 10 组配置，把联合学习点击和转化的 ESMM 与 PROD（两个分开训练的 DeepFM 网络的乘积）比较。在“点击并转化”（CTCVR）的 AUC 上，ESMM 对 PROD 无法判定（“undecided”），差 −0.0006；在出价效用上相差在 3% 以内（“within 3%”），差 −1.1%，其 95% 区间不含 0，但各训练种子的符号不一致。两个网络都高于（“higher”）逻辑回归（LR）；有每日预算时，PID 和 dual 两种控速（在一天中压低出价）对每个模型都比不控速效用更高。回放只包含记录中出价方赢下的竞价，所以只能说明其中哪些该放弃，说明不了哪些输掉的竞价该赢下。"

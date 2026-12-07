@@ -173,15 +173,15 @@ for (const path of [BASE, `${BASE}zh/`])
     await expect(page.locator('.areas dd a')).toHaveCount(0)
   })
 
-// Two cards a row under the first, so eight projects fill five rows, the
-// last card alone.
-test('eight cards: the first takes a row, the others pair up', async ({
+// Two cards a row under the first, so ten projects fill six rows, the last
+// card alone.
+test('ten cards: the first takes a row, the others pair up', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(BASE)
   const cards = page.locator('#projects .card')
-  await expect(cards).toHaveCount(8)
+  await expect(cards).toHaveCount(10)
   await expect(cards.first()).toHaveClass(/featured/)
   const tops = await cards.evaluateAll((els) =>
     els.map((el) => Math.round(el.getBoundingClientRect().top)),
@@ -189,5 +189,6 @@ test('eight cards: the first takes a row, the others pair up', async ({
   expect(tops[1]).toBe(tops[2])
   expect(tops[3]).toBe(tops[4])
   expect(tops[5]).toBe(tops[6])
-  expect(new Set(tops).size).toBe(5)
+  expect(tops[7]).toBe(tops[8])
+  expect(new Set(tops).size).toBe(6)
 })

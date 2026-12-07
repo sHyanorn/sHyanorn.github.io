@@ -1,0 +1,52 @@
+---
+// Architecture of vecindex: the build and the two file formats along the
+// first row, the float32 search with its kernel along the second, and the
+// search with the caller's distance and the hash test along the third.
+import GridDiagram from '../GridDiagram.astro'
+
+interface Props {
+  labels: Record<string, string>
+  /** Prefix for the arrowhead marker ids, unique on the page. */
+  id: string
+}
+
+const { labels, id } = Astro.props
+---
+
+<GridDiagram
+  {labels}
+  {id}
+  core="graph"
+  parts={[
+    { key: 'build', path: 'hnsw/hnsw.go', at: [0, 0] },
+    { key: 'graph', path: 'hnsw.Index', at: [1, 0] },
+    { key: 'file', path: 'hnsw/io.go', at: [2, 0] },
+    { key: 'view', path: 'hnsw/io.go', at: [2, 1] },
+    { key: 'kernels', path: 'vec/dot_amd64.s', at: [0, 1] },
+    { key: 'search', path: 'hnsw/hnsw.go', at: [1, 1] },
+    { key: 'codes', path: 'vec/codes.go', at: [0, 2] },
+    { key: 'searchFunc', path: 'hnsw/func.go', at: [1, 2] },
+    { key: 'checks', path: 'hnsw/hash_test.go', at: [2, 2] },
+  ]}
+  wide={[
+    'M224 40.5H248',
+    'M472 40.5H496',
+    // The graph is also written in the aligned format.
+    'M472 60.5H484.5V168.5H496',
+    'M360.5 80V128',
+    'M224 168.5H248',
+    'M360.5 208V256',
+    'M224 296.5H248',
+    // The hash test holds the search's hits.
+    'M472 188.5H484.5V296.5H496',
+  ]}
+  narrow={{
+    unlinked: ['file', 'view', 'search', 'searchFunc'],
+    lines: [
+      'M12 110.5H3.5V270.5H12',
+      'M346 110.5H354.5V430.5H346',
+      'M12 430.5H3.5V590.5H12',
+      'M346 450.5H354.5V670.5H346',
+    ],
+  }}
+/>
