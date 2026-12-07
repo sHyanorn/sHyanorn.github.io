@@ -289,7 +289,7 @@ const upliftScale = (limit: number, step: number, digits: number): Scale => {
     max: limit,
     ticks,
     format: fixed(digits),
-    label: 'difference in V2*',
+    label: 'difference in Qini, scikit-uplift',
     line: 0,
   }
 }
@@ -1049,7 +1049,7 @@ export const FIGURES: Figure[] = [
   },
   {
     file: 'vecindex/example',
-    title: 'Search for (1, 0), k 2, ef 100, node 0 skipped',
+    title: 'README example: search for (1, 0), k 2, ef 100, node 0 skipped',
     legend: [
       { label: 'returned', color: 'blue' },
       { label: 'skipped', color: 'orange', ring: true },
@@ -1095,14 +1095,14 @@ export const FIGURES: Figure[] = [
   },
   {
     file: 'uplift-checks/deep',
-    title: 'Deep model minus R*, V2*, as implemented here',
+    title: 'Deep model minus the best non-deep one, as implemented here',
     legend: [
       { label: 'value at seed 0, simultaneous 95% interval', color: 'blue' },
     ],
     gutter: 260,
     panels: [
       {
-        title: 'Criteo (visit), R* = X',
+        title: 'Criteo (visit), against the X-learner',
         scale: upliftScale(0.015, 0.005, 3),
         rows: [
           deep('TARNet', -0.00614, -0.0109, -0.00143),
@@ -1111,7 +1111,7 @@ export const FIGURES: Figure[] = [
         ],
       },
       {
-        title: 'Lazada, R* = DR',
+        title: 'Lazada, against the DR-learner',
         scale: upliftScale(0.03, 0.01, 2),
         rows: [
           deep('TARNet', 0.00557, -0.0107, 0.0219),
@@ -1120,7 +1120,7 @@ export const FIGURES: Figure[] = [
         ],
       },
       {
-        title: 'Hillstrom, R* = DR',
+        title: 'Hillstrom, against the DR-learner',
         scale: upliftScale(0.06, 0.02, 2),
         rows: [
           deep('TARNet', 0.0145, -0.0127, 0.0418),
@@ -1132,18 +1132,20 @@ export const FIGURES: Figure[] = [
   },
   {
     file: 'uplift-checks/published',
-    title: 'Gain over a T-learner, V2*: published and ours',
+    title: 'Gain in Qini over a T-learner: published and ours',
     legend: [
       { label: 'published, Liu et al. 2024', color: 'ink', ring: true },
       { label: 'ours, seed 0 and 95% interval', color: 'blue' },
     ],
     gutter: 460,
+    // Rows closer than the default, so that the first screen keeps the figure.
+    row: 64,
     scale: {
       min: -0.01,
       max: 0.06,
       ticks: [-0.01, 0, 0.01, 0.02, 0.03],
       format: fixed(2),
-      label: 'model minus T-learner, V2*',
+      label: 'model minus T-learner, Qini as scikit-uplift computes it',
       line: 0,
     },
     panels: [
@@ -1188,7 +1190,7 @@ export const FIGURES: Figure[] = [
       max: 115,
       ticks: [0, 25, 50, 75, 100],
       format: fixed(0),
-      label: "share of the group's gaps below MDD_L, %",
+      label: 'share of gaps below the detectable difference, %',
       line: 50,
     },
     panels: [
@@ -1196,11 +1198,11 @@ export const FIGURES: Figure[] = [
         // Notes right of the rule's line, so that none crosses it.
         noteAt: 52,
         rows: [
-          gaps('L1 Criteo, Liu et al. 2024', 32.1, '25 of 78'),
-          gaps('L2, Liu et al. 2023', 0, '0 of 11'),
-          gaps('L4, Singh 2026', 66.7, '2 of 3'),
-          gaps('L1 Lazada, Liu et al. 2024', 100, '78 of 78'),
-          gaps('L3, Zhong et al. 2022', 85.7, '6 of 7'),
+          gaps('Liu et al. 2024, Criteo', 32.1, '25 of 78'),
+          gaps('Liu et al. 2023', 0, '0 of 11'),
+          gaps('Singh 2026', 66.7, '2 of 3'),
+          gaps('Liu et al. 2024, Lazada', 100, '78 of 78'),
+          gaps('Zhong et al. 2022', 85.7, '6 of 7'),
         ],
       },
     ],

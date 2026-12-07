@@ -88,10 +88,10 @@ Items 8 and 9. All paths are in uplift-checks; RES and PRE are `ranking/RESULTS.
 | A pre-registered study of how uplift models are compared, on the randomised test sets of Criteo, Lazada and Hillstrom | README.md:3; PRE:1, 5 |
 | Nine models tuned by validation R-loss | README.md:39; PRE:8 |
 | Fourteen versions of the Qini, uplift and RATE statistics | README.md:40 |
-| Intervals over half-samples that hold for all pairs at once | README.md:41; PRE:141-143 |
+| For eight of those versions, simultaneous intervals over half-samples | README.md:41; PRE:141-143, 171 |
 | On Criteo's 4,195,534 test rows the intervals separate 10 of 36 model pairs, on Lazada and Hillstrom none | README.md:25, 28; RES:10, 64 |
 | Each deep model, as implemented here, undecided against the best non-deep one on all three | README.md:29; RES:125 |
-| 78 of 78 published gaps between models on Lazada are smaller than the difference a test set of that size detects with 80% power | README.md:31; RES:159, 162 |
+| 78 of 78 gaps in Table 4 of Liu et al. (2024) on Lazada are smaller than the difference a test set of that size detects with 80% power, the detectable difference taken from our nine models' pairs | README.md:31; RES:159, 162; PRE:217-228 |
 
 Items 10 and 11. All paths are in retrieval-lab.
 
@@ -115,8 +115,8 @@ Item 12. All paths are in vecindex.
 |---|---|
 | An HNSW library in Go | README.md:5 |
 | Split out of recserve so that it and retrieval-lab import one version | docs/DECISIONS.md:7-8 (D001) |
-| The float32 search and its file format kept bit for bit since the first version | README.md:7 |
-| Checked in CI by eight SHA-256 values | README.md:7, 68; docs/DECISIONS.md:51 (D006) |
+| The float32 search and the `WriteTo` format kept bit for bit since the first version | README.md:7 |
+| Checked in CI on one configuration by eight SHA-256 values | README.md:7, 68; docs/DECISIONS.md:51 (D006) |
 | Recall@10 of 0.9921 at ef 200 on FiQA's 57,638 documents, also with int8 codes steering the search and every candidate rescored exactly | README.md:9 |
 
 ### Server-side systems

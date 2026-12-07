@@ -2,8 +2,8 @@
   "title": "vecindex",
   "order": 4,
   "summary": {
-    "en": "Approximate nearest neighbour search in Go: an HNSW graph searched by float32 inner product, or by a distance the caller gives, such as one over int8 or binary codes of the rows. On the vectors of FiQA's 57,638 documents its Recall@10 against exact search is 0.9265 at ef 40 and 0.9921 at ef 200, and 0.9259 and 0.9921 with int8 codes steering the search and every candidate rescored exactly. The float32 search and its file format have stayed bit for bit since v0.1.0, which CI checks with eight SHA-256 values. A timed benchmark against hnswlib and faiss is running, and no speed is reported yet.",
-    "zh": "用 Go 实现的近似近邻搜索：一张 HNSW 图，按 float32 内积搜索，也可以按调用方给的距离搜索，例如在行的 int8 或二值编码上算的距离。在 FiQA 57,638 篇文档的向量上，它相对精确搜索的 Recall@10 在 ef 为 40 时是 0.9265，为 200 时是 0.9921；用 int8 编码引导搜索、每个候选再按精确值重新打分时，是 0.9259 和 0.9921。float32 搜索和它的文件格式从 v0.1.0 起逐位不变，CI 用八个 SHA-256 值检查。与 hnswlib 和 faiss 对比的计时基准正在运行，还没有报告速度。"
+    "en": "Approximate nearest neighbour search in Go: an HNSW graph searched by float32 inner product, or by a distance the caller gives, such as one over int8 or binary codes of the rows. On the vectors of FiQA's 57,638 documents its Recall@10 against exact search is 0.9265 at ef 40 and 0.9921 at ef 200 (ef is the size of the search's result list: larger is slower and finds more), and 0.9259 and 0.9921 with int8 codes steering the search and every candidate rescored exactly. The float32 search and the `WriteTo` file format have stayed bit for bit since v0.1.0, which CI checks on one configuration with eight SHA-256 values. A timed benchmark against hnswlib and faiss has its protocol committed and no results yet.",
+    "zh": "用 Go 实现的近似近邻搜索：一张 HNSW 图，按 float32 内积搜索，也可以按调用方给的距离搜索，例如在行的 int8 或二值编码上算的距离。在 FiQA 57,638 篇文档的向量上，它相对精确搜索的 Recall@10 在 ef 为 40 时是 0.9265，为 200 时是 0.9921（ef 是搜索结果列表的大小，越大越慢，找到的越多）；用 int8 编码引导搜索、每个候选再按精确值重新打分时，是 0.9259 和 0.9921。float32 搜索和 `WriteTo` 文件格式从 v0.1.0 起逐位不变，CI 在一种配置上用八个 SHA-256 值检查。与 hnswlib 和 faiss 对比的计时基准已经提交了规程，还没有结果。"
   },
   "tags": [
     { "en": "Go", "zh": "Go" },
@@ -34,8 +34,8 @@
           "zh": "点图，CI 合成数据集上 Recall@10 随 ef 的变化，M 为 16 和 32。M 16：ef 10 为 0.6235，20 为 0.7940，40 为 0.9270，80 为 0.9845，120 为 0.9955，200 为 0.9990，400、600、800 都是 1.0000。M 32：ef 10 为 0.7625，20 为 0.9085，40 为 0.9830，80 为 0.9990，120、200、400、600、800 都是 1.0000。"
         },
         "caption": {
-          "en": "Recall@10 on the synthetic set of CI's bench job: 10,000 rows and 200 queries of 32 values, efConstruction 500, seed 1, one goroutine, from `bench-results/ann/ci-recall.tsv` at acea6eb. On every push CI writes the file again on GitHub's ubuntu-latest runner and fails if it differs, the SHA-256 of the returned IDs included. A returned row counts when its distance is within 0.001 of the 10th true distance, ann-benchmarks' rule.",
-          "zh": "CI 的 bench 任务所用合成数据集上的 Recall@10：10,000 行、200 个查询，每个 32 维，efConstruction 500，种子 1，单个 goroutine，取自 acea6eb 的 `bench-results/ann/ci-recall.tsv`。每次推送，CI 在 GitHub 的 ubuntu-latest 运行器上重新写出这个文件，只要有不同就失败，返回 ID 的 SHA-256 也在比较之列。返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中，这是 ann-benchmarks 的规则。"
+          "en": "Recall@10 on the synthetic set of CI's bench job: 10,000 rows and 200 queries of 32 values, M 16 or 32 links per node (twice that on layer 0), efConstruction 500, the size of the result list while a node is inserted, seed 1, one goroutine, from `bench-results/ann/ci-recall.tsv` at acea6eb. On every push CI writes the file again on GitHub's ubuntu-latest runner and fails if it differs, the SHA-256 of the returned IDs included. A returned row counts when its distance is within 0.001 of the 10th true distance, ann-benchmarks' rule.",
+          "zh": "CI 的 bench 任务所用合成数据集上的 Recall@10：10,000 行、200 个查询，每个 32 维，M 为 16 或 32，即每个节点的链接数（第 0 层加倍），efConstruction 500，即插入节点时搜索结果列表的大小，种子 1，单个 goroutine，取自 acea6eb 的 `bench-results/ann/ci-recall.tsv`。每次推送，CI 在 GitHub 的 ubuntu-latest 运行器上重新写出这个文件，只要有不同就失败，返回 ID 的 SHA-256 也在比较之列。返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中，这是 ann-benchmarks 的规则。"
         }
       },
       {
@@ -46,8 +46,8 @@
           "zh": "点图，README 里的示例：四行与查询 (1, 0) 的内积。节点 0 为 1，被跳过；节点 1 为 0.8、节点 2 为 0，按这个顺序返回；节点 3 为 −1，因为 k 是 2，没有返回。"
         },
         "caption": {
-          "en": "The README's example, `hnsw/example_test.go` at acea6eb: a graph over four rows, built with seed 1 on one goroutine, written by `WriteTo`, read back and searched for (1, 0) with k 2, ef 100 and node 0 skipped. It prints node 1 at 0.8 and node 2 at 0.0, and `go test` fails unless it prints exactly that, on CI's amd64 and arm64 runners. A skipped node stays in the traversal and out of the results.",
-          "zh": "README 里的示例，acea6eb 的 `hnsw/example_test.go`：在四行上用种子 1、单个 goroutine 建图，用 `WriteTo` 写出，再读回，搜索 (1, 0)，k 为 2，ef 为 100，跳过节点 0。它打印节点 1 为 0.8、节点 2 为 0.0；在 CI 的 amd64 和 arm64 运行器上，打印的不是这两行，`go test` 就失败。被跳过的节点仍参与图的遍历，只是不进入结果。"
+          "en": "The example in vecindex's README, checked by `go test`: `hnsw/example_test.go` at acea6eb, a graph over four rows, built with seed 1 on one goroutine, written by `WriteTo`, read back and searched for (1, 0) with k 2, ef 100 and node 0 skipped. It prints node 1 at 0.8 and node 2 at 0.0, and `go test` fails unless it prints exactly that, on CI's amd64 and arm64 runners. A skipped node stays in the traversal and out of the results.",
+          "zh": "vecindex README 里的示例，由 `go test` 检查：acea6eb 的 `hnsw/example_test.go`，在四行上用种子 1、单个 goroutine 建图，用 `WriteTo` 写出，再读回，搜索 (1, 0)，k 为 2，ef 为 100，跳过节点 0。它打印节点 1 为 0.8、节点 2 为 0.0；在 CI 的 amd64 和 arm64 运行器上，打印的不是这两行，`go test` 就失败。被跳过的节点仍参与图的遍历，只是不进入结果。"
         }
       }
     ]
@@ -84,8 +84,8 @@
       }
     ],
     "note": {
-      "en": "The FiQA figures were measured by retrieval-lab with v0.3.0 over Pyserini's vectors and one graph (its D038 and D040), as vecindex's README reports them. The synthetic set's figures are those of `bench-results/ann/ci-recall.tsv`, with efConstruction 500, seed 1 and one goroutine, where a returned row counts when its distance is within 0.001 of the 10th true distance. No search speed is reported: the timed benchmark of `docs/BENCHMARKS.md` has its protocol committed and its runs under way.",
-      "zh": "FiQA 的数字由 retrieval-lab 用 v0.3.0 在 Pyserini 的向量和一张图上测得（它的 D038 和 D040），vecindex 的 README 照录。合成数据集的数字来自 `bench-results/ann/ci-recall.tsv`，efConstruction 500，种子 1，单个 goroutine；返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中。没有报告搜索速度：`docs/BENCHMARKS.md` 的计时基准，规程已经提交，运行正在进行。"
+      "en": "The FiQA figures were measured by retrieval-lab with v0.3.0 over Pyserini's vectors and one graph (its D038 and D040), as vecindex's README reports them. The synthetic set's figures are those of `bench-results/ann/ci-recall.tsv`, with efConstruction 500, seed 1 and one goroutine, where a returned row counts when its distance is within 0.001 of the 10th true distance. No search speed is reported: the timed benchmark of `docs/BENCHMARKS.md` has its protocol committed, and a fourth pilot must pass before any dataset is timed.",
+      "zh": "FiQA 的数字由 retrieval-lab 用 v0.3.0 在 Pyserini 的向量和一张图上测得（它的 D038 和 D040），vecindex 的 README 照录。合成数据集的数字来自 `bench-results/ann/ci-recall.tsv`，efConstruction 500，种子 1，单个 goroutine；返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中。没有报告搜索速度：`docs/BENCHMARKS.md` 的计时基准，规程已经提交，第四次试跑通过之前不给任何数据集计时。"
     },
     "source": {
       "label": { "en": "README", "zh": "README" },
@@ -94,16 +94,16 @@
   },
   "problem": [
     {
-      "en": "recserve and retrieval-lab both search an HNSW graph over float32 vectors with the same two Go packages. Go does not let another module import a package under `internal/`, so retrieval-lab held a copy of recserve's. vecindex makes the packages a module of their own, which both import at a pinned version.",
-      "zh": "recserve 和 retrieval-lab 都用同样两个 Go 包在 float32 向量上搜索 HNSW 图。Go 不允许别的模块导入 `internal/` 下的包，所以 retrieval-lab 存了一份 recserve 的副本。vecindex 把这两个包做成独立模块，两边都按固定版本导入。"
+      "en": "recserve and retrieval-lab both search an HNSW graph over float32 vectors with the same two Go packages. Go does not let another module import a package under `internal/`, so retrieval-lab held a copy of recserve's. vecindex makes the packages a module of their own, which gives both one version to import, each at a pinned version.",
+      "zh": "recserve 和 retrieval-lab 都用同样两个 Go 包在 float32 向量上搜索 HNSW 图。Go 不允许别的模块导入 `internal/` 下的包，所以 retrieval-lab 存了一份 recserve 的副本。vecindex 把这两个包做成独立模块，两边就有同一个版本可以导入，各自固定在一个版本上。"
     },
     {
-      "en": "v0.1.0 is recserve's `hnsw` and `vec` at 35a47a2, unchanged but for an import path and a package comment. Later versions add beside them: v0.2.0 a second file format that `View` searches in place, such as from a file mapped into memory; v0.3.0 int8 and sign-bit codes of the rows and `SearchFunc`, which runs the same search with a distance the caller gives. The float32 search and the `WriteTo` format stay bit for bit, and the dot-product kernels in AVX2 and FMA assembly equal their Go code to the bit, because both add in one fixed order.",
-      "zh": "v0.1.0 就是 recserve 在 35a47a2 的 `hnsw` 和 `vec`，只改了一个导入路径和一段包注释。之后的版本在旁边增加功能：v0.2.0 增加第二种文件格式，由 `View` 原地搜索，例如搜索映射进内存的文件；v0.3.0 增加行的 int8 编码和符号位编码，以及 `SearchFunc`，它用调用方给的距离做同样的搜索。float32 搜索和 `WriteTo` 的格式逐位不变；AVX2、FMA 汇编写的点积内核与 Go 代码逐位相等，因为两者都按同一个固定顺序相加。"
+      "en": "v0.1.0 is recserve's `hnsw` and `vec` at 35a47a2, unchanged but for an import path and a package comment. Later versions add beside them: v0.2.0 a second file format that `View` searches in place, such as from a file mapped into memory; v0.3.0 int8 and sign-bit codes of the rows and `SearchFunc`, which runs the same search with a distance the caller gives. The float32 search and the `WriteTo` format stay bit for bit, and the dot-product kernels in AVX2 and FMA assembly equal their fixed-order definitions to the bit, for vector lengths 0 to 300 and under fuzzing.",
+      "zh": "v0.1.0 就是 recserve 在 35a47a2 的 `hnsw` 和 `vec`，只改了一个导入路径和一段包注释。之后的版本在旁边增加功能：v0.2.0 增加第二种文件格式，由 `View` 原地搜索，例如搜索映射进内存的文件；v0.3.0 增加行的 int8 编码和符号位编码，以及 `SearchFunc`，它用调用方给的距离做同样的搜索。float32 搜索和 `WriteTo` 的格式逐位不变；AVX2、FMA 汇编写的点积内核在向量长度 0 到 300 上和模糊测试下，都与按固定顺序写出的定义逐位相等。"
     },
     {
-      "en": "The benchmark in `bench/` times vecindex against hnswlib, faiss's HNSW and coder/hnsw on glove-100-angular, nytimes-256-angular and yandex-200-cosine, on one thread of one laptop. Its protocol was committed before the first timed pass, and every later change to it is recorded with its reason. Its timed runs are under way.",
-      "zh": "`bench/` 里的基准在一台笔记本的单线程上，用 glove-100-angular、nytimes-256-angular 和 yandex-200-cosine 三个数据集，给 vecindex、hnswlib、faiss 的 HNSW 和 coder/hnsw 计时。它的规程在第一次计时之前提交，之后的每一处改动都连同理由记录下来。计时正在进行。"
+      "en": "The benchmark in `bench/` times vecindex against hnswlib, faiss's HNSW and coder/hnsw on glove-100-angular, nytimes-256-angular and yandex-200-cosine, on one thread of one laptop. Three pilots have failed, and a fourth must pass before any dataset is timed. Its protocol was committed before the first timed pass, and every later change to it is recorded with its reason.",
+      "zh": "`bench/` 里的基准在一台笔记本的单线程上，用 glove-100-angular、nytimes-256-angular 和 yandex-200-cosine 三个数据集，给 vecindex、hnswlib、faiss 的 HNSW 和 coder/hnsw 计时。已有三次试跑失败，第四次通过之前不给任何数据集计时。它的规程在第一次计时之前提交，之后的每一处改动都连同理由记录下来。"
     }
   ],
   "architecture": {
@@ -160,7 +160,7 @@
         },
         "body": {
           "en": "v0.1.0 is `internal/hnsw` and `internal/vec` of recserve at 35a47a2, unchanged except for the import path of `vec` and the package comment of `hnsw`. Later versions add functions and formats beside the existing ones. Copying unchanged keeps the first version comparable with its source byte for byte, and a module of its own gives recserve and retrieval-lab one version to import.",
-          "zh": "v0.1.0 是 recserve 在 35a47a2 的 `internal/hnsw` 和 `internal/vec`，只改了 `vec` 的导入路径和 `hnsw` 的包注释。之后的版本在已有的函数和格式旁边增加新的。原样复制，第一个版本就能和来源逐字节比较；独立成模块，recserve 和 retrieval-lab 就导入同一个版本。"
+          "zh": "v0.1.0 是 recserve 在 35a47a2 的 `internal/hnsw` 和 `internal/vec`，只改了 `vec` 的导入路径和 `hnsw` 的包注释。之后的版本在已有的函数和格式旁边增加新的。原样复制，第一个版本就能和来源逐字节比较；独立成模块，两边就有同一个版本可以导入。"
         }
       },
       {
@@ -170,8 +170,8 @@
           "zh": "用哈希测试固定第一个版本"
         },
         "body": {
-          "en": "A graph over 5,000 vectors of 50 values, M 16, efConstruction 200, seed 1 and one goroutine, and eight SHA-256 values: the input, the `WriteTo` output, and the hits of 100 queries at ef 10, 50, 100 and 400 and in two filtered searches. The values were taken with recserve's code and are never updated to let a change pass. One filtered case keeps one node in a hundred, so that 4 queries reach the search's stopping rule with results still missing; reduced to the distance test alone, the rule changes this hash and no other test fails.",
-          "zh": "在 5,000 个 50 维向量上用 M 16、efConstruction 200、种子 1、单个 goroutine 建图，检查八个 SHA-256 值：输入、`WriteTo` 的输出，以及 100 个查询在 ef 为 10、50、100、400 和两种带过滤的搜索下的结果。这些值用 recserve 的代码取得，不会为了让改动通过而更新。其中一种过滤只保留百分之一的节点，这样有 4 个查询在结果还没满时走到搜索的停止条件；如果把这个条件简化成只比较距离，这个哈希就会变，而别的测试都不会失败。"
+          "en": "A graph over 5,000 vectors of 50 values, M 16, efConstruction 200, seed 1 and one goroutine, and eight SHA-256 values: the input, the `WriteTo` output, and the hits of 100 queries at ef 10, 50, 100 and 400 and in two filtered searches. The values were taken with recserve's code and are never updated to let a change pass. One filtered case keeps one node in a hundred, so that 4 queries reach the search's stopping rule with results still missing; reduced to the distance test alone, the rule changes this hash and no other test of the package fails.",
+          "zh": "在 5,000 个 50 维向量上用 M 16、efConstruction 200、种子 1、单个 goroutine 建图，检查八个 SHA-256 值：输入、`WriteTo` 的输出，以及 100 个查询在 ef 为 10、50、100、400 和两种带过滤的搜索下的结果。这些值用 recserve 的代码取得，不会为了让改动通过而更新。其中一种过滤只保留百分之一的节点，这样有 4 个查询在结果还没满时走到搜索的停止条件；如果把这个条件简化成只比较距离，这个哈希就会变，而这个包的别的测试都不会失败。"
         }
       },
       {
@@ -193,7 +193,7 @@
         },
         "body": {
           "en": "A row is coded in one byte per dimension from that dimension's range over the rows, rounded to nearest. The query is coded as int16 where faiss keeps it in float, so `DotInt8`'s sum is an integer: exact, the same in any order of addition, and the AVX2 kernel equals the Go code by construction. For a fixed query it orders rows as their inner product with the decoded values does, up to the query's rounding.",
-          "zh": "行的每一维按该维在所有行上的取值范围编码成一个字节，四舍五入到最近。查询编码成 int16，faiss 则让查询保持浮点，这样 `DotInt8` 的和是整数：精确，与相加顺序无关，AVX2 内核按构造就与 Go 代码相等。对固定的查询，它给行排的顺序与行解码后的内积一致，差别只来自查询的舍入。"
+          "zh": "行的每一维按该维在所有行上的取值范围编码成一个字节，舍入到最近的值。查询编码成 int16，faiss 则让查询保持浮点，这样 `DotInt8` 的和是整数：精确，与相加顺序无关，AVX2 内核按构造就与 Go 代码相等。对固定的查询，它给行排的顺序与行解码后的内积一致，差别只来自查询的舍入。"
         }
       },
       {
@@ -203,8 +203,8 @@
           "zh": "调用方的距离跑在搜索的副本上"
         },
         "body": {
-          "en": "`SearchFunc` runs `Search`'s algorithm on copies of its two functions that take the distance as a function, so the float32 path, and with it the hashes of D006, stays as it was, and a test requires the copies to return what `Search` returns. With ef at least the node count it returns every node reachable on layer 0 from where its search starts; `StronglyConnected` tells when that is every node.",
-          "zh": "`SearchFunc` 在 `Search` 两个函数的副本上运行同一算法，副本把距离当作函数参数，所以 float32 路径和 D006 的哈希都保持原样；一个测试要求副本返回与 `Search` 相同的结果。ef 不小于节点数时，它返回从搜索起点在第 0 层能到达的所有节点；`StronglyConnected` 判断这是不是全部节点。"
+          "en": "`SearchFunc` runs `Search`'s algorithm on copies of its two functions that take the distance as a function, so the float32 path, and with it the hashes of D006, stays as it was, and a test requires the copies to return what `Search` returns. With ef at least the node count it returns every node reachable on layer 0 from where its search starts and not skipped, as long as dist returns no NaN; `StronglyConnected` tells when that is every node.",
+          "zh": "`SearchFunc` 在 `Search` 两个函数的副本上运行同一算法，副本把距离当作函数参数，所以 float32 路径和 D006 的哈希都保持原样；一个测试要求副本返回与 `Search` 相同的结果。ef 不小于节点数时，只要 dist 不返回 NaN，它返回从搜索起点在第 0 层能到达、且没有被跳过的所有节点；`StronglyConnected` 判断这是不是全部节点。"
         }
       }
     ],
@@ -227,8 +227,8 @@
         "zh": "计时之前的三次试跑"
       },
       "body": {
-        "en": "Before any dataset is timed, a pilot must hold six passes per ef within 5% of each other. The first failed on single interrupts that the validity rule then counted against a pass, and the rule now takes the mean of a pass's sentinel loops. The second started minutes after other jobs, so a slot now waits for a quiet load. The third, from a quiet start, still failed: at ef 40 the QPS rose from pass to pass, and in all three pilots the first pass was the slowest. Each process now searches untimed for 30 s before its passes, and a pass runs for at least 10 s.",
-        "zh": "给任何数据集计时之前，试跑必须让每个 ef 的六次计时彼此相差不超过 5%。第一次失败，是因为当时的有效性规则把单次中断算到整次计时头上，现在规则改看一次计时里各哨兵循环的平均值。第二次在其他任务结束几分钟后就开始，所以现在每个时段要等负载降下来才开始。第三次在安静时开始，仍然失败：ef 为 40 时 QPS 一次比一次高，三次试跑里第一次计时都最慢。现在每个进程在计时前先不计时搜索 30 秒，每次计时至少跑 10 秒。"
+        "en": "Before any dataset is timed, a pilot must have at least 5 of 6 passes per ef valid, their QPS within 5% of each other. The first failed on single interrupts that the validity rule then counted against a pass, and the rule now takes the mean of a pass's sentinel loops. The second started minutes after other jobs, so a slot now waits for a quiet load. The third, from a quiet start, still failed: at ef 40 the QPS rose from pass to pass, and in all three pilots the first timed pass at ef 40 was the slowest. Each process now searches untimed for 30 s before its passes, and a pass runs for at least 10 s.",
+        "zh": "给任何数据集计时之前，试跑必须让每个 ef 的六次计时里至少 5 次有效，有效几次的 QPS 彼此相差不超过 5%。第一次失败，是因为当时的有效性规则把单次中断算到整次计时头上，现在规则改看一次计时里各哨兵循环的平均值。第二次在其他任务结束几分钟后就开始，所以现在每个时段要等负载降下来才开始。第三次在安静时开始，仍然失败：ef 为 40 时 QPS 一次比一次高，三次试跑里 ef 为 40 的第一次计时都最慢。现在每个进程在计时前先不计时搜索 30 秒，每次计时至少跑 10 秒。"
       }
     },
     {
