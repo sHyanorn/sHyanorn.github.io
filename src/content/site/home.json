@@ -24,18 +24,18 @@
         "zh": "评估复核"
       },
       "body": {
-        "en": "A pre-registered recheck of the Open Bandit benchmark, where the IPS estimate pooled over the two confirmatory campaigns is 0.974 of the on-policy click rate (0.915 to 1.036 over ten-minute blocks): no shortfall shown. With its authors' code, EFIN's uplift gain over a neural T-learner on held-out Criteo rows, 0.0125 (0.00495 to 0.0201), reproduces the published 0.0202. On Criteo Attribution, ESMM shows no difference in CTCVR AUC from two DeepFM networks trained apart: −0.0006, where 0.0018 was the smallest detectable.",
-        "zh": "对 Open Bandit 基准做了预注册的复核，在两个确认性活动上，合并的 IPS 估计是在线点击率的 0.974（按 10 分钟时间块，区间 0.915 到 1.036），没有显示出偏低。用作者的代码在留出的 Criteo 行上运行，EFIN 相对神经网络 T-learner 的增益 0.0125（0.00495 到 0.0201）复现了已发表的 0.0202。在 Criteo Attribution 上，ESMM 与两个分开训练的 DeepFM 网络的 CTCVR AUC 没有显示出差异，差值 −0.0006，可检出的最小差异是 0.0018。"
+        "en": "A pre-registered recheck of the Open Bandit benchmark, where the IPS estimate pooled over the two confirmatory campaigns is 0.974 of the on-policy click rate (0.915 to 1.036 over ten-minute blocks): no shortfall shown. With its authors' code, EFIN's uplift gain over a neural T-learner on held-out Criteo rows, 0.0125 (0.00495 to 0.0201), is within both test sets' sampling error of the published 0.0202. On Criteo Attribution, no difference in CTCVR AUC is shown between ESMM and two DeepFM networks trained apart: −0.0006, where 0.0018 was the smallest detectable.",
+        "zh": "对 Open Bandit 基准做了预注册的复核，在两个确认性活动上，合并的 IPS 估计是在线点击率的 0.974（按 10 分钟时间块，区间 0.915 到 1.036），没有显示出偏低。用作者的代码在留出的 Criteo 行上运行，EFIN 相对神经网络 T-learner 的增益 0.0125（0.00495 到 0.0201）与已发表的 0.0202 相差在两个测试集的抽样误差以内。在 Criteo Attribution 上，ESMM 与两个分开训练的 DeepFM 网络的 CTCVR AUC 没有显示出差异，差值 −0.0006，可检出的最小差异是 0.0018。"
       }
     },
     {
       "title": {
-        "en": "Backend in Go and C++",
-        "zh": "Go 与 C++ 后端"
+        "en": "Systems in Go and C++",
+        "zh": "Go 与 C++ 系统"
       },
       "body": {
-        "en": "A Go recommendation serving system on one 4 vCPU VM: 550 requests/s with p99 at most 50 ms and at most 1% degraded, cache off. A Go order book: 6.25M to 8.88M commands/s in the core on a noisy VM; on a laptop, CppTrader and Kautenja beat it in every round of the flash1-dev benchmark, 10.56M and 9.58M messages/s against 7.87M. A C++20 order-by-order book from Nasdaq ITCH met every check on a held-out day's 423,285,709 messages.",
-        "zh": "Go 推荐服务系统，所有服务在一台 4 vCPU 虚拟机上：关闭缓存时每秒 550 个请求，p99 不超过 50 ms，降级不超过 1%。Go 限价订单簿：撮合核心在噪声大的虚拟机上每秒 625 万到 888 万条命令；在笔记本上跑 flash1-dev 基准，CppTrader 和 Kautenja 每轮都比它快，每秒 1,056 万和 958 万条消息对 787 万条。C++20 的 Nasdaq ITCH 逐笔订单簿在一个留出日的 423,285,709 条消息上通过了全部检查。"
+        "en": "A Go recommendation serving system on one 4 vCPU VM: 550 requests/s with p99 at most 50 ms and at most 1% degraded, cache off. A Go limit order book with a write-ahead command log: on a laptop, CppTrader and Kautenja beat it in all 10 rounds of the flash1-dev benchmark, 10.56M and 9.58M messages/s against 7.87M. A C++20 order-by-order book from Nasdaq ITCH met every check on a held-out day's 423,285,709 messages.",
+        "zh": "Go 推荐服务系统，所有服务在一台 4 vCPU 虚拟机上：关闭缓存时每秒 550 个请求，p99 不超过 50 ms，降级不超过 1%。带预写命令日志的 Go 限价订单簿：在笔记本上跑 flash1-dev 基准，CppTrader 和 Kautenja 10 轮都比它快，每秒 1,056 万和 958 万条消息对 787 万条。C++20 的 Nasdaq ITCH 逐笔订单簿在一个留出日的 423,285,709 条消息上通过了全部检查。"
       }
     }
   ]

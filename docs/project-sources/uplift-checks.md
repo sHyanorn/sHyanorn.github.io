@@ -8,7 +8,7 @@ All paths are in github.com/sHyanorn/uplift-checks at commit 3c19af2 (3c19af236b
 | --- | --- | --- |
 | Summary: a pre-registered study of how uplift models are compared, on Criteo Uplift v2.1, Lazada and Hillstrom with randomised test sets | README:3; PRE:1, 5 | |
 | Summary, Problem 2: nine models; tuned by validation R-loss; fourteen versions of Qini, uplift and RATE; simultaneous intervals over half-samples for the eight own versions (V2*, V3, V4, V5, V6, V9, V10, V11) | README:39-41; PRE:8, 101-120, 138-146, 171 | 9, 14, 8 |
-| Summary: the separating intervals are the simultaneous ones; the summary no longer names the eight versions or the half-samples, which Problem 2 and the metrics note keep | README:41; PRE:140-146 | |
+| Summary: the separating intervals are the simultaneous ones; the summary no longer names the eight versions or the half-samples, which Problem 2 and the metrics note keep | README:54; PRE:140-146 | |
 | Summary, Metric 1: Criteo `visit`, 4,195,534 test rows, 10 of 36 pairs separated, "mixed"; Lazada and Hillstrom none | README:5, 25, 28; RES:10, 64-65 | 10, 0, 0 |
 | Metric 1, Rule H2: under V6 or V11, RATE with Qini (QINI) or AUTOC weights, in a family of 72 | RES:59-61; PRE:113, 118, 193-194 | 72 |
 | Summary, figure 2: each deep model, as implemented here, "undecided" against the best non-deep one on all three | README:5, 29; RES:125 | |

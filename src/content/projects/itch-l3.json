@@ -296,8 +296,8 @@
         "zh": "主市场文件上更慢"
       },
       "body": {
-        "en": "In `handler` mode, `native` build, the laptop processed the held-out BX file 3.3 times as fast as the held-out main file, 23,830,360 against 7,302,258 messages per second. For this code no run isolates the cause. In development runs for version 3, a paged direct index (`--index paged`) took the main file's `handler` rate from 7.51 to 9.84 million messages per second and its median time per message in `latency` mode from 161 to 74 ns, but raised its p99 from 554 to 610 ns and its peak resident memory from 205 to 691 MiB; by the rule set before those runs, the open-addressing index stays the default.",
-        "zh": "在笔记本上，`handler` 模式，`native` 构建，处理留出 BX 文件的速度是留出主市场文件的 3.3 倍，每秒 23,830,360 条对 7,302,258 条。对这版代码，没有哪次运行单独确定了原因。在第 3 版的开发运行中，分页的直接索引（`--index paged`）把主市场文件 `handler` 模式的速度从每秒 751 万条提到 984 万条，`latency` 模式下每条消息耗时的中位数从 161 ns 降到 74 ns，但 p99 从 554 ns 升到 610 ns，峰值常驻内存从 205 MiB 升到 691 MiB；按运行之前定下的规则，默认仍是开放寻址索引。"
+        "en": "In `handler` mode, `native` build, the laptop processed the held-out BX file 3.3 times as fast as the held-out main file, 23,830,360 against 7,302,258 messages per second. For this code no run isolates the cause. In development runs for version 3, a paged direct index (`--index paged`) took the 2019-12-30 main file's `handler` rate from 7.51 to 9.84 million messages per second and its median time per message in `latency` mode from 161 to 74 ns, but raised its p99 from 554 to 610 ns and its peak resident memory from 205 to 691 MiB; by the rule set before those runs, the open-addressing index stays the default.",
+        "zh": "在笔记本上，`handler` 模式，`native` 构建，处理留出 BX 文件的速度是留出主市场文件的 3.3 倍，每秒 23,830,360 条对 7,302,258 条。对这版代码，没有哪次运行单独确定了原因。在第 3 版的开发运行中，分页的直接索引（`--index paged`）把 2019-12-30 主市场文件 `handler` 模式的速度从每秒 751 万条提到 984 万条，`latency` 模式下每条消息耗时的中位数从 161 ns 降到 74 ns，但 p99 从 554 ns 升到 610 ns，峰值常驻内存从 205 MiB 升到 691 MiB；按运行之前定下的规则，默认仍是开放寻址索引。"
       }
     },
     {
