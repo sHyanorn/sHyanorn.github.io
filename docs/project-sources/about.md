@@ -2,7 +2,7 @@
 
 Content: `src/content/site/home.json` and `src/content/site/about.json`. Each row covers one fact from the English text. The Chinese text states the same facts.
 
-Repositories at: matching-engine 1d50110, vault-share d5f69e6, backtest-lab 024e743, local-ledger ae08641, push-lab 937ad77, ope-checks 7a097af, recserve c3c564a, retrieval-lab 1c82956, itch-l3 d7506ce, uplift-checks 3c19af2, vecindex acea6eb. `site:` is this repository.
+Repositories at: matching-engine 1d50110, vault-share d5f69e6, backtest-lab 024e743, local-ledger ae08641, push-lab 937ad77, ope-checks 7a097af, recserve c3c564a, retrieval-lab 1c82956, itch-l3 d7506ce, uplift-checks 3c19af2, vecindex acea6eb; the rows of the home's three areas name their own commits. `site:` is this repository.
 
 ## Home
 
@@ -12,30 +12,17 @@ The intro, then the three areas.
 |---|---|
 | Each project below has tests in its repository | matching-engine cmd/engine/kill_test.go:197, README.md:75; vault-share docs/security/TEST_REPORT.md:377-381; backtest-lab README.md:59-66; local-ledger README.md:66-67; push-lab README.md:81; ope-checks README.md:112, .github/workflows/ci.yml:20; recserve README.md:77, docs/SPEC.md:115, .github/workflows/ci.yml:26; retrieval-lab internal/bm25/lucene_test.go:37, .github/workflows/ci.yml:16; itch-l3 README.md:59, docs/SPEC.md:152 |
 | Each project below has a decision log or a pre-registration in its repository | docs/DECISIONS.md:1 in matching-engine, vault-share, backtest-lab, local-ledger, push-lab, recserve and retrieval-lab; ope-checks obd/PREREGISTRATION.md:1, README.md:9; itch-l3 docs/DECISIONS.md:1 |
-| Algorithms: recommendation, off-policy evaluation and retrieval | push-lab README.md:3; docs/SPEC.md:11-13; ope-checks README.md:3; retrieval-lab README.md:3 |
-| Algorithms: two-tower recall | push-lab docs/SPEC.md:11, 37-38 |
-| Algorithms: gradient-boosted ranking (LightGBM) | push-lab docs/SPEC.md:12, 42; docs/DECISIONS.md:106-108 (D008) |
-| Algorithms: uplift models | push-lab docs/SPEC.md:12, 45-46 |
-| Algorithms: off-policy evaluation | push-lab docs/SPEC.md:13, 63-65 |
-| Algorithms: results labelled by evidence tier | push-lab README.md:3, 12-16; docs/SPEC.md:87-93; docs/DECISIONS.md:77 (D002) |
-| Algorithms: a pre-registered recheck of the Open Bandit benchmark | ope-checks README.md:3, 7, 9 |
-| Algorithms: the IPS estimate pooled over the two confirmatory campaigns is 0.974 of the on-policy click rate (0.915 to 1.036 over ten-minute blocks) | ope-checks README.md:13, 17, 28; obd/results/pooled.json (`quantities["h3.ips"]`) |
-| Algorithms: no shortfall shown | ope-checks README.md:29; obd/results/pooled.json (`h3.ips.label`) |
-| Algorithms: BM25 and dense retrieval in Go checked against Pyserini's published BEIR numbers | retrieval-lab README.md:3, 5; docs/SPEC.md:10 |
-| Algorithms: BM25 equal to four decimals on six datasets | retrieval-lab README.md:5; docs/BENCHMARKS.md:46-51 |
-| Algorithms: BGE-base within 0.0006 on six | retrieval-lab README.md:5; docs/BENCHMARKS.md:95-100 (nDCG@10, differences of 0.0000 to −0.0006) |
-| Server-side: a recommendation serving system in Go, with retrieval, features, ranking and rerank behind one HTTP API | recserve README.md:3 |
-| Server-side: the item vectors on gRPC shard replicas | recserve README.md:5, 61 |
-| Server-side: in kind at 100 requests/s | recserve docs/DECISIONS.md:486 (D047), 488, 491 |
-| Server-side: through rolling restarts of the gateways and of the replicas and a bundle swap, no response failed or was degraded | recserve README.md:53; docs/DECISIONS.md:486 (D047); docs/SPEC.md:173; docs/TASKS.md:64 |
-| Server-side: stage budgets of 100 ms | recserve docs/DECISIONS.md:484 (D047); README.md:112 |
-| Backend: Go limit order book | matching-engine README.md:3; docs/DECISIONS.md:5-8 (D001) |
-| Backend: write-ahead command log | matching-engine README.md:3, 42; docs/DECISIONS.md:101-103 (D017) |
-| Backend: open-loop load testing | matching-engine docs/DECISIONS.md:179-181 (D030); docs/BENCHMARKS.md:28 |
-| Backend: 6.25M to 8.88M commands/s in the matching core, measured on a noisy VM where runs of one benchmark differ by up to 1.96 times | matching-engine at 7de38f0: docs/BENCHMARKS.md:15-20, 22; README.md:15; at 3ab6a5c: README.md:67 |
-| Backend: p99 1.76 ms at 10k requests/s, from order to trade push | matching-engine docs/BENCHMARKS.md:29, 38 |
-| Backend: 50k requests/s is near saturation, at 41 ms | matching-engine at d13e727: README.md:14; docs/BENCHMARKS.md:44, 58 |
-| Backend: C++20 order-by-order book from Nasdaq ITCH, checked on a held-out day against the exchange's own executions and, for ten symbols' top five levels, two open-source implementations | itch-l3 README.md:3, 11, 16, 17, 49; docs/BENCHMARKS.md:335, 337, 346, 349-353 |
+| Recommendation and search: on Duolingo's randomized notification logs a template bandit beats uniform choice by 0.00174 (0.00126 to 0.00221) in two-hour completion per notification | push-lab at 70ba1e9: README.md:8 |
+| Recommendation and search: with equal tuning, SASRec with full cross-entropy beats BCE with one negative by 26.5% to 39.7% in mean log NDCG@10 (over MovieLens-1M, Video_Games and Steam) | seqrec-lab at edcc08c: README.md:5 (equal tuning budgets; MovieLens-1M, Video_Games, Steam), 7 |
+| Recommendation and search: BM25 in Go equals Pyserini's published BEIR nDCG@10 and Recall@100 to four decimals on six datasets | retrieval-lab at 35f1473: README.md:5, 7, 33 |
+| Recommendation and search: a Go HNSW index at 0.66 to 0.85 times hnswlib's queries per second at Recall@10 of 0.90 and 0.95, on one thread | vecindex at 30ece5f: README.md:5, 10, 84, 93-102 |
+| Evaluation checks: a pre-registered recheck of the Open Bandit benchmark; the IPS estimate pooled over the two confirmatory campaigns is 0.974 of the on-policy click rate (0.915 to 1.036 over ten-minute blocks); no shortfall shown (unchanged) | ope-checks at f5218e2: README.md:5, 23, 28 |
+| Evaluation checks: with its authors' code, EFIN's uplift gain over a neural T-learner on held-out Criteo rows, 0.0125 (0.00495 to 0.0201), reproduces the published 0.0202 ("published gain reproduced": within both test sets' sampling error) | uplift-checks at cee5436: README.md:7, 38, 42, 47; efin/RESULTS.md:26, 32, 35 |
+| Evaluation checks: on Criteo Attribution, ESMM shows no difference in CTCVR AUC from two DeepFM networks trained apart (PROD): −0.0006 ("undecided"), where 0.0018, the MDD, was the smallest detectable | bidding-lab at 16b43e2: README.md:4, 9, 30; docs/PREREGISTRATION.md:68-69 (trained apart, as site:docs/project-sources/bidding-lab.md cites PRE) |
+| Backend: a Go recommendation serving system on one 4 vCPU VM: 550 requests/s with p99 at most 50 ms and at most 1% of responses degraded, cache off | recserve at 0862344: README.md:5, 7, 8, 29, 33 |
+| Backend: a Go order book; 6.25M to 8.88M commands/s in the core on a noisy VM (runs of one benchmark differ by up to 1.96 times) | matching-engine at c5b2395: README.md:5, 7, 78 |
+| Backend: on a laptop, CppTrader and Kautenja beat it in every round of the flash1-dev benchmark, 10.56M and 9.58M messages/s against 7.87M | matching-engine at c5b2395: README.md:29; the page's limit, site:src/content/projects/matching-engine.json `challenges[3]` |
+| Backend: a C++20 order-by-order book from Nasdaq ITCH met every check on a held-out day's 423,285,709 messages | itch-l3 at 49ffb20: README.md:3, 11, 16, 17 |
 
 ## About
 
