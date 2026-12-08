@@ -124,8 +124,8 @@
   },
   "problem": [
     {
-      "en": "TotalView-ITCH 5.0 is Nasdaq's binary feed of every displayed order: each add, execution, cancel, delete and replace, for every symbol. itch-l3 reads a day of it from Nasdaq's public sample files as a gzip stream, decodes all 22 message types, and keeps every displayed order in its place in the queue of its price level. One thread does all of it, and nothing is allocated after start. Release 1.0.0 installs as a CMake package: `find_package(itchl3)` gives `itchl3::book`, the decoder and the book, and `itchl3::study`, which adds the checks.",
-      "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-l3 以 gzip 流的方式读取 Nasdaq 公开样本文件中的一整天，解码全部 22 种消息，并把每笔显示订单放在它所在价位队列中的位置上。全部工作在一个线程上完成，启动之后不再分配内存。1.0.0 版可以作为 CMake 包安装：`find_package(itchl3)` 提供 `itchl3::book` 和 `itchl3::study`，前者含解码和订单簿，后者再加上各项检查。"
+      "en": "TotalView-ITCH 5.0 is Nasdaq's binary feed of every displayed order: each add, execution, cancel, delete and replace, for every symbol. itch-l3 reads a day of it from Nasdaq's public sample files as a gzip stream, decodes all 23 message types of the specification's revision of April 28, 2023 (release 1.0.0 decodes 22 of them), and keeps every displayed order in its place in the queue of its price level. One thread does all of it, and nothing is allocated after start. Release 1.0.0 installs as a CMake package: `find_package(itchl3)` gives `itchl3::book`, the decoder and the book, and `itchl3::study`, which adds the checks.",
+      "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-l3 以 gzip 流的方式读取 Nasdaq 公开样本文件中的一整天，解码规范 2023 年 4 月 28 日修订版的全部 23 种消息（1.0.0 版解码其中 22 种），并把每笔显示订单放在它所在价位队列中的位置上。全部工作在一个线程上完成，启动之后不再分配内存。1.0.0 版可以作为 CMake 包安装：`find_package(itchl3)` 提供 `itchl3::book` 和 `itchl3::study`，前者含解码和订单簿，后者再加上各项检查。"
     },
     {
       "en": "The rebuilt book is checked two ways. R-a uses the exchange's own reports: every execution, cancel, delete and replace must name a live order of its symbol, and every Order Executed message must hit the best price of its side. R-b compares the top five levels after every order message of ten symbols with two open-source implementations run unchanged on the same file, martinobdl/ITCH in C++ and MeatPy in Python.",
@@ -296,8 +296,8 @@
         "zh": "主市场文件上更慢"
       },
       "body": {
-        "en": "In `handler` mode, `native` build, the laptop processed the held-out BX file 3.3 times as fast as the held-out main file, 23,830,360 against 7,302,258 messages per second. For this code no run isolates the cause.",
-        "zh": "在笔记本上，`handler` 模式，`native` 构建，处理留出 BX 文件的速度是留出主市场文件的 3.3 倍，每秒 23,830,360 条对 7,302,258 条。对这版代码，没有哪次运行单独确定了原因。"
+        "en": "In `handler` mode, `native` build, the laptop processed the held-out BX file 3.3 times as fast as the held-out main file, 23,830,360 against 7,302,258 messages per second. For this code no run isolates the cause. In development runs for version 3, a paged direct index (`--index paged`) took the main file's `handler` rate from 7.51 to 9.84 million messages per second and its median time per message in `latency` mode from 161 to 74 ns, but raised its p99 from 554 to 610 ns and its peak resident memory from 205 to 691 MiB; by the rule set before those runs, the open-addressing index stays the default.",
+        "zh": "在笔记本上，`handler` 模式，`native` 构建，处理留出 BX 文件的速度是留出主市场文件的 3.3 倍，每秒 23,830,360 条对 7,302,258 条。对这版代码，没有哪次运行单独确定了原因。在第 3 版的开发运行中，分页的直接索引（`--index paged`）把主市场文件 `handler` 模式的速度从每秒 751 万条提到 984 万条，`latency` 模式下每条消息耗时的中位数从 161 ns 降到 74 ns，但 p99 从 554 ns 升到 610 ns，峰值常驻内存从 205 MiB 升到 691 MiB；按运行之前定下的规则，默认仍是开放寻址索引。"
       }
     },
     {

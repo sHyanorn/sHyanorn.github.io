@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/itch-l3.json`, the figures in `scripts/figures.ts` (`itch-l3/*`) and the itch-l3 items of `src/content/site/about.json`.
 
-Paths are in github.com/sHyanorn/itch-l3 at commit d7506ce9d1963fde8597e37784acd10e9a316382, the commit of the tag `v1.0.0`. A JSON path names the field that holds the number. `held-out summary` is `bench-results/held-out/main-slot-1/summary.json`; `compare summary` is `bench-results/compare/pod/12302019.NASDAQ/summary.json`.
+Paths are in github.com/sHyanorn/itch-l3 at commit d7506ce9d1963fde8597e37784acd10e9a316382, the commit of the tag `v1.0.0`, except in rows marked "at 49ffb20:", which are at commit 49ffb20. A JSON path names the field that holds the number. `held-out summary` is `bench-results/held-out/main-slot-1/summary.json`; `compare summary` is `bench-results/compare/pod/12302019.NASDAQ/summary.json`.
 
 The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.57M = 457 万); each is one of the numbers below, rounded as the English value is.
 
@@ -13,7 +13,7 @@ The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.
 | C++20 library and program; rebuilds the order-by-order book of every symbol from a day of TotalView-ITCH 5.0; checks it against the exchange's own executions and two open-source implementations | README.md:3 |
 | Nasdaq's binary feed of every displayed order: add, execution, cancel, delete, replace, for every symbol | docs/DECISIONS.md:14 (D002); docs/SPEC.md:25 |
 | Read from Nasdaq's public sample files as a gzip stream | docs/SPEC.md:22; docs/DATA.md:7 |
-| All 22 message types | docs/SPEC.md:23 |
+| All 23 message types of the specification's revision of April 28, 2023; release 1.0.0 decodes 22 of them | at 49ffb20: docs/SPEC.md:23, 71; README.md:97; CHANGELOG.md:5, 9 (type `O`, added after 1.0.0) |
 | Every displayed order kept in its place in the queue of its price level | docs/SPEC.md:24, 97; docs/DECISIONS.md:67 (D010) |
 | One thread runs reading, decoding, the book and the checks; nothing allocated after start | docs/SPEC.md:84; docs/DECISIONS.md:73 (D011), 79 (D012) |
 | Release 1.0.0 installs as a CMake package; `find_package(itchl3)`; `itchl3::book` the book alone, `itchl3::study` adds the checks | README.md:60-65; docs/API.md:5-15; CHANGELOG.md:11; docs/DECISIONS.md:152 (D024) |
@@ -103,6 +103,7 @@ Every number a figure draws is in its alt text in both languages (`scripts/figur
 | R-a checks only what an execution, cancel, delete or replace reveals about the order it names; an error in a level behind the best price is outside it | README.md:100; docs/BENCHMARKS.md:308 (Limit 4), 471 |
 | martinobdl/ITCH prints six significant digits; 8,194 held-out rows at 10,000.0000 or more, all agreeing; only MeatPy checks the cents, as integers | README.md:100; docs/BENCHMARKS.md:307 (Limit 3), 353, 471 |
 | In `handler` mode, `native`, the held-out BX file ran 3.3 times as fast as the held-out main file: 23,830,360 against 7,302,258 | README.md:102; docs/BENCHMARKS.md:364, 474 |
+| In development runs for version 3, `--index paged` took the main file's `handler` rate from 7.51M to 9.84M messages per second (7,509,577 to 9,841,249), the `latency` p50 from 161 to 74 ns and the p99 from 554 to 610 ns, and peak resident memory from 205 to 691 MiB; by the rule of the plan committed before the runs, open addressing stays the default | at 49ffb20: README.md:104; bench-results/v3-dev/RESULTS.md:3, 69, 94, 104, 106, 123 |
 | For version 2's code no run isolates the cause (version 1's gap was partly explained; whether that holds for version 2 is not measured) | docs/BENCHMARKS.md:474 |
 | charles-cooper and two CppTrader managers keep totals per level; no run isolates how much of a gap that accounts for | docs/BENCHMARKS.md:460 |
 | Other programs checked by message count only | README.md:101; docs/BENCHMARKS.md:460, 473 |

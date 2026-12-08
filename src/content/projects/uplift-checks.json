@@ -2,8 +2,8 @@
   "title": "uplift-checks",
   "order": 10,
   "summary": {
-    "en": "A pre-registered study of how uplift models are compared, on the randomised test sets of Criteo Uplift v2.1, Lazada and Hillstrom. Nine models, tuned by validation R-loss, are compared under fourteen versions of the Qini, uplift and RATE statistics, with simultaneous intervals over half-samples for the eight versions computed here. With Criteo's `visit` outcome, on 4,195,534 test rows, the intervals separate 10 of the 36 model pairs (\"mixed\"); on Lazada and Hillstrom they separate none. Each deep model, as implemented here, is \"undecided\" against the best non-deep one on all three. On Criteo, EFIN's published gain of 0.0167 over a neural T-learner and ours of 0.00284 over our LightGBM T-learner differ by more than both test sets' sampling error allows (\"published gain contradicted\"); the label does not say which is right. A second registration, which runs EFIN from its authors' code, has committed its data step and has no result yet.",
-    "zh": "对增益模型怎样比较做的预注册研究，用 Criteo Uplift v2.1、Lazada 和 Hillstrom 三个随机化测试集。九个模型按验证集 R-loss 调参，用 Qini、uplift 和 RATE 统计量的十四个版本比较，这里计算的八个版本带有对半样本重采样得到的联合区间。用 Criteo 的 `visit` 结果、在 4,195,534 行测试数据上，区间分开了 36 对模型中的 10 对（\"mixed\"）；在 Lazada 和 Hillstrom 上一对也没有分开。三个深度模型（按这里的实现）在三个数据集上对最好的非深度模型都是 \"undecided\"。在 Criteo 上，EFIN 已发表的相对神经网络 T-learner 的增益 0.0167，与这里相对 LightGBM T-learner 的 0.00284，相差超过了两个测试集的抽样误差所允许的范围（\"published gain contradicted\"）；这个标签不说明哪个是对的。第二项预注册用 EFIN 作者的代码运行 EFIN，已经提交了数据步骤，还没有结果。"
+    "en": "A pre-registered study of how uplift models are compared, on the randomised test sets of Criteo Uplift v2.1, Lazada and Hillstrom. Nine models, tuned by validation R-loss, are compared under fourteen versions of the Qini, uplift and RATE statistics. With Criteo's `visit` outcome, on 4,195,534 test rows, simultaneous intervals separate 10 of the 36 model pairs (\"mixed\"); on Lazada and Hillstrom they separate none. Each deep model, as implemented here, is \"undecided\" against the best non-deep one on all three. On Criteo, EFIN's published gain of 0.0167 over a neural T-learner and ours of 0.00284 over our LightGBM T-learner differ by more than both test sets' sampling error allows (\"published gain contradicted\"). A second registration ran EFIN from its authors' code on other Criteo rows: its gain, 0.0125, is \"published gain reproduced\" against 0.0202 and 0.0167, and the largest piece of the gap is our implementation of EFIN.",
+    "zh": "对增益模型怎样比较做的预注册研究，用 Criteo Uplift v2.1、Lazada 和 Hillstrom 三个随机化测试集。九个模型按验证集 R-loss 调参，用 Qini、uplift 和 RATE 统计量的十四个版本比较。用 Criteo 的 `visit` 结果、在 4,195,534 行测试数据上，联合区间分开了 36 对模型中的 10 对（\"mixed\"）；在 Lazada 和 Hillstrom 上一对也没有分开。三个深度模型（按这里的实现）在三个数据集上对最好的非深度模型都是 \"undecided\"。在 Criteo 上，EFIN 已发表的相对神经网络 T-learner 的增益 0.0167，与这里相对 LightGBM T-learner 的 0.00284，相差超过了两个测试集的抽样误差所允许的范围（\"published gain contradicted\"）。第二项预注册在其他 Criteo 行上用作者的代码运行 EFIN：增益 0.0125，对照 0.0202 和 0.0167 都是 \"published gain reproduced\"；差距中最大的一块来自这里对 EFIN 的实现。"
   },
   "tags": [
     {
@@ -136,8 +136,8 @@
       "zh": "在 Criteo 上用 `visit` 结果，被 Qini 和 uplift 统计量的四个版本（V2*，即 scikit-uplift 的 Qini，以及 V3、V4 和 V9）分开的三对模型，被 V6（按 Qini 加权的 RATE）的点值颠倒了（H1a，\"a separated pair reversed\"）；在 Lazada 和 Hillstrom 上，任何一个 H1a 版本都没有分开任何一对，所以得不出顺序一致的结论。配对区间在 Criteo 上分开了 36 对中的 10 对（\"mixed\"），在 Lazada 和 Hillstrom 上一对也没有（H2）。TARNet、DESCN 和 EFIN 对 R*（验证集 R-loss 最小的非深度模型）在三个数据集上都是 \"undecided\"（H3）。已发表的模型间差距中，Liu et al.（2024）在 Criteo 上 78 个中有 25 个、在 Lazada 上 78 个中有 78 个，Liu et al.（2023）11 个中有 0 个，Singh（2026）3 个中有 2 个，Zhong et al.（2022）7 个中有 6 个，小于该规模测试集能检出的差异（H4）。在预算下的价值上（AIPW，边际区间），只有 T-learner 被标为与 R* 不同：在 Criteo 上三个预算下都是 \"lower\"（H5）。"
     },
     {
-      "en": "A second registration, committed before any of its fits, runs EFIN from its authors' released code on Criteo rows outside the first study's test set, against a neural T-learner, this study's EFIN and its LightGBM T-learner. It compares the gain with the 0.0202 published with that code and with 0.0167, and splits the gap between 0.0167 and 0.00284 into what it does not reproduce, the implementation of EFIN, the comparator and the rest of the protocol. Its data step is committed, with 6,232,472 training, 890,353 validation and 1,780,707 test rows; no fit is committed yet.",
-      "zh": "第二项预注册在任何拟合之前提交：在第一项研究测试集以外的 Criteo 行上，用 EFIN 作者公开的代码运行 EFIN，对照一个神经网络 T-learner、本研究的 EFIN 和本研究的 LightGBM T-learner。它把增益与随这份代码发表的 0.0202 比较，也与 0.0167 比较，并把 0.0167 与 0.00284 之间的差距拆成四部分：没能复现的部分、EFIN 的实现、对照模型，以及协议的其余部分。它的数据步骤已经提交，训练 6,232,472 行、验证 890,353 行、测试 1,780,707 行；还没有提交任何拟合。"
+      "en": "A second registration, committed before any of its fits, ran EFIN from its authors' released code on Criteo rows outside the first study's test set, against a neural T-learner, this study's EFIN at the authors' configuration and its LightGBM T-learner; its 1,780,707 test rows were read once, on 2026-12-08. EFIN's gain over the neural T-learner is 0.0125, with a simultaneous 95% interval of 0.00495 to 0.0201: \"published gain reproduced\" against both 0.0202, published with that code, and 0.0167. Of the gap between 0.0167 and the first study's 0.00284, the largest piece is the implementation of EFIN: the authors' EFIN ranks above ours by 0.0390 (0.0314 to 0.0466). The comparator piece is −0.0240, since here the neural T-learner ranks above our LightGBM one, and our EFIN against our LightGBM T-learner is \"undecided\", as in the first study.",
+      "zh": "第二项预注册在任何拟合之前提交：在第一项研究测试集以外的 Criteo 行上，用 EFIN 作者公开的代码运行 EFIN，对照一个神经网络 T-learner、按作者配置的本研究 EFIN 和本研究的 LightGBM T-learner；1,780,707 行测试数据在 2026-12-08 读取了一次。EFIN 相对神经网络 T-learner 的增益是 0.0125，联合 95% 区间 0.00495 到 0.0201，对照随这份代码发表的 0.0202 和对照 0.0167 都是 \"published gain reproduced\"。0.0167 与第一项研究的 0.00284 之间的差距里，最大的一块来自 EFIN 的实现：作者的 EFIN 比这里的高 0.0390（0.0314 到 0.0466）。对照模型这一块是 −0.0240，因为这里神经网络 T-learner 排在 LightGBM T-learner 之上；本研究的 EFIN 对本研究的 LightGBM T-learner 是 \"undecided\"，和第一项研究一样。"
     }
   ],
   "architecture": {
@@ -313,19 +313,19 @@
     },
     {
       "title": {
-        "en": "Which EFIN figure is right is open",
-        "zh": "EFIN 哪个数字对，还没有答案"
+        "en": "The two EFIN results",
+        "zh": "两项 EFIN 结果"
       },
       "body": {
-        "en": "\"Published gain contradicted\" says that our estimate and the published one differ by more than both test sets' sampling error allows; it does not say which is right. The second registration asks where the gap between 0.0167 and 0.00284 comes from, with EFIN run from its authors' code. Only its data step is committed, and it has no result yet.",
-        "zh": "\"published gain contradicted\" 说的是这里的估计和已发表的估计相差超过了两个测试集的抽样误差所能解释的范围，它不说明哪个是对的。第二项预注册研究用作者的代码运行 EFIN，追问 0.0167 与 0.00284 之间的差距从哪里来。它只提交了数据步骤，还没有结果。"
+        "en": "The first study's \"published gain contradicted\" stands as registered. With the published gain reproduced from the authors' code, the second registration reads that label as coming from what differs between the two studies, of which the implementation of EFIN is the largest piece. Its own limits: the neural T-learner is written from Liu et al. 2024's description, which does not publish its architecture or training; Liu et al. 2024's EFIN, the source of 0.0167, has another configuration than the released one, 39,950 parameters against 334,916; the authors' EFIN was fitted on a CPU, without their 40-trial search; and the rows come from one split.",
+        "zh": "第一项研究的 \"published gain contradicted\" 按登记保留。用作者的代码复现了已发表的增益之后，第二项预注册把这个标签解读为来自两项研究之间的差异，其中最大的一块是 EFIN 的实现。它自己的局限：神经网络 T-learner 按 Liu et al. 2024 的描述编写，该文没有公开它的结构和训练方式；0.0167 出自 Liu et al. 2024 的 EFIN，它的配置与公开的不同，参数 39,950 个，公开的是 334,916 个；作者的 EFIN 在 CPU 上拟合，没有做他们的 40 次试验搜索；数据只来自一次切分。"
       },
       "link": {
         "label": {
-          "en": "Second registration",
-          "zh": "第二项预注册"
+          "en": "Second registration results",
+          "zh": "第二项预注册的结果"
         },
-        "url": "https://github.com/sHyanorn/uplift-checks/blob/3c19af236b7c5503b58604db98e51c8e945b3398/efin/PREREGISTRATION.md"
+        "url": "https://github.com/sHyanorn/uplift-checks/blob/cee543608ce7a84357d106cfc7dfcf8bd93b02fb/efin/RESULTS.md"
       }
     }
   ],

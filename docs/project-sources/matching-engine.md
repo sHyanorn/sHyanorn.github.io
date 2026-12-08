@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/matching-engine.json`.
 
-Paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 7de38f0, which are at commit 7de38f01f92154e861bc62858c6a6eac1e6bf7b6, those marked 3ab6a5c, at commit 3ab6a5cd9356d1f9798b7974697e623dab79b18d, and those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645.
+Paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 7de38f0, which are at commit 7de38f01f92154e861bc62858c6a6eac1e6bf7b6, those marked 3ab6a5c, at commit 3ab6a5cd9356d1f9798b7974697e623dab79b18d, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, and those marked c5b2395, at commit c5b2395.
 
 The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); every such figure is one of the numbers below.
 
@@ -44,5 +44,5 @@ The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); eve
 | Compared with CppTrader and Kautenja on a laptop in WSL2, ten rounds, each engine once per scenario in every round; every run had the published hash and was VALID | 171d3ab: docs/BENCHMARKS.md:35, 70, 83, 87; docs/DECISIONS.md:365 (D055) |
 | Ranked by the median of the worst scenario: CppTrader 10.56M messages/s, one message per call; Kautenja 9.58M, many per call; the core 7.87M with many, 4.48M with one | 171d3ab: README.md:29; docs/BENCHMARKS.md:3, 70, 81; bench-results/harness-laptop/summary.txt:23-26 |
 | Both faster than the core in all 10 rounds of every scenario | 171d3ab: README.md:29; docs/BENCHMARKS.md:85; bench-results/harness-laptop/summary.txt:29-42 |
-| Reports match by hash on all 10,000 published seeds of each of five scenarios; state matches Liquibook's on 100; CI checks 20 fresh seeds on every push | 171d3ab: README.md:10; docs/BENCHMARKS.md:60, 62-64; docs/DECISIONS.md:359 (D054) |
+| Reports matched by hash on all 10,000 published seeds of each of five scenarios at commit 88f5c94; state matched Liquibook's on 100; the current code, with two later speed changes (D056, D057), matches on the same 100 seeds, 500 of 500 cells; CI checks 20 fresh seeds on every push | c5b2395: README.md:10; docs/BENCHMARKS.md:73, 78; commits 42a1ba7 and f138e3a are `perf` commits (D056, D057) |
 | The ranking holds on this laptop only: one session; light work ran on the Windows side, which the protocol fixed before the runs rules out; one seed per scenario; Windows choosing a performance or a low-power core for each pinned vCPU | 171d3ab: README.md:79; docs/BENCHMARKS.md:88, 196; docs/DECISIONS.md:365, 368 (D055); bench-results/harness-laptop/README.md:155 |

@@ -2,8 +2,8 @@
   "title": "vecindex",
   "order": 4,
   "summary": {
-    "en": "Approximate nearest neighbour search in Go: an HNSW graph searched by float32 inner product, or by a distance the caller gives, such as one over int8 or binary codes of the rows. On the vectors of FiQA's 57,638 documents its Recall@10 against exact search is 0.9265 at ef 40 and 0.9921 at ef 200 (ef is the size of the search's result list: larger is slower and finds more), and 0.9259 and 0.9921 with int8 codes steering the search and every candidate rescored exactly. The float32 search and the `WriteTo` file format have stayed bit for bit since v0.1.0, which CI checks on one configuration with eight SHA-256 values. A timed benchmark against hnswlib and faiss has its protocol committed and no results yet.",
-    "zh": "用 Go 实现的近似近邻搜索：一张 HNSW 图，按 float32 内积搜索，也可以按调用方给的距离搜索，例如在行的 int8 或二值编码上算的距离。在 FiQA 57,638 篇文档的向量上，它相对精确搜索的 Recall@10 在 ef 为 40 时是 0.9265，为 200 时是 0.9921（ef 是搜索结果列表的大小，越大越慢，找到的越多）；用 int8 编码引导搜索、每个候选再按精确值重新打分时，是 0.9259 和 0.9921。float32 搜索和 `WriteTo` 文件格式从 v0.1.0 起逐位不变，CI 在一种配置上用八个 SHA-256 值检查。与 hnswlib 和 faiss 对比的计时基准已经提交了规程，还没有结果。"
+    "en": "Approximate nearest neighbour search in Go: an HNSW graph searched by float32 inner product, or by a distance the caller gives, such as one over int8 or binary codes of the rows. On the vectors of FiQA's 57,638 documents its Recall@10 against exact search is 0.9265 at ef 40 and 0.9921 at ef 200 (ef is the size of the search's result list: larger is slower and finds more), and 0.9259 and 0.9921 with int8 codes steering the search and every candidate rescored exactly. The float32 search and the `WriteTo` file format have stayed bit for bit since v0.1.0, which CI checks on one configuration with eight SHA-256 values. Timed on one thread of one laptop, its queries per second at Recall@10 of 0.90 and 0.95 are 0.66 to 0.85 times hnswlib's on three datasets.",
+    "zh": "用 Go 实现的近似近邻搜索：一张 HNSW 图，按 float32 内积搜索，也可以按调用方给的距离搜索，例如在行的 int8 或二值编码上算的距离。在 FiQA 57,638 篇文档的向量上，它相对精确搜索的 Recall@10 在 ef 为 40 时是 0.9265，为 200 时是 0.9921（ef 是搜索结果列表的大小，越大越慢，找到的越多）；用 int8 编码引导搜索、每个候选再按精确值重新打分时，是 0.9259 和 0.9921。float32 搜索和 `WriteTo` 文件格式从 v0.1.0 起逐位不变，CI 在一种配置上用八个 SHA-256 值检查。在笔记本单线程上计时，Recall@10 为 0.90 和 0.95 时，它在三个数据集上的每秒查询数是 hnswlib 的 0.66 到 0.85 倍。"
   },
   "tags": [
     { "en": "Go", "zh": "Go" },
@@ -84,8 +84,8 @@
       }
     ],
     "note": {
-      "en": "The FiQA figures were measured by retrieval-lab with v0.3.0 over Pyserini's vectors and one graph (its D038 and D040), as vecindex's README reports them. The synthetic set's figures are those of `bench-results/ann/ci-recall.tsv`, with efConstruction 500, seed 1 and one goroutine, where a returned row counts when its distance is within 0.001 of the 10th true distance. No search speed is reported: the timed benchmark of `docs/BENCHMARKS.md` has its protocol committed, and a fourth pilot must pass before any dataset is timed.",
-      "zh": "FiQA 的数字由 retrieval-lab 用 v0.3.0 在 Pyserini 的向量和一张图上测得（它的 D038 和 D040），vecindex 的 README 照录。合成数据集的数字来自 `bench-results/ann/ci-recall.tsv`，efConstruction 500，种子 1，单个 goroutine；返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中。没有报告搜索速度：`docs/BENCHMARKS.md` 的计时基准，规程已经提交，第四次试跑通过之前不给任何数据集计时。"
+      "en": "The FiQA figures were measured by retrieval-lab with v0.3.0 over Pyserini's vectors and one graph (its D038 and D040), as vecindex's README reports them. The synthetic set's figures are those of `bench-results/ann/ci-recall.tsv`, with efConstruction 500, seed 1 and one goroutine, where a returned row counts when its distance is within 0.001 of the 10th true distance. The timed benchmark against hnswlib, faiss and coder/hnsw ran on one vCPU of one laptop under WSL 2, and its figures do not carry to other CPUs.",
+      "zh": "FiQA 的数字由 retrieval-lab 用 v0.3.0 在 Pyserini 的向量和一张图上测得（它的 D038 和 D040），vecindex 的 README 照录。合成数据集的数字来自 `bench-results/ann/ci-recall.tsv`，efConstruction 500，种子 1，单个 goroutine；返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中。与 hnswlib、faiss 和 coder/hnsw 对比的计时基准在一台笔记本 WSL 2 里的一个 vCPU 上运行，数字不能推到其他 CPU 上。"
     },
     "source": {
       "label": { "en": "README", "zh": "README" },
@@ -102,8 +102,8 @@
       "zh": "v0.1.0 就是 recserve 在 35a47a2 的 `hnsw` 和 `vec`，只改了一个导入路径和一段包注释。之后的版本在旁边增加功能：v0.2.0 增加第二种文件格式，由 `View` 原地搜索，例如搜索映射进内存的文件；v0.3.0 增加行的 int8 编码和符号位编码，以及 `SearchFunc`，它用调用方给的距离做同样的搜索。float32 搜索和 `WriteTo` 的格式逐位不变；AVX2、FMA 汇编写的点积内核在向量长度 0 到 300 上和模糊测试下，都与按固定顺序写出的定义逐位相等。"
     },
     {
-      "en": "The benchmark in `bench/` times vecindex against hnswlib, faiss's HNSW and coder/hnsw on glove-100-angular, nytimes-256-angular and yandex-200-cosine, on one thread of one laptop. Three pilots have failed, and a fourth must pass before any dataset is timed. Its protocol was committed before the first timed pass, and every later change to it is recorded with its reason.",
-      "zh": "`bench/` 里的基准在一台笔记本的单线程上，用 glove-100-angular、nytimes-256-angular 和 yandex-200-cosine 三个数据集，给 vecindex、hnswlib、faiss 的 HNSW 和 coder/hnsw 计时。已有三次试跑失败，第四次通过之前不给任何数据集计时。它的规程在第一次计时之前提交，之后的每一处改动都连同理由记录下来。"
+      "en": "The benchmark in `bench/` times vecindex against hnswlib, faiss's HNSW and coder/hnsw on glove-100-angular, nytimes-256-angular and yandex-200-cosine, on one thread of one laptop. Its protocol was committed before the first timed pass, and every later change to it is recorded with its reason. At Recall@10 of 0.90 and 0.95, vecindex's queries per second are 0.66 to 0.85 times hnswlib's; hnswlib is called from Python, one query per call, and its times include that call's cost, as in ann-benchmarks. coder/hnsw, timed on nytimes-256-angular at M 16 only, did not reach a recall of 0.90 there.",
+      "zh": "`bench/` 里的基准在一台笔记本的单线程上，用 glove-100-angular、nytimes-256-angular 和 yandex-200-cosine 三个数据集，给 vecindex、hnswlib、faiss 的 HNSW 和 coder/hnsw 计时。它的规程在第一次计时之前提交，之后的每一处改动都连同理由记录下来。Recall@10 为 0.90 和 0.95 时，vecindex 的每秒查询数是 hnswlib 的 0.66 到 0.85 倍；hnswlib 从 Python 调用，每次调用一个查询，计时包含这次调用的开销，和 ann-benchmarks 一样。coder/hnsw 只在 nytimes-256-angular 上以 M 16 计时，召回率没有达到 0.90。"
     }
   ],
   "architecture": {
@@ -223,12 +223,12 @@
     },
     {
       "title": {
-        "en": "Three pilots before any timing",
-        "zh": "计时之前的三次试跑"
+        "en": "Four pilots before any timing",
+        "zh": "计时之前的四次试跑"
       },
       "body": {
-        "en": "Before any dataset is timed, a pilot must have at least 5 of 6 passes per ef valid, their QPS within 5% of each other. The first failed on single interrupts that the validity rule then counted against a pass, and the rule now takes the mean of a pass's sentinel loops. The second started minutes after other jobs, so a slot now waits for a quiet load. The third, from a quiet start, still failed: at ef 40 the QPS rose from pass to pass, and in all three pilots the first timed pass at ef 40 was the slowest. Each process now searches untimed for 30 s before its passes, and a pass runs for at least 10 s.",
-        "zh": "给任何数据集计时之前，试跑必须让每个 ef 的六次计时里至少 5 次有效，有效几次的 QPS 彼此相差不超过 5%。第一次失败，是因为当时的有效性规则把单次中断算到整次计时头上，现在规则改看一次计时里各哨兵循环的平均值。第二次在其他任务结束几分钟后就开始，所以现在每个时段要等负载降下来才开始。第三次在安静时开始，仍然失败：ef 为 40 时 QPS 一次比一次高，三次试跑里 ef 为 40 的第一次计时都最慢。现在每个进程在计时前先不计时搜索 30 秒，每次计时至少跑 10 秒。"
+        "en": "Before any dataset is timed, a pilot must have at least 5 of 6 passes per ef valid, their QPS within 5% of each other. The first failed on single interrupts that the validity rule then counted against a pass, and the rule now takes the mean of a pass's sentinel loops. The second started minutes after other jobs, so a slot now waits for a quiet load. The third, from a quiet start, still failed: at ef 40 the QPS rose from pass to pass, and in all three pilots the first timed pass at ef 40 was the slowest. Each process now searches untimed for 30 s before its passes, and a pass runs for at least 10 s. With these, the fourth pilot passed.",
+        "zh": "给任何数据集计时之前，试跑必须让每个 ef 的六次计时里至少 5 次有效，有效几次的 QPS 彼此相差不超过 5%。第一次失败，是因为当时的有效性规则把单次中断算到整次计时头上，现在规则改看一次计时里各哨兵循环的平均值。第二次在其他任务结束几分钟后就开始，所以现在每个时段要等负载降下来才开始。第三次在安静时开始，仍然失败：ef 为 40 时 QPS 一次比一次高，三次试跑里 ef 为 40 的第一次计时都最慢。现在每个进程在计时前先不计时搜索 30 秒，每次计时至少跑 10 秒。这样改过之后，第四次试跑通过了。"
       }
     },
     {

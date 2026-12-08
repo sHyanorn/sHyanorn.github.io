@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/vecindex.json`. Figures: `scripts/figures.ts`.
 
-All paths are in github.com/sHyanorn/vecindex at commit acea6eb (acea6eb488b851445a1a6c157f064812417fba4f). README, DEC and BENCH are `README.md`, `docs/DECISIONS.md` and `docs/BENCHMARKS.md`; `:n` is a line number. `tsv` is `bench-results/ann/ci-recall.tsv`, whose line n holds the row named.
+All paths are in github.com/sHyanorn/vecindex at commit acea6eb (acea6eb488b851445a1a6c157f064812417fba4f), except in rows marked "at 30ece5f:", which are at commit 30ece5f. README, DEC and BENCH are `README.md`, `docs/DECISIONS.md` and `docs/BENCHMARKS.md`; `:n` is a line number. `tsv` is `bench-results/ann/ci-recall.tsv`, whose line n holds the row named.
 
 | Number or claim | Source | Value |
 | --- | --- | --- |
@@ -11,7 +11,10 @@ All paths are in github.com/sHyanorn/vecindex at commit acea6eb (acea6eb488b8514
 | Figure 1 caption: loses 0.0006 at ef 40 and nothing at ef 200 | README:9 (0.9265 − 0.9259; 0.9921 − 0.9921) | 0.0006, 0 |
 | Figure 1 caption: the README does not name the machine | README:9 (no machine named) | |
 | Summary, Metric 2: float32 search and `WriteTo` format bit for bit since v0.1.0; eight SHA-256 values on one configuration (one graph and query set); against recserve's code at 35a47a2; input, `WriteTo` file, hits of 100 queries in six search settings; CI on amd64 with and without AVX2 and on arm64 | README:7, 68, 79; DEC:51, 53; `.github/workflows/ci.yml`:13, 30-32 | 8 |
-| Summary, Problem 3, Metrics note: a timed benchmark against hnswlib, faiss's HNSW and coder/hnsw has its protocol committed and no results; three pilots failed, a fourth must pass before any dataset is timed | README:90; BENCH:3 (protocol committed before the first timed pass), 59 (three pilots failed, a fourth must pass), 63-65 (Results empty); DEC:113, 117-121 | |
+| Summary, Problem 3: timed on one thread of one laptop (Problem 3: under a protocol committed before the first timed pass); QPS at Recall@10 of 0.90 and 0.95 0.66 to 0.85 times hnswlib's, on three datasets | at 30ece5f: README:10, 84, 86, 93, 98, 102 | 0.66, 0.85 |
+| Problem 3: hnswlib called from Python, one query per call, its times including that call's cost, as in ann-benchmarks; coder/hnsw timed on nytimes-256-angular at M 16 only, recall 0.90 not reached | at 30ece5f: README:10, 86, 94 | |
+| Metrics note: the timed benchmark against hnswlib, faiss and coder/hnsw ran on one vCPU of one laptop under WSL 2; its figures do not carry to other CPUs | at 30ece5f: README:84, 123 | |
+| Limit 2 title: four pilots before any timing | DEC:117-121; at 30ece5f: DEC:125 | 4 |
 | Summary: ef is the size of the search's result list; larger is slower and finds more | README:60 | |
 | Tags: Go / Nearest neighbour search / HNSW / AVX2 assembly / Quantization | go.mod; README:5, 8; vec/dot_amd64.s; DEC:67 (D009, int8 codes), 75 (D010) | |
 | Metric 3: `Dot` and `Dot32` equal their fixed-order definitions to the bit for lengths 0 to 300, in Go and AVX2 and FMA assembly, and under fuzzing on random lengths and values | README:8, 68; DEC:34, 40 | 0 to 300 |
@@ -31,7 +34,7 @@ All paths are in github.com/sHyanorn/vecindex at commit acea6eb (acea6eb488b8514
 | Problem 2: v0.1.0 is recserve's `hnsw` and `vec` at 35a47a2, unchanged but for an import path and a package comment | DEC:7 (D001) | |
 | Problem 2: v0.2.0 a second format that `View` searches in place, such as from a mapped file; v0.3.0 int8 and sign-bit codes and `SearchFunc` | README:10, 62, 64; DEC:60-62 (D008), 67-69 (D009), 75-77 (D010), 82-84 (D011) | |
 | Problem 2: the AVX2 and FMA kernels equal their fixed-order definitions to the bit, for vector lengths 0 to 300 and under fuzzing | README:8; DEC:34, 40 | 0 to 300 |
-| Problem 3: benchmark against hnswlib, faiss's HNSW and coder/hnsw on glove-100-angular, nytimes-256-angular, yandex-200-cosine, one thread of one laptop; protocol committed before the first timed pass; later changes recorded with their reason | BENCH:3, 9-13; DEC:113, 117-121 | |
+| Problem 3: benchmark against hnswlib, faiss's HNSW and coder/hnsw on glove-100-angular, nytimes-256-angular, yandex-200-cosine, one thread of one laptop; protocol committed before the first timed pass; later changes recorded with their reason | BENCH:3, 9-13; DEC:113, 117-121; at 30ece5f: README:84 | |
 | Architecture: `Build` with M, efConstruction and a seed; one-goroutine build reproducible | README:40, 84; DEC:24 (D002 point 10) | |
 | Architecture: the graph holds int32 neighbour lists and levels, not the vectors | DEC:26 (D002 point 12); README:87 | |
 | Architecture: `WriteTo` and `Read`, format pinned since v0.1.0; `WriteAligned` and `View` in place, the arrays being the bytes of the buffer | README:7, 62; DEC:62 (D008); hnsw/io.go:26, 32, 77, 120 | |
@@ -44,5 +47,5 @@ All paths are in github.com/sHyanorn/vecindex at commit acea6eb (acea6eb488b8514
 | Decision D009: one byte per dimension from its range, rounded to nearest; int16 query, where faiss keeps it in float; integer sum, exact, any order; kernel equals Go by construction; orders rows as the decoded inner product up to the query's rounding | DEC:69-70, 72 | |
 | Decision D011: copies of two functions taking the distance as a function; float32 path and hashes unchanged; test ties the copies; ef at least the node count returns every node reachable on layer 0 from where the search starts and not skipped, as long as dist returns no NaN; `StronglyConnected` | DEC:84-86, 88; README:64, 68 | |
 | Limit 1: pruning can remove every link to a node, as in hnswlib and faiss; 3 of 3,000 unreachable with M 4; identical vectors much worse, most copies may never be found; `StronglyConnected` | README:85; hnsw/hnsw_test.go:173-175; DEC:84 | 3 of 3,000 |
-| Limit 2: pilot rule, at least 5 of 6 passes per ef valid, their QPS within 5% of each other (BENCH:59); first pilot failed on single spikes, the rule moved to the mean of a pass's sentinels; second started minutes after other jobs, a slot now waits for a quiet load; third failed from a quiet start, QPS rose pass by pass at ef 40, the first timed pass at ef 40 slowest in all three (DEC:120); 30 s untimed preheat, passes of at least 10 s | BENCH:39-44, 59; DEC:114, 117-121 | |
+| Limit 2: pilot rule, at least 5 of 6 passes per ef valid, their QPS within 5% of each other (BENCH:59); first pilot failed on single spikes, the rule moved to the mean of a pass's sentinels; second started minutes after other jobs, a slot now waits for a quiet load; third failed from a quiet start, QPS rose pass by pass at ef 40, the first timed pass at ef 40 slowest in all three (DEC:120); 30 s untimed preheat, passes of at least 10 s; with these the fourth pilot passed | BENCH:39-44, 59; DEC:114, 117-121; at 30ece5f: DEC:125 | |
 | Limit 3: no insertion or deletion; one-goroutine build only reproducible; inner product, unit rows for cosine; file without vectors, count and dimension checked, not values; other dimension or NaN not rejected | README:83-88 | |
