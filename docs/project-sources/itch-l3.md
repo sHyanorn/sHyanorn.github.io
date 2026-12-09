@@ -30,7 +30,7 @@ The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.
 | Four other published implementations, each built as published, the same file decompressed into memory, a run counts only if it reports the message count | README.md:30, 51; docs/BENCHMARKS.md:421 |
 | charles-cooper keeps a price and a total per level, no queue of orders | README.md:3, 39; docs/BENCHMARKS.md:460 |
 | charles-cooper fastest on all three files (`20191230.BX`, `20200130.BX`, `12302019.NASDAQ`); 2.9 times itch-l3 on the 2019-12-30 main file | README.md:3, 43; docs/BENCHMARKS.md:445 (1.46, 1.76 and 2.90) |
-| On that file itch-l3 and groovg level, ranges overlapping; both faster than itchcpp and CppTrader's market manager | README.md:43; docs/BENCHMARKS.md:443, 445; compare summary `differences` |
+| On that file no difference shown between itch-l3 and groovg, ranges overlapping; both faster than itchcpp and CppTrader's market manager | README.md:43; docs/BENCHMARKS.md:443, 445; compare summary `differences` |
 | Architecture: zlib's streaming API linked against zlib-ng, 1 MiB blocks, a cut frame carried into the next block | docs/SPEC.md:79; docs/DECISIONS.md:39 (D006) |
 | Framer checks each frame's length against a table; decoder reads fields at fixed offsets | docs/DECISIONS.md:32 (D005) |
 | `Book` routes by stock locate code to that symbol's book | docs/DECISIONS.md:52 (D008); docs/API.md:33 (`Book` holds the books of every stock locate) |

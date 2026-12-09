@@ -182,7 +182,7 @@ Paths are in matching-engine, except in the itch-l3 rows at the end, which are i
 | itch-l3: for ten symbols, the top five levels agreed with martinobdl/ITCH and MeatPy after every order message | README.md:11, 17; docs/BENCHMARKS.md:349-353 |
 | itch-l3: 7,302,258 messages per second through decoding and the book on the held-out main file, one vCPU of a laptop, `native`, decompression not counted | README.md:3, 19, 25; docs/BENCHMARKS.md:364 |
 | itch-l3: p99 of 564 ns per message with every message timed | README.md:3, 28; docs/BENCHMARKS.md:373 |
-| itch-l3: on one rented container, charles-cooper/itch-order-book, which keeps no queue of orders, 2.9 times as fast on the 2019-12-30 main file; itch-l3 level with groovg/itch-book | README.md:3, 39, 43; docs/BENCHMARKS.md:443, 445 |
+| itch-l3: on one rented container, charles-cooper/itch-order-book, which keeps no queue of orders, 2.9 times as fast on the 2019-12-30 main file; no difference shown between itch-l3 and groovg/itch-book | README.md:3, 39, 43; docs/BENCHMARKS.md:443, 445 |
 
 ### Earlier projects
 
