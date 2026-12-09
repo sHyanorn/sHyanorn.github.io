@@ -99,12 +99,12 @@ All paths are in github.com/sHyanorn/ope-checks at commit 7a097af, except in the
 | Coverage: the study does not show that the real logs have any of these structures | at 6a276af: obd_coverage/README.md:171 |
 | Report: technical report, PDF, its title | at c5ed86f: obd/report.pdf, title page |
 | Limit: registration before any run, replications reproduced, the two primary labels with their numbers, and the limits of the labels | at f05ba2a: README.md:85; obd_rescore/README.md:3, 8, 12, 22-23, 29-30, 115, 129-132 (limits); obd_rescore/results/replication.json, c1.json, c2.json, labels.json |
-| Limit, re-scoring item: a later study, `obd_rescore2`, re-scores two later claims whose code builds the target of All the same way | at OPMAIN: README.md:21; obd_rescore2/README.md:3, 5-6 |
-| Limit, re-scoring item: its registration was committed before any code of either paper ran on the dataset | at OPMAIN: README.md:21; obd_rescore2/README.md:10 |
-| Limit, re-scoring item: every replication that ran is `reproduced` | at OPMAIN: obd_rescore2/README.md:8, 20-21; obd_rescore2/results/replication.json |
-| Limit, re-scoring item: the same setting as C1's primary cell (All, ten-minute blocks, own-pair target, against `R_IPS`) | at OPMAIN: README.md:9, 21; obd_rescore2/README.md:8, 34-35 |
-| Limit, re-scoring item: Cief et al. (ECIR 2024), learned MIPS outperforms IPS, `holds` in the registered reading "most runs"; each of the three learned variants closer in 312 to 329 of 500 runs | at OPMAIN: README.md:21; obd_rescore2/README.md:5, 8, 34, 102; obd_rescore2/results/c3.json, labels.json |
-| Limit, re-scoring item: Guzmán Olivares et al. (AISTATS 2025), CHIPS ML better than MIPS (w/ SLOPE), `flips` at 100,000 rows; `d` = `p_C - p_M`, the shares of runs in which CHIPS ML and MIPS (w/ SLOPE) are closer than IPS, is -0.054 (-0.076 to -0.034) | at OPMAIN: README.md:21; obd_rescore2/README.md:6, 8, 35; obd_rescore2/results/c4.json, labels.json |
-| Limit, re-scoring item: this `flips` does not show that CHIPS is worse than MIPS (w/ SLOPE) in general | at OPMAIN: obd_rescore2/README.md:105 |
-| Limit, re-scoring item: the replication at 500,000 rows was not run, so the published "+7%" at that size is not checked | at OPMAIN: README.md:21; obd_rescore2/README.md:6, 8, 124 |
-| Limit, re-scoring item: the closing sentence on resampling, fixed references and ten-minute blocks also holds for `obd_rescore2` | at OPMAIN: obd_rescore2/README.md:8, 119, 121 |
+| Limit, re-scoring item: a later study, `obd_rescore2`, re-scores two later claims whose code builds the target of All the same way | at 31f81a3: README.md:21; obd_rescore2/README.md:3, 5-6 |
+| Limit, re-scoring item: its registration was committed before any code of either paper ran on the dataset | at 31f81a3: README.md:21; obd_rescore2/README.md:10 |
+| Limit, re-scoring item: every replication that ran is `reproduced` | at 31f81a3: obd_rescore2/README.md:8, 20-21; obd_rescore2/results/replication.json |
+| Limit, re-scoring item: the same setting as C1's primary cell (All, ten-minute blocks, own-pair target, against `R_IPS`) | at 31f81a3: README.md:9, 21; obd_rescore2/README.md:8, 34-35 |
+| Limit, re-scoring item: Cief et al. (ECIR 2024), learned MIPS outperforms IPS, `holds` in the registered reading "most runs"; each of the three learned variants closer in 312 to 329 of 500 runs | at 31f81a3: README.md:21; obd_rescore2/README.md:5, 8, 34, 102; obd_rescore2/results/c3.json, labels.json |
+| Limit, re-scoring item: Guzmán Olivares et al. (AISTATS 2025), CHIPS ML better than MIPS (w/ SLOPE), `flips` at 100,000 rows; `d` = `p_C - p_M`, the shares of runs in which CHIPS ML and MIPS (w/ SLOPE) are closer than IPS, is -0.054 (-0.076 to -0.034) | at 31f81a3: README.md:21; obd_rescore2/README.md:6, 8, 35; obd_rescore2/results/c4.json, labels.json |
+| Limit, re-scoring item: this `flips` does not show that CHIPS is worse than MIPS (w/ SLOPE) in general | at 31f81a3: obd_rescore2/README.md:105 |
+| Limit, re-scoring item: the replication at 500,000 rows was not run, so the published "+7%" at that size is not checked | at 31f81a3: README.md:21; obd_rescore2/README.md:6, 8, 124 |
+| Limit, re-scoring item: the closing sentence on resampling, fixed references and ten-minute blocks also holds for `obd_rescore2` | at 31f81a3: obd_rescore2/README.md:8, 119, 121 |

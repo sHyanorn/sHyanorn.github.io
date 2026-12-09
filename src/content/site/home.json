@@ -24,8 +24,8 @@
         "zh": "评估复核"
       },
       "body": {
-        "en": "A pre-registered re-scoring on the Open Bandit Dataset, where a published MIPS result flips with the target's probabilities on their own (item, position) pairs. A later CHIPS result whose code builds the target the same way also flips at 100,000 rows. With its authors' code, EFIN's uplift gain over a neural T-learner on held-out Criteo rows, 0.0125 (0.00495 to 0.0201), is within both test sets' sampling error of the published 0.0202. On Criteo Attribution, no difference in CTCVR AUC is shown between ESMM and two DeepFM networks trained apart: −0.0006, where 0.0018 was the smallest detectable.",
-        "zh": "在 Open Bandit 数据集上做了预注册的重新打分：目标的概率对应到各自的（物品，位置）对上之后，一个已发表的 MIPS 结果翻转了。后来一篇论文的代码也这样构造目标，它的 CHIPS 结果在 10 万行时同样翻转。用作者的代码在留出的 Criteo 行上运行，EFIN 相对神经网络 T-learner 的增益 0.0125（0.00495 到 0.0201）与已发表的 0.0202 相差在两个测试集的抽样误差以内。在 Criteo Attribution 上，ESMM 与两个分开训练的 DeepFM 网络的 CTCVR AUC 没有显示出差异，差值 −0.0006，可检出的最小差异是 0.0018。"
+        "en": "A pre-registered re-scoring on the Open Bandit Dataset: a published MIPS result reverses once its code's target probabilities, put on other (item, position) pairs, are moved back. So does a later CHIPS result from such code, at 100,000 rows. With its authors' code, EFIN's uplift gain over a neural T-learner on held-out Criteo rows, 0.0125 (0.00495 to 0.0201), is within both test sets' sampling error of the published 0.0202. On Criteo Attribution, no difference in CTCVR AUC is shown between ESMM and two DeepFM networks trained apart: −0.0006, where 0.0018 was the smallest detectable.",
+        "zh": "在 Open Bandit 数据集上做了预注册的重新打分：一个已发表 MIPS 结果的代码把目标的概率放在别的（物品，位置）对上，放回后结果翻转。后来一篇论文的代码也这样放，其 CHIPS 结果在 10 万行时同样翻转。用作者的代码在留出的 Criteo 行上运行，EFIN 相对神经网络 T-learner 的增益 0.0125（0.00495 到 0.0201）与已发表的 0.0202 相差在两个测试集的抽样误差以内。在 Criteo Attribution 上，ESMM 与两个分开训练的 DeepFM 网络的 CTCVR AUC 没有显示出差异，差值 −0.0006，可检出的最小差异是 0.0018。"
       }
     },
     {
