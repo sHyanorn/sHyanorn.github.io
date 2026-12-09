@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/vecindex.json`. Figures: `scripts/figures.ts`.
 
-All paths are in github.com/sHyanorn/vecindex at commit acea6eb (acea6eb488b851445a1a6c157f064812417fba4f), except in rows marked "at 30ece5f:", which are at commit 30ece5f. README, DEC and BENCH are `README.md`, `docs/DECISIONS.md` and `docs/BENCHMARKS.md`; `:n` is a line number. `tsv` is `bench-results/ann/ci-recall.tsv`, whose line n holds the row named.
+All paths are in github.com/sHyanorn/vecindex at commit acea6eb (acea6eb488b851445a1a6c157f064812417fba4f), except in rows marked "at 30ece5f:" or "at 9d8008e:", which are at those commits. README, DEC and BENCH are `README.md`, `docs/DECISIONS.md` and `docs/BENCHMARKS.md`; `:n` is a line number. `tsv` is `bench-results/ann/ci-recall.tsv`, whose line n holds the row named.
 
 | Number or claim | Source | Value |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ All paths are in github.com/sHyanorn/vecindex at commit acea6eb (acea6eb488b8514
 | Figure 1 caption: loses 0.0006 at ef 40 and nothing at ef 200 | README:9 (0.9265 − 0.9259; 0.9921 − 0.9921) | 0.0006, 0 |
 | Figure 1 caption: the README does not name the machine | README:9 (no machine named) | |
 | Summary, Metric 2: float32 search and `WriteTo` format bit for bit since v0.1.0; eight SHA-256 values on one configuration (one graph and query set); against recserve's code at 35a47a2; input, `WriteTo` file, hits of 100 queries in six search settings; CI on amd64 with and without AVX2 and on arm64 | README:7, 68, 79; DEC:51, 53; `.github/workflows/ci.yml`:13, 30-32 | 8 |
-| Summary, Problem 3: timed on one thread of one laptop (Problem 3: under a protocol committed before the first timed pass); QPS at Recall@10 of 0.90 and 0.95 0.66 to 0.85 times hnswlib's, on three datasets | at 30ece5f: README:10, 84, 86, 93, 98, 102 | 0.66, 0.85 |
+| Summary, Problem 3: timed on one thread of one laptop (Problem 3: under a protocol committed before the first timed pass); QPS at Recall@10 of 0.90 and 0.95 0.76 to 1.11 times those of hnswlib called from Python, on three datasets; Problem 3: two changes accepted under a rule fixed before they were timed, from 0.63 to 0.87 times, in slots with hnswlib as the only other library | at 9d8008e: README:10, 84, 86, 93, 97, 101; DEC:137 (D016), 146 (D017), 149-151, 163 (D018); BENCH:383 | 0.76, 1.11, 0.63, 0.87 |
 | Problem 3: hnswlib called from Python, one query per call, its times including that call's cost, as in ann-benchmarks; coder/hnsw timed on nytimes-256-angular at M 16 only, recall 0.90 not reached | at 30ece5f: README:10, 86, 94 | |
 | Metrics note: the timed benchmark against hnswlib, faiss and coder/hnsw ran on one vCPU of one laptop under WSL 2; its figures do not carry to other CPUs | at 30ece5f: README:84, 123 | |
 | Limit 2 title: four pilots before any timing | DEC:117-121; at 30ece5f: DEC:125 | 4 |

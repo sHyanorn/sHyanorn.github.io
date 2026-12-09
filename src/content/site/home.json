@@ -14,8 +14,8 @@
         "zh": "推荐与检索"
       },
       "body": {
-        "en": "On Duolingo's randomized notification logs, a template bandit beats uniform choice by 0.00174 (0.00126 to 0.00221) in two-hour completion per notification. With equal tuning, SASRec with full cross-entropy beats BCE with one negative by 26.5% to 39.7% in mean log NDCG@10. BM25 in Go equals Pyserini's published BEIR nDCG@10 and Recall@100 to four decimals on six datasets. A Go HNSW index runs at 0.66 to 0.85 times hnswlib's queries per second at Recall@10 0.90 and 0.95, on one thread.",
-        "zh": "在 Duolingo 随机化的通知日志上，模板 bandit 每条通知两小时内的完成率比均匀选择高 0.00174（0.00126 到 0.00221）。调参预算相同时，SASRec 用完整交叉熵比用一个负样本的 BCE 高 26.5% 到 39.7%（平均对数 NDCG@10）。Go 实现的 BM25 在六个 BEIR 数据集上与 Pyserini 公布的 nDCG@10 和 Recall@100 四位小数相同。Go 的 HNSW 索引单线程每秒查询数是 hnswlib 的 0.66 到 0.85 倍（Recall@10 为 0.90 和 0.95）。"
+        "en": "On Duolingo's randomized notification logs, a template bandit beats uniform choice by 0.00174 (0.00126 to 0.00221) in two-hour completion per notification. With equal tuning, SASRec with full cross-entropy beats BCE with one negative by 26.5% to 39.7% in mean log NDCG@10. BM25 in Go equals Pyserini's published BEIR nDCG@10 and Recall@100 to four decimals on six datasets. A Go HNSW index runs at 0.76 to 1.11 times the queries per second of hnswlib called from Python, at Recall@10 0.90 and 0.95, on one thread.",
+        "zh": "在 Duolingo 随机化的通知日志上，模板 bandit 每条通知两小时内的完成率比均匀选择高 0.00174（0.00126 到 0.00221）。调参预算相同时，SASRec 用完整交叉熵比用一个负样本的 BCE 高 26.5% 到 39.7%（平均对数 NDCG@10）。Go 实现的 BM25 在六个 BEIR 数据集上与 Pyserini 公布的 nDCG@10 和 Recall@100 四位小数相同。Go 的 HNSW 索引单线程每秒查询数是从 Python 调用的 hnswlib 的 0.76 到 1.11 倍（Recall@10 为 0.90 和 0.95）。"
       }
     },
     {
