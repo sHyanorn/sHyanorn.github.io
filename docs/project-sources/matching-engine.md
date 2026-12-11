@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/matching-engine.json`.
 
-Paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 7de38f0, which are at commit 7de38f01f92154e861bc62858c6a6eac1e6bf7b6, those marked 3ab6a5c, at commit 3ab6a5cd9356d1f9798b7974697e623dab79b18d, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, and those marked c5b2395, at commit c5b2395.
+Paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 7de38f0, which are at commit 7de38f01f92154e861bc62858c6a6eac1e6bf7b6, those marked 3ab6a5c, at commit 3ab6a5cd9356d1f9798b7974697e623dab79b18d, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, and those marked fdfc009, at commit fdfc0095174608d0d0705246b3bcac30c78f4e14.
 
 The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); every such figure is one of the numbers below.
 
@@ -41,8 +41,9 @@ The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); eve
 | Optimization sweeps at earlier commits on a slower VM of the first VM's type | 7de38f0: docs/BENCHMARKS.md:3, 82, 120 |
 | seq without gaps; pushes, replies and `matching_engine_trades_total` agree in number; pushes and replies agree by a sum of 64-bit hashes | docs/DECISIONS.md:224 (D036) |
 | Valid run: 99% of the target rate, no failed request, every trade pushed once and in order | docs/BENCHMARKS.md:30 |
-| Compared with CppTrader and Kautenja on a laptop in WSL2, ten rounds, each engine once per scenario in every round; every run had the published hash and was VALID | 171d3ab: docs/BENCHMARKS.md:35, 70, 83, 87; docs/DECISIONS.md:365 (D055) |
-| Ranked by the median of the worst scenario: CppTrader 10.56M messages/s, one message per call; Kautenja 9.58M, many per call; the core 7.87M with many, 4.48M with one | 171d3ab: README.md:29; docs/BENCHMARKS.md:3, 70, 81; bench-results/harness-laptop/summary.txt:23-26 |
-| Both faster than the core in all 10 rounds of every scenario | 171d3ab: README.md:29; docs/BENCHMARKS.md:85; bench-results/harness-laptop/summary.txt:29-42 |
-| Reports matched by hash on all 10,000 published seeds of each of five scenarios at commit 88f5c94; state matched Liquibook's on 100; the current code, with two later speed changes (D056, D057), matches on the same 100 seeds, 500 of 500 cells; CI checks 20 fresh seeds on every push | c5b2395: README.md:10; docs/BENCHMARKS.md:73, 78; commits 42a1ba7 and f138e3a are `perf` commits (D056, D057) |
-| The ranking holds on this laptop only: one session; light work ran on the Windows side, which the protocol fixed before the runs rules out; one seed per scenario; Windows choosing a performance or a low-power core for each pinned vCPU | 171d3ab: README.md:79; docs/BENCHMARKS.md:88, 196; docs/DECISIONS.md:365, 368 (D055); bench-results/harness-laptop/README.md:155 |
+| Compared with CppTrader and Kautenja on a laptop in WSL2 in two sessions of ten rounds, each engine once per scenario in every round and the core once in each of its two modes; every run had the published hash and was VALID | fdfc009: docs/BENCHMARKS.md:92, 96, 113, 118, 144; docs/DECISIONS.md:363 (D055), 384 (D058) |
+| Ranked by the median of the worst scenario; second session, after two speed changes (D056 in the book, D057 in its benchmark adapter): CppTrader 10.59M messages/s, one message per call; Kautenja 9.94M, many per call; the core 10.57M with many, 5.16M with one | fdfc009: README.md:29; docs/BENCHMARKS.md:3, 92, 129, 143; bench-results/harness-laptop-2/summary.txt |
+| Faster only with at least 8 of 10 rounds in every scenario; against the core with many per call, CppTrader won at least 8 in three of five scenarios and Kautenja in four, the core all 10 against Kautenja in one; no engine called faster | fdfc009: README.md:29; docs/BENCHMARKS.md:3, 142; docs/DECISIONS.md:363 (D055) |
+| First session, before the two changes: both faster than the core in all 10 rounds of every scenario, 10.56M and 9.58M against 7.87M with many | fdfc009: README.md:29; docs/BENCHMARKS.md:3, 107, 111 |
+| With the changes, reports matched by hash on all 10,000 published seeds of each of five scenarios; state matched Liquibook's on 100; CI checks 20 fresh seeds on every push | fdfc009: README.md:10; docs/BENCHMARKS.md:82, 84, 86; docs/DECISIONS.md:390 (D058) |
+| These results hold on this laptop only: one seed per scenario; Windows choosing a performance or a low-power core for each pinned vCPU; light work ran on the Windows side during the first session, which the protocol rules out; no record of what ran there during the second | fdfc009: README.md:79; docs/BENCHMARKS.md:114, 145, 278; docs/DECISIONS.md:363 (D055) |
