@@ -2,8 +2,8 @@
   "title": "ope-checks",
   "order": 2,
   "summary": {
-    "en": "Pre-registered checks of published off-policy evaluation results. The first study retests the Open Bandit benchmark: on its two confirmatory campaigns, with ten-minute blocks as resampling units, the standard estimate is not shown to fall short of the on-policy click rate.",
-    "zh": "对已发表的离策略评估结果做预注册检验。第一项研究重测 Open Bandit 基准：在两个确认性活动上，以 10 分钟时间块为重采样单位时，标准估计没有显示出低于在线点击率。"
+    "en": "Pre-registered checks of published off-policy evaluation results on one week of Open Bandit Dataset logs. A published MIPS result does not hold with the target on its own (item, position) pairs, and a published BLUE claim is contradicted at the full size of the data.",
+    "zh": "对 Open Bandit 数据集一周日志上已发表的离策略评估结果做预注册检验。目标的每个概率放在它自己的（物品，位置）对上时，一个已发表的 MIPS 结果不成立；一个已发表的 BLUE 结论在数据的完整规模下被否定。"
   },
   "tags": [
     {
@@ -49,8 +49,8 @@
           "zh": "事后分析的点线图，三种重采样单位下的 IPS 比值。在两个确认性活动 All 和 Women's 上，三个区间都包含 1。在开发用的 Men's 上，按行和按曝光的区间上端低于 1，分别是 0.964 和 0.968，按时间块的区间上端是 1.005。在每个活动上，按时间块的区间都最宽。"
         },
         "caption": {
-          "en": "Post hoc: the IPS estimate over the on-policy click rate, with its 2.5th to 97.5th percentile interval, when rows, impressions or ten-minute blocks are resampled. The block intervals are the registered ones. On All and Women's every interval contains 1. On Men's, the development campaign, which enters no verdict, the intervals over rows and impressions end below 1 and the block interval ends at 1.005.",
-          "zh": "事后分析：分别按行、按曝光、按 10 分钟时间块重采样时，IPS 估计与在线点击率之比及其 2.5 到 97.5 百分位区间。按时间块的区间就是登记的区间。在 All 和 Women's 上，每个区间都包含 1。在 Men's 上，按行和按曝光的区间上端低于 1，按时间块的区间上端是 1.005。Men's 是开发用的活动，不进入任何判定。"
+          "en": "Post hoc: the IPS estimate over the on-policy click rate, with its 2.5th to 97.5th percentile interval, when rows, impressions or ten-minute blocks are resampled. The block intervals are the registered ones. On All and Women's every interval contains 1. On Men's, `obd`'s development campaign, which enters none of its verdicts, the intervals over rows and impressions end below 1 and the block interval ends at 1.005.",
+          "zh": "事后分析：分别按行、按曝光、按 10 分钟时间块重采样时，IPS 估计与在线点击率之比及其 2.5 到 97.5 百分位区间。按时间块的区间就是登记的区间。在 All 和 Women's 上，每个区间都包含 1。在 Men's 上，按行和按曝光的区间上端低于 1，按时间块的区间上端是 1.005。Men's 是 `obd` 的开发用活动，不进入它的任何判定。"
         }
       },
       {
@@ -71,6 +71,36 @@
     "items": [
       {
         "value": {
+          "en": "16 of 500",
+          "zh": "500 次中 16 次"
+        },
+        "label": {
+          "en": "runs on All in which MIPS (w/ SLOPE) is closer to `V_on` than IPS, with rows and `V_on` as published and each of the target's probabilities on its own (item, position) pair. The published code puts 238 of the 240 on another pair and gives 120 of 150, the paper's \"about 80%\". In the registered primary cell, with ten-minute blocks and against `R_IPS`, it is 91 of 500: `flips`",
+          "zh": "在 All 上 MIPS (w/ SLOPE) 比 IPS 更接近 `V_on` 的运行次数，行和 `V_on` 按论文的设置，目标的每个概率放在它自己的（物品，位置）对上。已发表的代码把 240 个对中的 238 个放到了别的对上，得到 150 次中 120 次，即论文的“约 80%”。在登记的主单元里（10 分钟时间块，对照 `R_IPS`）是 500 次中 91 次：`flips`"
+        }
+      },
+      {
+        "value": {
+          "en": "0.00669",
+          "zh": "0.00669"
+        },
+        "label": {
+          "en": "BLUE's estimate on Men's from the full data, against 0.00601 for IPS and a `V_on` of 0.00674. Over 2,000 replicates of ten-minute blocks, the 2.5th and 97.5th percentiles of BLUE minus IPS are 0.000107 and 0.000898, so the published \"BLUE remains unbiased\" is `contradicted`, with the reward model and the target fixed",
+          "zh": "Men's 上用全部数据得到的 BLUE 估计，IPS 为 0.00601，`V_on` 为 0.00674。对 10 分钟时间块做 2,000 次重采样，BLUE 减 IPS 的 2.5 和 97.5 百分位是 0.000107 和 0.000898，所以论文的“BLUE 保持无偏”是 `contradicted`，奖励模型和目标固定"
+        }
+      },
+      {
+        "value": {
+          "en": "0.866, 0.846",
+          "zh": "0.866, 0.846"
+        },
+        "label": {
+          "en": "coverage of nominal 95% intervals of the IPS ratio that resample rows, as the Open Bandit Pipeline does, on All and Women's, with clicks simulated under the upper reading of the dependence solved from published statistics of the logs",
+          "zh": "名义 95% 的 IPS 比值区间按行重采样（Open Bandit Pipeline 的做法）时的覆盖率，分别是 All 和 Women's，点击按由日志的已发表统计量解出的依赖的上限读法模拟"
+        }
+      },
+      {
+        "value": {
           "en": "0.974",
           "zh": "0.974"
         },
@@ -78,62 +108,32 @@
           "en": "of the on-policy click rate: the fixed-prior IPS estimate pooled over All and Women's, with an interval of 0.915 to 1.036 over ten-minute blocks. No shortfall is shown, and one of up to 8.5% is not excluded",
           "zh": "固定先验的 IPS 估计与在线点击率之比，All 和 Women's 合并，按 10 分钟时间块的区间为 0.915 到 1.036。没有显示出偏低，最多 8.5% 的偏低排除不了"
         }
-      },
-      {
-        "value": {
-          "en": "0.53",
-          "zh": "0.53"
-        },
-        "label": {
-          "en": "distance between the published prior and the item frequencies of the BTS log, on All and on Women's, against noise floors of 0.14 and 0.11: the prior is not the distribution the log shows",
-          "zh": "公开先验与 BTS 日志中物品频率的距离，All 和 Women's 上都是这个数，噪声底分别为 0.14 和 0.11：先验不是日志实际展示的分布"
-        }
-      },
-      {
-        "value": {
-          "en": "+0.072",
-          "zh": "+0.072"
-        },
-        "label": {
-          "en": "paired change in the pooled estimate when the target is aligned to the BTS log in three-hour periods, with an interval of 0.002 to 0.139 whose lower end is, post hoc, about two Monte Carlo standard errors from 0; on All and on Women's alone the interval contains 0. No shortfall was established, so the registered rule does not read the gap",
-          "zh": "把目标按 3 小时时段对齐到 BTS 日志后，合并估计的配对变化，区间 0.002 到 0.139，事后算得下端离 0 约两个蒙特卡洛标准误；单看 All 或 Women's，区间都包含 0。偏低没有被确立，所以按登记的规则不读差距"
-        }
-      },
-      {
-        "value": {
-          "en": "1.31–1.47×",
-          "zh": "1.31–1.47×"
-        },
-        "label": {
-          "en": "the standard deviation of the H3 ratios with ten-minute blocks over the one with rows or impressions as resampling units, on all three campaigns (post hoc)",
-          "zh": "按 10 分钟时间块重采样时 H3 比值的标准差，与按行或按曝光重采样时的标准差之比，三个活动都在这个范围内（事后分析）"
-        }
       }
     ],
     "note": {
-      "en": "Registered results on All and Women's from one run of commit `11e9340`. Intervals are the 2.5th and 97.5th percentiles of 10,000 replicates that resample ten-minute blocks, a length fixed with the Men's results in view, as the registration states. Men's is the development campaign and enters no verdict; its IPS ratio is 0.891 (0.790 to 1.005). The last figure is post hoc.",
-      "zh": "All 和 Women's 上登记的结果来自提交 `11e9340` 的一次运行。区间是对 10 分钟时间块做 10,000 次重采样的 2.5 和 97.5 百分位；这个块长是看过 Men's 的结果之后定的，预注册里写明了。Men's 是开发用的活动，不进入任何判定，它的 IPS 比值是 0.891（0.790 到 1.005）。最后一格是事后分析。"
+      "en": "The first two figures are from `obd_rescore`, from one run of `d30353f`; the third is from `obd_coverage`, 576 cells of 4,000 simulated data sets each. The last is a registered result of `obd`, from one run of `11e9340`, with an interval from 10,000 replicates of ten-minute blocks. Men's is `obd`'s development campaign and enters none of its verdicts; the IPS ratio on Men's is 0.891 (0.790 to 1.005).",
+      "zh": "前两格来自 `obd_rescore`，结果来自提交 `d30353f` 的一次运行；第三格来自 `obd_coverage`，576 个单元，每个单元 4,000 份模拟数据集。最后一格是 `obd` 的登记结果，来自提交 `11e9340` 的一次运行，区间来自对 10 分钟时间块做的 10,000 次重采样。Men's 是 `obd` 的开发用活动，不进入 `obd` 的任何判定；Men's 上的 IPS 比值是 0.891（0.790 到 1.005）。"
     },
     "source": {
       "label": {
         "en": "Results in the README",
-        "zh": "README 的结果一节"
+        "zh": "README 里的结果"
       },
-      "url": "https://github.com/sHyanorn/ope-checks/blob/d30353fbf75dc1c996569c3d02f3f0dd0c28bfe7/README.md#results"
+      "url": "https://github.com/sHyanorn/ope-checks/blob/31f81a399739be37a48c69dc656d795e6113686a/README.md"
     }
   },
   "problem": [
     {
-      "en": "The Open Bandit Dataset holds one week of logs from two policies on ZOZOTOWN, uniform random and Bernoulli Thompson sampling (BTS), in three campaigns. Its standard benchmark estimates the BTS click rate from the random logs and compares it with the click rate of the BTS logs. On the Men's campaign the estimate is about 0.89 of the on-policy value.",
-      "zh": "Open Bandit 数据集记录了 ZOZOTOWN 上两个策略一周的日志，一个是均匀随机，一个是伯努利汤普森采样（BTS），分三个活动。它的标准基准用随机日志估计 BTS 的点击率，再和 BTS 日志的点击率比较。在 Men's 活动上，这个估计约为在线值的 0.89。"
+      "en": "The Open Bandit Dataset holds one week of ZOZOTOWN logs, 24 to 30 November 2019, in three campaigns (All, Men's, Women's), served by a uniform random policy and by Bernoulli Thompson sampling (BTS). Off-policy evaluation estimates the click rate of one policy, the target, from the logs of another, so an estimate of BTS made from the random log can be checked against `V_on`, the click rate of the BTS log.",
+      "zh": "Open Bandit 数据集记录了 ZOZOTOWN 2019年11月24日到30日这一周的日志，分三个活动（All、Men's、Women's），由均匀随机策略和伯努利汤普森采样（BTS）分别提供服务。离策略评估用一个策略的日志估计另一个策略（目标）的点击率，所以用随机日志对 BTS 做的估计可以和 `V_on`（BTS 日志的点击率）对照。"
     },
     {
-      "en": "The BTS target is computed from the published prior, which is not the policy that was deployed during the logged week. The study asks how much of the gap comes from that target. It does not ask why the two differ.",
-      "zh": "BTS 的评估目标是按公开的先验算的，而公开的先验并不是日志那一周实际部署的策略。这项研究问的是：差距里有多少来自这个目标。它不问两者为什么不同。"
+      "en": "Published comparisons evaluate a target built from BTS's published Beta prior, which is not the policy deployed that week. `R_IPS`, the IPS of that target on the whole random log, is an unbiased estimate of the target's own value, so the re-scoring studies score published claims against it as well as against `V_on`. The code of the MIPS comparison of Saito and Joachims (ICML 2022) also puts the target's probability of one (item, position) pair on another for 238 of the 240 pairs.",
+      "zh": "已发表的比较所评估的目标，是按 BTS 公开的 Beta 先验构造的，而公开的先验并不是那一周实际部署的策略。`R_IPS` 是这个目标在整个随机日志上的 IPS，是目标自身价值的无偏估计，所以重新打分的研究既对照 `V_on`，也对照 `R_IPS` 给已发表的结论打分。Saito 和 Joachims（ICML 2022）的 MIPS 比较的代码还把目标在一个（物品，位置）对上的概率放到另一个对上，240 个对中有 238 个如此。"
     },
     {
-      "en": "The propositions, statistics and decision rules were committed before any outcome of All and Women's was computed; the results on Men's were known. Men's is the development campaign; All and Women's are the confirmatory campaigns, and every verdict comes from one run on them.",
-      "zh": "命题、统计量和判定规则在 All 和 Women's 的任何结果算出之前提交；当时 Men's 的结果已知。Men's 是开发用的活动；All 和 Women's 是确认性活动，所有判定都来自在它们上面的一次运行。"
+      "en": "The repository holds four registered studies. `obd` asks how much of the benchmark's gap comes from the target: on Men's, its development campaign, IPS is about 0.89 of `V_on`; its rules were committed before any outcome of All and Women's was computed. `obd_rescore` and `obd_rescore2` re-score published comparisons, each registered before any code of the papers it checks ran on the dataset; `obd_coverage` counts on simulated clicks how often intervals cover. The rules and the diagram below are those of `obd`.",
+      "zh": "仓库里有四项登记的研究。`obd` 问的是基准的差距里有多少来自这个目标：在它的开发用活动 Men's 上，IPS 约为 `V_on` 的 0.89；它的规则在 All 和 Women's 的任何结果算出之前提交。`obd_rescore` 和 `obd_rescore2` 给已发表的比较重新打分，各自的预注册都在所检验论文的任何代码于这份数据上运行之前提交；`obd_coverage` 在模拟的点击上数区间的覆盖率。下面的规则和结构图都是 `obd` 的。"
     }
   ],
   "architecture": {
@@ -212,8 +212,8 @@
       }
     },
     "description": {
-      "en": "`data.py` downloads the dataset archive and the prior file, verifies their SHA-256 and runs the registration's stop checks, which read no click. `tables.py` sums the rows of both logs by ten-minute block. `estimators.py` computes the fixed-prior target and the propositions H1 to H7 as functions of those tables, and `verdicts.py` holds the decision rules. `run.py` draws 10,000 bootstrap replicates over blocks, each of which rescales the block tables and calls the same estimators, and writes one JSON file per campaign with every statistic, interval and label and the commit that produced it. The post hoc analyses live in `obd/posthoc/` with result files of their own, and the figures are drawn from the result files.",
-      "zh": "`data.py` 下载数据集压缩包和先验文件，校验它们的 SHA-256，并运行预注册规定的停止检查，这些检查不读任何点击。`tables.py` 把两份日志的行按 10 分钟时间块求和。`estimators.py` 把固定先验目标和命题 H1 到 H7 写成这些表的函数，`verdicts.py` 里是判定规则。`run.py` 对时间块做 10,000 次 bootstrap 重采样，每次按抽到的次数重新缩放时间块表，再调用同一批估计器；每个活动写一个 JSON 文件，里面有每个统计量、区间和标签，以及产生它的提交号。事后分析放在 `obd/posthoc/`，结果文件单独存放；图由结果文件画出。"
+      "en": "`data.py` downloads the dataset archive and the prior file, verifies their SHA-256 and runs the registration's stop checks, which read no click. `tables.py` sums the rows of both logs by ten-minute block. `estimators.py` computes the fixed-prior target and the propositions H1 to H7 as functions of those tables, and `verdicts.py` holds the decision rules. `run.py` draws 10,000 bootstrap replicates over blocks, each of which rescales the block tables and calls the same estimators, and writes one JSON file per campaign with every statistic, interval and label and the commit that produced it. The post hoc analyses live in `obd/posthoc/` with result files of their own, and the figures are drawn from the result files. `obd_rescore` runs the published code through adapters, each in its own locked environment, and `obd_coverage` compares rows, impressions and blocks of 5 to 180 minutes as resampling units on simulated clicks.",
+      "zh": "`data.py` 下载数据集压缩包和先验文件，校验它们的 SHA-256，并运行预注册规定的停止检查，这些检查不读任何点击。`tables.py` 把两份日志的行按 10 分钟时间块求和。`estimators.py` 把固定先验目标和命题 H1 到 H7 写成这些表的函数，`verdicts.py` 里是判定规则。`run.py` 对时间块做 10,000 次 bootstrap 重采样，每次按抽到的次数重新缩放时间块表，再调用同一批估计器；每个活动写一个 JSON 文件，里面有每个统计量、区间和标签，以及产生它的提交号。事后分析放在 `obd/posthoc/`，结果文件单独存放；图由结果文件画出。`obd_rescore` 通过适配器运行已发表的代码，每个适配器在各自锁定的环境里运行；`obd_coverage` 在模拟的点击上比较行、曝光和 5 到 180 分钟的时间块作为重采样单位。"
     }
   },
   "decisions": {
@@ -269,12 +269,12 @@
           "zh": "一个特征取值在两份文件里写法不同"
         },
         "body": {
-          "en": "The two log files hash the user features, and one value of each feature is written differently in them. Amendment 7, fixed before any confirmatory outcome was computed, treats the two as one value where exactly one value occurs only in each file. That matched three of the four features on each confirmatory campaign; the fourth is compared as written, so the registered distances between the users of the two logs, 0.360 and 0.236, cannot be read as a difference in the users.",
-          "zh": "两份日志文件里的用户特征是哈希过的，每个特征各有一个取值在两份文件里写法不同。修订 7 在任何确认性结果算出之前定下：如果恰好有一个取值只出现在其中一份文件、恰好有一个只出现在另一份，就把这两个当作同一个取值。在每个确认性活动上，四个特征里有三个这样配上了；第四个按原样比较，所以登记的两份日志用户之间的距离（0.360 和 0.236）不能读成用户构成的差别。"
+          "en": "The two log files hash the user features, and on Men's one value of each feature is written differently in them. Amendment 7, fixed before any confirmatory outcome was computed, treats the two as one value where exactly one value occurs only in each file. That matched three of the four features on each confirmatory campaign; the fourth is compared as written, so the registered distances between the users of the two logs, 0.360 and 0.236, cannot be read as a difference in the users.",
+          "zh": "两份日志文件里的用户特征是哈希过的，在 Men's 上每个特征各有一个取值在两份文件里写法不同。修订 7 在任何确认性结果算出之前定下：如果恰好有一个取值只出现在其中一份文件、恰好有一个只出现在另一份，就把这两个当作同一个取值。在每个确认性活动上，四个特征里有三个这样配上了；第四个按原样比较，所以登记的两份日志用户之间的距离（0.360 和 0.236）不能读成用户构成的差别。"
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/ope-checks/blob/d30353fbf75dc1c996569c3d02f3f0dd0c28bfe7/obd/PREREGISTRATION.md"
+    "source": "https://github.com/sHyanorn/ope-checks/blob/31f81a399739be37a48c69dc656d795e6113686a/obd/PREREGISTRATION.md"
   },
   "challenges": [
     {
@@ -283,8 +283,8 @@
         "zh": "没有显示不等于不存在"
       },
       "body": {
-        "en": "The pooled interval reaches down to 0.915, so with ten-minute blocks a shortfall of up to 8.5% is not excluded. Post hoc, with three-hour blocks the pooled interval is 0.897 to 1.056. On the development campaign the ratio is 0.891 (0.790 to 1.005), and it enters no verdict.",
-        "zh": "合并区间的下端是 0.915，所以按 10 分钟时间块，最多 8.5% 的偏低排除不了。事后按 3 小时时间块，合并区间是 0.897 到 1.056。开发用的活动上比值是 0.891（0.790 到 1.005），它不进入任何判定。"
+        "en": "The pooled interval reaches down to 0.915, so with ten-minute blocks a shortfall of up to 8.5% is not excluded. Post hoc, with three-hour blocks the pooled interval is 0.897 to 1.056. On the development campaign the ratio is 0.891 (0.790 to 1.005), and it enters none of `obd`'s verdicts.",
+        "zh": "合并区间的下端是 0.915，所以按 10 分钟时间块，最多 8.5% 的偏低排除不了。事后按 3 小时时间块，合并区间是 0.897 到 1.056。开发用的活动上比值是 0.891（0.790 到 1.005），它不进入 `obd` 的任何判定。"
       }
     },
     {
@@ -313,8 +313,8 @@
         "zh": "公开数据答不了的事"
       },
       "body": {
-        "en": "The Beta parameters in force at any time, the update interval and which version served a row are not in the data. Whether the recorded propensities of the BTS log are internally consistent is undetermined on both campaigns. All is not a clean hold-out from the development campaign: a check made after the results, without reading a click, finds all 34 Beta parameter pairs of Men's in the prior file among the 80 of All, identical and in the same order, and none of the 46 of Women's.",
-        "zh": "任一时刻生效的 Beta 参数、更新间隔、每一行是哪个版本提供的，数据里都没有。BTS 日志记录的倾向分是否自洽，在两个活动上都是 undetermined。All 不是相对开发用活动的干净留出集：结果出来之后做的一项不读点击的核对发现，先验文件里 Men's 的 34 对 Beta 参数原样、按原顺序出现在 All 的 80 对里，Women's 的 46 对一对也没有。"
+        "en": "The Beta parameters in force at any time, the update interval and which version served a row are not in the data. Whether the recorded propensities of the BTS log are internally consistent is undetermined on both campaigns. All is not a clean hold-out from the development campaign: a check made after the results, without reading a click, finds all 34 Beta parameter pairs of Men's in the prior file among the 80 of All, identical and in the same order, and none of the 46 of Women's. Before the registration, three public repositories had already estimated BTS against targets built from the BTS logs.",
+        "zh": "任一时刻生效的 Beta 参数、更新间隔、每一行是哪个版本提供的，数据里都没有。BTS 日志记录的倾向分是否自洽，在两个活动上都是 undetermined。All 不是相对开发用活动的干净留出集：结果出来之后做的一项不读点击的核对发现，先验文件里 Men's 的 34 对 Beta 参数原样、按原顺序出现在 All 的 80 对里，Women's 的 46 对一对也没有。预注册之前，已有三个公开仓库用由 BTS 日志构造的目标估计过 BTS。"
       }
     },
     {
@@ -323,8 +323,8 @@
         "zh": "覆盖率只在模拟的点击上数过"
       },
       "body": {
-        "en": "A separately registered semi-synthetic study (`obd_coverage/`) keeps the rows of the logs and generates clicks from a known process, so that the coverage of a nominal 95% interval can be counted. With dependence that reaches one or two minutes, at the strength solved from published statistics of the logs, intervals of the IPS ratio on All and Women's cover 0.85 to 0.88 when rows or impressions are resampled and 0.945 to 0.953 with clock blocks of 5 to 180 minutes; this is an upper reading of short-range dependence: if part of the published variance ratio is a moving click rate, rows and impressions cover more. With added groups of sessions that span an hour, ten-minute blocks cover 0.907 on All and 0.850 on Women's, and with groups that span a day no block length is adequate. Both scenarios were tuned so that the true variance exceeds what ten-minute blocks see, so under-coverage by ten-minute blocks was expected there. On Women's the published widening of the intervals up to 180 minutes is more than the short-range scenario produces, so its ten-minute intervals are not shown to cover. The study does not show that the real logs have any of these structures.",
-        "zh": "另一项单独登记的半合成研究（`obd_coverage/`）保留日志的每一行，按已知的过程生成点击，这样就能数出名义 95% 区间的覆盖率。依赖延伸到一两分钟、强度由日志的已发表统计量解出时，All 和 Women's 上 IPS 比值的区间按行或按曝光重采样覆盖 0.85 到 0.88，按 5 到 180 分钟的时钟块覆盖 0.945 到 0.953；这是对短程依赖的上限读法：已发表的方差比里如果有一部分来自点击率本身在变，按行和按曝光的覆盖率会更高。再加上跨一小时的会话组，十分钟块在 All 上覆盖 0.907，在 Women's 上覆盖 0.850；会话组跨一天时，没有任何块长达标。这两种情形本来就调成真实方差超过十分钟块能看到的部分，所以十分钟块在其中覆盖不足是意料之中的。Women's 上已发表的区间变宽（到 180 分钟为止）超出了短程情形能产生的范围，所以它的十分钟区间没有显示达到覆盖率。这项研究并没有表明真实日志具有其中任何一种结构。"
+        "en": "`obd_coverage` keeps the rows of the logs and draws clicks with known dependence, so that the coverage of a nominal 95% interval can be counted. It does not show that the real logs have that dependence. Scenario M gives all of the published variance ratio to dependence, an upper reading of short-range dependence: if part of the ratio is a moving click rate, rows and impressions cover more. Several strengths were cut back to weaker ones. With a scenario fitted to direct measurements of the real clicks, rows cover 0.905 on All (`under-covers`) and 0.922 on Women's (`unresolved`), which the extension's registration counts against the row result on Women's. With added groups of sessions that span an hour, ten-minute blocks cover 0.907 on All and 0.850 on Women's, and with groups that span a day no block length is adequate; both scenarios were tuned so that the true variance exceeds what ten-minute blocks see. On Women's the ten-minute intervals of `obd` are not shown to cover. The registration was written with the results of `obd` known, so with respect to `obd` the study is post hoc.",
+        "zh": "`obd_coverage` 保留日志的每一行，按已知的依赖生成点击，这样就能数出名义 95% 区间的覆盖率。它并没有表明真实日志具有这种依赖。情形 M 把已发表的方差比全部归给依赖，是对短程依赖的上限读法：方差比里如果有一部分来自点击率本身在变，按行和按曝光的覆盖率会更高。有几个强度被削减到了更弱的值。用按真实点击的直接测量拟合的情形，按行重采样在 All 上覆盖 0.905（`under-covers`），在 Women's 上覆盖 0.922（`unresolved`），扩展研究的预注册把这一点算作不利于 Women's 上按行结果的证据。再加上跨一小时的会话组，10 分钟时间块在 All 上覆盖 0.907，在 Women's 上覆盖 0.850；会话组跨一天时，没有任何块长达标；这两种情形本来就调成真实方差超过 10 分钟时间块能看到的部分。在 Women's 上，`obd` 的 10 分钟区间没有显示达到覆盖率。这项研究的预注册写于 `obd` 的结果已知之后，所以相对 `obd` 它是事后分析。"
       }
     },
     {
@@ -333,8 +333,8 @@
         "zh": "重新打分的标签适用范围"
       },
       "body": {
-        "en": "A further study, `obd_rescore`, re-scores two published estimator comparisons against `R_IPS`, the IPS of the evaluated target on the whole random log, which is unbiased for the target's value, as well as against `V_on`, the click rate of the BTS log. Its registration was committed before any code of the published comparisons was run on the dataset, and both replications are `reproduced`. On All, with ten-minute blocks and the target applied to its own (item, position) pairs, MIPS (w/ SLOPE) against IPS is `flips` against `R_IPS`: it is closer in 91 of 500 runs. On Men's, the interval of `BLUE - IPS` over 2,000 block replicates, 0.000107 to 0.000898, excludes 0, so \"BLUE remains unbiased\" is `contradicted` at the full size of the data, with the reward model and the target fixed; on All and Women's it is `not contradicted`, which does not show that BLUE is unbiased. `flips` does not show that MIPS (w/ SLOPE) is worse in general. A later study, `obd_rescore2`, re-scores two later claims whose code builds the target of All as the code of the MIPS comparison does, with the probability of one (item, position) pair put on another; its registration was committed before any code of either paper ran on the dataset, and every replication that ran is `reproduced`. In the setting of the MIPS result above, the claim of Cief et al. (ECIR 2024) that learned MIPS outperforms IPS is `holds` in the registered reading \"most runs\": each of the three learned variants is closer than IPS in 312 to 329 of 500 runs. The claim of Guzmán Olivares et al. (AISTATS 2025) that CHIPS ML is better than MIPS (w/ SLOPE) is `flips` at 100,000 rows: the share of runs in which CHIPS ML is closer than IPS, minus that of MIPS (w/ SLOPE), is −0.054 (−0.076 to −0.034). This `flips` does not show that CHIPS is worse than MIPS (w/ SLOPE) in general. The replication at 500,000 rows was not run, so the published \"+7%\" at that size is not checked. The labels describe each protocol's resampling, with the references fixed at their full-data values, and rest on ten-minute blocks; the reward model of BLUE is fitted once on the full data.",
-        "zh": "另一项研究 `obd_rescore` 把两个已发表的估计器比较，按 `R_IPS` 重新打分，也按 `V_on`（BTS 日志的点击率）重新打分；`R_IPS` 是被评估目标在整个随机日志上的 IPS，对目标的价值无偏。它的预注册在已发表比较的任何代码于这份数据上运行之前提交，两个复现都是 `reproduced`。在 All 上，以 10 分钟时间块为单位、目标施加在各自的（物品，位置）对上时，MIPS (w/ SLOPE) 相对 IPS 在 `R_IPS` 之下是 `flips`：它在 500 次运行中有 91 次更接近。在 Men's 上，`BLUE - IPS` 在 2,000 次时间块重采样上的区间是 0.000107 到 0.000898，不含 0，所以“BLUE 保持无偏”在数据的完整规模下是 `contradicted`，奖励模型和目标固定；在 All 和 Women's 上是 `not contradicted`，这不能说明 BLUE 无偏。`flips` 不能说明 MIPS (w/ SLOPE) 总体上更差。后来的研究 `obd_rescore2` 重新打分两项更晚发表的结论，它们的代码和 MIPS 比较的代码一样构造 All 的目标，把一个（物品，位置）对的概率放到另一个对上；它的预注册在两篇论文的任何代码于这份数据上运行之前提交，运行过的复现都是 `reproduced`。在上面 MIPS 结果的设置下，Cief 等人（ECIR 2024）“学习型 MIPS 优于 IPS”的结论按登记的“多数运行”读法是 `holds`：三个学习型变体在 500 次运行中各有 312 到 329 次比 IPS 更接近。Guzmán Olivares 等人（AISTATS 2025）“CHIPS ML 优于 MIPS (w/ SLOPE)”的结论在 10 万行时是 `flips`：CHIPS ML 比 IPS 更接近的运行占比，减去 MIPS (w/ SLOPE) 的这一占比，是 −0.054（−0.076 到 −0.034）。这个 `flips` 不能说明 CHIPS 总体上比 MIPS (w/ SLOPE) 差。50 万行的复现没有运行，所以论文在这个规模上的“+7%”没有检验。标签描述的是每个协议的重采样，参照固定在全数据值，并以 10 分钟时间块为基础；BLUE 的奖励模型在全部数据上只拟合一次。"
+        "en": "`obd_rescore` fixes the references at their full-data values and fits BLUE's reward model once; `contradicted` is not an asymptotic statement. On All and Women's the BLUE claim is `not contradicted`, which does not show that BLUE is unbiased. `R_IPS` is itself an estimate from the random log, with its own sampling error. `flips` does not show that MIPS (w/ SLOPE) is worse in general; with the own-pair target the MIPS label is `flips` on all three campaigns, with rows or blocks, against both references. A later study, `obd_rescore2`, re-scores two later claims whose code builds the target of All as the code of the MIPS comparison does, with the probability of one (item, position) pair put on another; every replication that ran is `reproduced`. With All, ten-minute blocks, the own-pair target and `R_IPS`, as in the primary cell of the MIPS result, the claim of Cief et al. (ECIR 2024) that learned MIPS outperforms IPS `holds` in the registered reading \"most runs\": each of the three learned variants is closer than IPS in 312 to 329 of 500 runs. The claim of Guzmán Olivares et al. (AISTATS 2025) that CHIPS ML is better than MIPS (w/ SLOPE) `flips` at 100,000 rows: the share of runs in which CHIPS ML is closer than IPS, minus that of MIPS (w/ SLOPE), is −0.054 (−0.076 to −0.034). This `flips` does not show that CHIPS is worse than MIPS (w/ SLOPE) in general. The replication at 500,000 rows was not run, so the published \"+7%\" at that size is not checked. The labels describe each protocol's resampling within one week of logs.",
+        "zh": "`obd_rescore` 把参照固定在全数据值，BLUE 的奖励模型只拟合一次；`contradicted` 不是渐近意义上的结论。在 All 和 Women's 上，BLUE 的结论是 `not contradicted`，这不能说明 BLUE 无偏。`R_IPS` 本身也是由随机日志得到的估计，有自己的抽样误差。`flips` 不能说明 MIPS (w/ SLOPE) 总体上更差；目标放在各自的对上时，MIPS 的标签在三个活动上、按行或按时间块、对照两种参照都是 `flips`。后来的研究 `obd_rescore2` 重新打分两项更晚发表的结论，它们的代码和 MIPS 比较的代码一样构造 All 的目标，把一个（物品，位置）对的概率放到另一个对上；运行过的复现都是 `reproduced`。在与 MIPS 结果的主单元相同的设置下（All，10 分钟时间块，目标在各自的对上，对照 `R_IPS`），Cief 等人（ECIR 2024）“学习型 MIPS 优于 IPS”的结论按登记的“多数运行”读法是 `holds`：三个学习型变体在 500 次运行中各有 312 到 329 次比 IPS 更接近。Guzmán Olivares 等人（AISTATS 2025）“CHIPS ML 优于 MIPS (w/ SLOPE)”的结论在 10 万行时是 `flips`：CHIPS ML 比 IPS 更接近的运行占比，减去 MIPS (w/ SLOPE) 的这一占比，是 −0.054（−0.076 到 −0.034）。这个 `flips` 不能说明 CHIPS 总体上比 MIPS (w/ SLOPE) 差。50 万行的复现没有运行，所以论文在这个规模上的“+7%”没有检验。标签描述的是一周日志之内每个协议的重采样。"
       },
       "link": {
         "label": {
@@ -348,7 +348,7 @@
   "repo": "https://github.com/sHyanorn/ope-checks",
   "report": {
     "title": "A Pre-Registered Check of the Off-Policy Evaluation Benchmark on the Open Bandit Dataset",
-    "url": "https://github.com/sHyanorn/ope-checks/blob/d30353fbf75dc1c996569c3d02f3f0dd0c28bfe7/obd/report.pdf",
+    "url": "https://github.com/sHyanorn/ope-checks/blob/31f81a399739be37a48c69dc656d795e6113686a/obd/report.pdf",
     "article": "open-bandit-shortfall"
   },
   "headings": {
