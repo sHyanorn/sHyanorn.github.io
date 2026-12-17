@@ -108,6 +108,8 @@ test('the article lists and the feed describe the articles', async ({
   expect(channel).toBe(en)
 })
 
+type Report = { title?: string; url: string; article: string }
+
 // Built articles only, so a draft naming a project yet to come is skipped.
 const reports = articles
   .filter((p) => !p.name.startsWith('zh-'))
@@ -117,12 +119,16 @@ const reports = articles
     const project = /^project:\s*["']?([\w-]+)/m.exec(mdx)![1]
     const { report } = JSON.parse(
       readFileSync(`src/content/projects/${project}.json`, 'utf8'),
-    ) as { report?: { title?: string; url: string; article: string } }
-    // A project's report goes with the one article it names.
-    return { slug, report: report?.article === slug ? report : undefined }
+    ) as { report?: Report | Report[] }
+    // Each of a project's reports goes with the one article it names.
+    return {
+      slug,
+      project,
+      report: [report ?? []].flat().find((r) => r.article === slug),
+    }
   })
-const reported = reports.flatMap(({ slug, report }) =>
-  report ? [{ slug, report }] : [],
+const reported = reports.flatMap(({ slug, project, report }) =>
+  report ? [{ slug, project, report }] : [],
 )
 
 for (const { slug, report } of reports)
@@ -177,6 +183,26 @@ for (const { slug, report } of reported)
           ).toContainText(report.title)
       })
   }
+
+// The project page links each of its reports once, a paper's by its label.
+for (const { project, report } of reported)
+  for (const lang of ['en', 'zh'] as const)
+    test(`${lang} ${project}: links the report ${report.url}`, async ({
+      page,
+    }) => {
+      await page.goto(
+        `${BASE}${lang === 'zh' ? 'zh/' : ''}projects/${project}/`,
+      )
+      const link = page.locator(`footer.links a[href="${report.url}"]`)
+      await expect(link).toHaveCount(1)
+      await expect(link).toBeVisible()
+      if (report.title === undefined)
+        await expect(link).toHaveText(t(lang, 'paperPdf'))
+      else {
+        await expect(link).toHaveText(report.title)
+        await expect(link.locator('xpath=..')).toContainText(t(lang, 'report'))
+      }
+    })
 
 // A table wider than the column scrolls in its own region: on a narrow phone
 // each number stays on one line, and the keyboard reaches and scrolls the

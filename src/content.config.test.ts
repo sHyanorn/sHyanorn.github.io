@@ -24,6 +24,18 @@ describe('project schema', () => {
     }
   })
 
+  it('takes one report, or a list of reports on different articles', () => {
+    const p = read('ope-checks')
+    const [paper, note] = [p.report].flat()
+    expect(schema.safeParse({ ...p, report: note }).success).toBe(true)
+    expect(schema.safeParse({ ...p, report: [paper, note] }).success).toBe(true)
+    for (const report of [[], [note], [note, note], [paper, note, note]])
+      expect(
+        schema.safeParse({ ...p, report }).success,
+        `${report.length} reports`,
+      ).toBe(false)
+  })
+
   it('takes three screenshots and no other number', () => {
     const p = read('local-ledger')
     expect(schema.safeParse(p).success).toBe(true)

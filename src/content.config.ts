@@ -16,6 +16,15 @@ const articleIds = new Set(
     .map((f) => f.slice(0, -'.mdx'.length)),
 )
 
+/** A written report of a study, under the article on it (projects' `report`). */
+const report = z.strictObject({
+  title: z.string().optional(),
+  url: z.url(),
+  article: z.string().refine((id) => articleIds.has(id), {
+    message: 'names no article in src/content/articles',
+  }),
+})
+
 /** One file per project; the page follows the eight sections of SPEC §2 (D012). */
 const projects = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/projects' }),
@@ -98,15 +107,18 @@ const projects = defineCollection({
       /** A written report of the study: linked on the project page, and under
        * `article`, the study's article, in the list and on its page. A paper's
        * article carries the paper's title, so its report has no `title` and
-       * the label is the link (reportOf in src/lib/articles.ts). */
+       * the label is the link (reportOf in src/lib/articles.ts). A project
+       * with more than one report lists them, each naming its own article. */
       report: z
-        .strictObject({
-          title: z.string().optional(),
-          url: z.url(),
-          article: z.string().refine((id) => articleIds.has(id), {
-            message: 'names no article in src/content/articles',
-          }),
-        })
+        .union([
+          report,
+          z
+            .array(report)
+            .min(2)
+            .refine((r) => new Set(r.map((x) => x.article)).size === r.length, {
+              message: 'names an article twice',
+            }),
+        ])
         .optional(),
       /** Titles a study gives sections 6 and 7 and the link under section 6,
        * in place of "Key decisions", "Challenges" and "Decision log". */

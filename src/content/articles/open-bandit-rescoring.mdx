@@ -1,0 +1,10 @@
+---
+title: "A Pre-Registered Re-Scoring of Published Off-Policy Evaluation Results on the Open Bandit Dataset"
+project: ope-checks
+date: 2026-12-17
+summary: "This report re-runs the published code of four comparisons under registered rules, adding as reference the inverse propensity score (IPS) of the evaluated target on the whole random log, unbiased for that target's value. The code of three papers applies the target's probability of one (item, position) pair to another for 238 of 240 pairs."
+kind: paper
+math: false
+---
+
+On the Open Bandit Dataset, off-policy estimators estimate a Thompson sampling policy's click rate from uniform-random logs and are scored against the rate that policy logged. This report re-runs the published code of four comparisons under registered rules, adding as reference the inverse propensity score (IPS) of the evaluated target on the whole random log, unbiased for that target's value. Every published number checked reproduces, among them MIPS with SLOPE closer than IPS in 120 of 150 runs. The code of three papers applies the target's probability of one (item, position) pair to another for 238 of 240 pairs. The registered primary cells put each probability on its own pair, draw ten-minute blocks and use that reference. There MIPS with SLOPE is closer than IPS in 91 of 500 runs, CHIPS falls behind MIPS (difference in shares -0.054, 95% interval -0.076 to -0.034), and learned MIPS is closer than IPS in 312 to 329 of 500 runs. Over 2,000 block replicates of Men's full data, the 2.5th and 97.5th percentiles of BLUE minus IPS are 0.000107 and 0.000898, so the registered label of "BLUE remains unbiased" is contradicted. In an earlier semi-synthetic study, nominal 95% intervals of the IPS ratio from rows or impressions cover 0.85 to 0.88 in a scenario solved from published statistics and 0.90 to 0.93 in one fitted to the real clicks. All results come from one week of one site's logs.

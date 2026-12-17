@@ -346,11 +346,17 @@
     }
   ],
   "repo": "https://github.com/sHyanorn/ope-checks",
-  "report": {
-    "title": "A Pre-Registered Check of the Off-Policy Evaluation Benchmark on the Open Bandit Dataset",
-    "url": "https://github.com/sHyanorn/ope-checks/blob/31f81a399739be37a48c69dc656d795e6113686a/obd/report.pdf",
-    "article": "open-bandit-shortfall"
-  },
+  "report": [
+    {
+      "url": "https://github.com/sHyanorn/ope-checks/blob/b6988e17f1f24d82d8c093ffb7648132c3d0f464/obd_rescore/report.pdf",
+      "article": "open-bandit-rescoring"
+    },
+    {
+      "title": "A Pre-Registered Check of the Off-Policy Evaluation Benchmark on the Open Bandit Dataset",
+      "url": "https://github.com/sHyanorn/ope-checks/blob/31f81a399739be37a48c69dc656d795e6113686a/obd/report.pdf",
+      "article": "open-bandit-shortfall"
+    }
+  ],
   "headings": {
     "decisions": {
       "en": "Registered rules",

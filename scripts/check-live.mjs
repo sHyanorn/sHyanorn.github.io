@@ -19,6 +19,7 @@ const routes = [
   'articles/hnsw-what-is-held-fixed/',
   'articles/locking-ends-a-process/',
   'articles/low-pbo-easy-question/',
+  'articles/open-bandit-rescoring/',
   'articles/open-bandit-shortfall/',
   'articles/order-book-cpu/',
   'articles/push-volume-logging-designs/',

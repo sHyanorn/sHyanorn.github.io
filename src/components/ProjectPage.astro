@@ -3,7 +3,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import { getEntry, type CollectionEntry } from 'astro:content'
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import Base from '../layouts/Base.astro'
-import { publishedArticles, reportOf } from '../lib/articles'
+import { publishedArticles, reportOf, reportsOf } from '../lib/articles'
 import { t, toLang } from '../lib/i18n'
 import Demo from './Demo.astro'
 import DemoPreload from './DemoPreload.astro'
@@ -21,8 +21,12 @@ const lang = toLang(Astro.currentLocale)
 const articles = (await publishedArticles()).filter(
   (a) => a.data.project === Astro.props.project.id,
 )
-const reportArticle = p.report && (await getEntry('articles', p.report.article))
-const report = reportArticle && reportOf(Astro.props.project, reportArticle)
+const reports = await Promise.all(
+  reportsOf(Astro.props.project).map(async ({ article }) => {
+    const entry = await getEntry('articles', article)
+    return entry && reportOf(Astro.props.project, entry)
+  }),
+)
 
 // Each project's diagram is drawn by hand in architecture/<slug>.astro (D013).
 const diagrams = import.meta.glob<{ default: AstroComponentFactory }>(
@@ -169,19 +173,22 @@ const labels = Object.fromEntries(
             </a>
           </p>
         ))}
-        {report && (
-          <p class="article">
-            {report.title === undefined ? (
-              <a href={report.url}>{t(lang, 'paperPdf')}</a>
-            ) : (
-              <Fragment>
-                <span>{t(lang, 'report')}</span>
-                <a href={report.url} lang="en">
-                  {report.title}
-                </a>
-              </Fragment>
-            )}
-          </p>
+        {reports.map(
+          (report) =>
+            report && (
+              <p class="article">
+                {report.title === undefined ? (
+                  <a href={report.url}>{t(lang, 'paperPdf')}</a>
+                ) : (
+                  <Fragment>
+                    <span>{t(lang, 'report')}</span>
+                    <a href={report.url} lang="en">
+                      {report.title}
+                    </a>
+                  </Fragment>
+                )}
+              </p>
+            ),
         )}
         <RepoLink href={p.repo} {lang} />
       </div>

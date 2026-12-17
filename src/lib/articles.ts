@@ -21,14 +21,19 @@ export function reportOf(
   project: CollectionEntry<'projects'>,
   article: CollectionEntry<'articles'>,
 ): { url: string; title?: string } | undefined {
-  const report = project.data.report
-  if (report?.article !== article.id) return undefined
+  const report = reportsOf(project).find((r) => r.article === article.id)
+  if (!report) return undefined
   const paper = article.data.kind === 'paper'
   if (paper === (report.title !== undefined))
     throw new Error(
       `The report of ${project.id} ${paper ? 'has a title, but' : 'has no title, and'} ${article.id} is a ${article.data.kind}`,
     )
   return report
+}
+
+/** The project's reports, one or a list in its content file, in file order. */
+export function reportsOf(project: CollectionEntry<'projects'>) {
+  return [project.data.report ?? []].flat()
 }
 
 /** The project an article names; the schema has already checked it exists. */

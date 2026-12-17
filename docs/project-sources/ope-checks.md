@@ -106,6 +106,7 @@ All paths are in github.com/sHyanorn/ope-checks at commit 7a097af, except in the
 | Coverage: on Women's the ten-minute intervals of `obd` are not shown to cover | at 31f81a3: README.md:63; obd_coverage/README.md:112 |
 | Coverage: the registration was written with the results of `obd` known, so with respect to `obd` the study is post hoc | at 31f81a3: README.md:19 |
 | Report: technical report, PDF, its title | at c5ed86f: obd/report.pdf, title page |
+| Report: the re-scoring paper, PDF | at b6988e1: obd_rescore/report.pdf, the same file as obd-rescore/main.pdf in github.com/sHyanorn/papers at commit 739d42e |
 | Limit, re-scoring item: `obd_rescore` fixes the references at their full-data values and fits BLUE's reward model once; `contradicted` is not an asymptotic statement | at 31f81a3: README.md:62; obd_rescore/README.md:115 |
 | Limit, re-scoring item: on All and Women's the BLUE claim is `not contradicted`, which does not show that BLUE is unbiased | at 31f81a3: obd_rescore/README.md:115; obd_rescore/results/labels.json (`c2.all.unbiasedness`, `c2.women.unbiasedness`) |
 | Limit, re-scoring item: `R_IPS` is itself an estimate from the random log, with its own sampling error | at 31f81a3: README.md:62 |
