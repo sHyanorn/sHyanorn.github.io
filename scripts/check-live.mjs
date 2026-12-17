@@ -22,6 +22,7 @@ const routes = [
   'articles/open-bandit-rescoring/',
   'articles/open-bandit-shortfall/',
   'articles/order-book-cpu/',
+  'articles/per-query-release-check/',
   'articles/push-volume-logging-designs/',
   'articles/recency-penalty-not-detected/',
   'articles/training-objectives/',
@@ -75,7 +76,10 @@ for (const p of pages) {
         report(u.pathname.startsWith(base), `absolute ${v} keeps the base`)
         refs.set(u.pathname, url.pathname)
       } else {
-        report(v.startsWith(base), `link ${v} starts with ${base}`)
+        report(
+          new URL(v, url).pathname.startsWith(base),
+          `link ${v} resolves under ${base}`,
+        )
         refs.set(new URL(v, url).pathname, url.pathname)
       }
     }
