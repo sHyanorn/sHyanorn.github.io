@@ -1,0 +1,59 @@
+---
+title: "On NQ, a reranker that gains 0.1123 in mean nDCG@10 drops 83 queries by 0.5 or more"
+project: retrieval-lab
+date: 2026-12-17
+summary: "gte reranking the top 20 of a hybrid retriever raises NQ's mean nDCG@10 by 0.1123, while 549 of 3,452 queries get worse, 83 by 0.5 or more. In a BM25 and BGE-base HNSW hybrid, two builds differing only in seed leave 13 to 33 queries that much worse, so a release check counts drops per query, and a release that rebuilds the index sets the limit from its own rebuilds."
+kind: note
+math: false
+---
+
+A release check on the mean and its interval passes a reranker that leaves 83 queries 0.5 or more lower in nDCG@10. On NQ, gte reranking the top 20 of a hybrid retriever raises the mean by 0.1123, with a 95% interval of 0.1025 to 0.1222. Of the 3,452 queries, 549 get worse, and 51 lose every relevant document from their top 10. Rebuilding an index also moves queries: in a hybrid of BM25 and BGE-base on HNSW, two builds that differ only in their seed leave 13 to 33 queries worse by that much. The main limit is NQ's judgements: 79 of the 83 queries have a single judged relevant passage, as do 2,786 of NQ's 3,452 (81%), so a drop can be an answer nobody judged.
+
+## The numbers
+
+Rerank depth moves the gain and the losses together, and a depth that helps one dataset hurts another. Each row reranks the same first stage, BM25 and exact BGE-base search fused by reciprocal rank fusion (RRF), with gte-reranker-modernbert-base or ms-marco-MiniLM-L6-v2. Queries are counted by the gate's rules below.
+
+| Dataset | Reranker | Depth | Mean change | Worse | By 0.5 or more | Lost every relevant |
+|---|---|---|---|---|---|---|
+| NQ | gte | 20 | +0.1123 | 549 | 83 | 51 |
+| NQ | MiniLM | 10 | +0.0637 | 503 | 64 | 0 |
+| NQ | MiniLM | 50 | +0.0999 | 650 | 113 | 130 |
+| NQ | MiniLM | 100 | +0.0974 | 658 | 117 | 148 |
+| ArguAna | MiniLM | 100 | −0.1514 | 718 | 268 | 304 |
+
+On NQ, MiniLM's mean rises by 0.0362 from depth 10 to 50 and is 0.0025 lower at 100, while the queries worse by 0.5 or more go from 64 to 117. At depth 10 the reranker only reorders the top 10, so no query can lose its relevant documents, and the 0 confirms the count. On ArguAna, where 718 of 1,406 queries get worse at depth 100, the loss grows with depth, from 0.0726 at 10 to 0.1514 at 100. At depth 100, MiniLM lowers the mean on ArguAna, NFCorpus, SCIDOCS, SciFact and TREC-COVID, each with its 95% interval below 0, and changes FiQA's by +0.0028 (−0.0142 to +0.0196). Set the depth per dataset, on its own judged queries, and read the count of large drops beside the mean.
+
+## What `cmd/gate` checks
+
+`cmd/gate` turns these counts into a release check. It scores each query's nDCG@10 in the serving run, the baseline, and in a candidate's run, TREC run files from any engine, against a team's own TREC qrels. It fails the candidate on any of three rules:
+
+1. **Must-answer queries.** A query listed in `-must` had a relevant document in the baseline's top 10 and has none in the candidate's.
+2. **Large drops.** More than `-max-drops` queries, 0 by default, are worse by at least `-drop`, 0.5 by default. A drop of 0.5 is a query's only relevant document falling from rank 1 to rank 3.
+3. **The mean.** The upper end of the paired bootstrap 95% interval of the change in the mean is below `-min-change`, 0 by default.
+
+Two scores are equal when they print the same to four decimals, as trec_eval prints them, and drops are counted at that precision. It exits with 0 on a pass, 2 on a fail and 1 on an error:
+
+```bash
+go run ./cmd/gate -qrels qrels.txt -baseline serving.run -candidate candidate.run -must navigational.txt -out report.json
+```
+
+For NQ's hybrid against gte over its top 20, the summary reads:
+
+```text
+gate: 3452 queries, nDCG@10 0.4829 to 0.5952, change +0.1123 [+0.1025, +0.1222]; 1448 better, 1455 equal, 549 worse, 83 worse by at least 0.5
+gate: fail: 83 queries worse by at least 0.5, more than -max-drops 0
+```
+
+The mean rule passes this candidate and the drop rule fails it. With every NQ query on a must-answer list, the 51 that lost every relevant document would also fail the first rule.
+
+## The noise floor
+
+A rebuilt approximate index moves queries, so the default of 0 large drops fails a release that changes nothing else. In retrieval-lab's HNSW study, seeds 1 to 4 build each graph four times, changing only the insertion order and level draws. On NQ at ef 100, BM25 fused by RRF with BGE-base's HNSW search has 13 to 33 queries worse by 0.5 or more across the 12 ordered pairs of builds, and its mean moves by at most 0.0040. None of the 192 seed pairs of the study's eight models, fused or HNSW alone, has 0. [The note on HNSW builds](../hnsw-what-is-held-fixed/) has what seeds do to the mean.
+
+When the candidate's run comes from a new build of an approximate index, set `-max-drops` from four builds of the serving index with different seeds: run the gate on every ordered pair of builds and take the largest count. When both runs search the same build, a rebuild adds nothing to their difference, and the default of 0 holds. One pair is one sample, and its count depends on the direction: 13 from seed 1 to seed 2, 30 from seed 2 to seed 1. The seeds must differ: in this study a build is a function of its inputs and seed, so the same seed moves no query. An exact first stage gives the same run on every build, so the default of 0 holds for it too.
+
+gte's first stage is exact, so all 83 of its drops come from the reranker; a rebuild of the HNSW hybrid moves 13 to 33 queries with BGE-base and at most 48 over all eight models.
+
+## Limits
+
+The core result comes from one dataset, NQ, whose judgements list 4,201 relevant passages for 3,452 queries; every other passage counts as not relevant. The noise floor comes from the study's fusion of BM25 with HNSW at ef 100; the reranked hybrid fuses exact search with `cmd/fuse`'s defaults. The reranker's own noise was not measured: its logits differ in their last bits from one CPU to another, and the reranked runs come from one machine. Four seeds give 12 ordered pairs, and their largest count is a lower bound on the largest over all builds.
