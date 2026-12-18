@@ -96,7 +96,7 @@ All paths are in github.com/sHyanorn/ope-checks at commit 7a097af, except the ro
 | One run of one commit; a first attempt cut off by a host restart before it wrote or printed anything, the same command run again at the same commit | README.md:17; obd/AMENDMENTS.md:56-58 |
 | Men's ratio 0.891 with an interval down to 0.790 | men.json (`q["h3.ips"]`); README.md:70 |
 | No claim about the recorded propensities or the users of the two logs | README.md:69, 74 |
-| Commands | README.md:93, 95; obd/posthoc/README.md:6 |
+| Commands | at f121b13: README.md:78, 80-81, 88 |
 | The first run downloads the archive and the prior file and verifies their checksums | README.md:98 |
 | Every result file names the commit that produced it | README.md:11; `code_commit` in each result file |
 | Three public computations arrive at the same figure, two with a bootstrap interval below the on-policy value | at f05ba2a: docs/obd-results.md:109 (itsnjstyle27/counterfact: relative error of IPW 10.9% on Men's with the published prior as target, whole random log, no bootstrap; 1 - 0.109 = 0.891); obd/AMENDMENTS.md:60-66 (Correction, 2026-11-14, written after the results); obd/PREREGISTRATION.md:5, 24, 56 (the two cited computations); push-lab bc55dc0 results/ope_obd.json (full.validation.IPS 0.8152 to 0.9657) |

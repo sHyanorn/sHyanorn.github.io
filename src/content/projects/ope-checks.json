@@ -119,7 +119,7 @@
         "en": "Results in the README",
         "zh": "README 里的结果"
       },
-      "url": "https://github.com/sHyanorn/ope-checks/blob/31f81a399739be37a48c69dc656d795e6113686a/README.md"
+      "url": "https://github.com/sHyanorn/ope-checks/blob/f121b131bd8d1fbab892e1ad11ababb809b32630/README.md"
     }
   },
   "problem": [
@@ -132,8 +132,8 @@
       "zh": "已发表的比较所评估的目标，是按 BTS 公开的 Beta 先验构造的，而公开的先验并不是那一周实际部署的策略。`R_IPS` 是这个目标在整个随机日志上的 IPS，是目标自身价值的无偏估计，所以重新打分的研究既对照 `V_on`，也对照 `R_IPS` 给已发表的结论打分。Saito 和 Joachims（ICML 2022）的 MIPS 比较的代码还把目标在一个（物品，位置）对上的概率放到另一个对上，240 个对中有 238 个如此。"
     },
     {
-      "en": "The repository holds four registered studies. `obd` asks how much of the benchmark's gap comes from the target: on Men's, its development campaign, IPS is about 0.89 of `V_on`; its rules were committed before any outcome of All and Women's was computed. `obd_rescore` and `obd_rescore2` re-score published comparisons, each registered before any code of the papers it checks ran on the dataset; `obd_coverage` counts on simulated clicks how often intervals cover. The rules and the diagram below are those of `obd`.",
-      "zh": "仓库里有四项登记的研究。`obd` 问的是基准的差距里有多少来自这个目标：在它的开发用活动 Men's 上，IPS 约为 `V_on` 的 0.89；它的规则在 All 和 Women's 的任何结果算出之前提交。`obd_rescore` 和 `obd_rescore2` 给已发表的比较重新打分，各自的预注册都在所检验论文的任何代码于这份数据上运行之前提交；`obd_coverage` 在模拟的点击上数区间的覆盖率。下面的规则和结构图都是 `obd` 的。"
+      "en": "The repository holds four registered studies. `obd` asks how much of the benchmark's gap comes from the target: on Men's, its development campaign, IPS is about 0.89 of `V_on`; its rules were committed before any outcome of All and Women's was computed. `obd_rescore` and `obd_rescore2` re-score published comparisons, each registered before any code of the papers it checks ran on the dataset; `obd_coverage` counts on simulated clicks how often intervals cover. The package `ope_checks` computes the block intervals of these studies for a log of your own, with `block_interval`. Its `coverage_check` keeps the log's rows, draws rewards of 0 or 1 at each action's rate with the dependence the log's rewards show, and labels each resampling unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value. The package needs only numpy and installs with pip from the repository's tag `v0.2.0`. The rules and the diagram below are those of `obd`.",
+      "zh": "仓库里有四项登记的研究。`obd` 问的是基准的差距里有多少来自这个目标：在它的开发用活动 Men's 上，IPS 约为 `V_on` 的 0.89；它的规则在 All 和 Women's 的任何结果算出之前提交。`obd_rescore` 和 `obd_rescore2` 给已发表的比较重新打分，各自的预注册都在所检验论文的任何代码于这份数据上运行之前提交；`obd_coverage` 在模拟的点击上数区间的覆盖率。`ope_checks` 包用 `block_interval` 为你自己的日志计算这些研究所用的时间块区间。它的 `coverage_check` 保留日志的行，按每个动作的奖励率、以日志里奖励显示出的依赖，生成取值为 0 或 1 的奖励，再按 95% 区间包含已知值的频率，给按行、按 10 分钟和 60 分钟时间块的重采样分别贴上标签。这个包只依赖 numpy，用 pip 从仓库的 `v0.2.0` 标签安装。下面的规则和结构图都是 `obd` 的。"
     }
   ],
   "architecture": {
@@ -341,7 +341,7 @@
           "en": "Re-scoring results",
           "zh": "重新打分的结果"
         },
-        "url": "https://github.com/sHyanorn/ope-checks/blob/31f81a399739be37a48c69dc656d795e6113686a/README.md#results"
+        "url": "https://github.com/sHyanorn/ope-checks/blob/f121b131bd8d1fbab892e1ad11ababb809b32630/README.md#results"
       }
     }
   ],
