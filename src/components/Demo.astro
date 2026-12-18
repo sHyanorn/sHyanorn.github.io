@@ -165,4 +165,9 @@ const stacked = Math.max(...ratios) > 1.5 * Math.min(...ratios)
     color: var(--color-text-muted);
     font-size: var(--step--1);
   }
+
+  /* A long path in a caption breaks rather than widening the figure. */
+  figcaption :global(code) {
+    overflow-wrap: anywhere;
+  }
 </style>

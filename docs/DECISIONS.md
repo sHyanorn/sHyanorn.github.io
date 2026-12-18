@@ -43,8 +43,9 @@
 
 ## D008 Automated checks
 - Date: 2026-11-09
-- Decision: CI runs on every push and pull request: oxlint, Prettier, `astro check` (TypeScript 6, the newest version it supports), Vitest, a build under the non-root base `/ci-base/`, the JS budget of 150 kB gzipped per page, and Playwright with axe on every page at 390, 768 and 1440 px in light and dark. The page checks require no axe violations, no content wider than its box outside a scroll container, a tabindex on every region that scrolls, and every internal link to resolve. Lighthouse CI then runs the mobile preset three times per page and requires 0.95 in all four categories; the desktop preset runs once per page for reference
+- Decision: CI runs on every push and pull request: oxlint, Prettier, `astro check` (TypeScript 6, the newest version it supports), Vitest, a build under the non-root base `/ci-base/`, the JS budget of 150 kB gzipped per page, and Playwright with axe on every page at 320, 390, 768 and 1440 px in light and dark. The page checks require no axe violations, no content wider than its box outside a scroll container, a tabindex on every region that scrolls, and every internal link to resolve. Lighthouse CI then runs the mobile preset three times per page and requires 0.95 in all four categories; the desktop preset runs once per page for reference
 - Borrowed: Lighthouse CI's `autorun` setup from its getting-started guide, keeping reports as a workflow artifact instead of public temporary storage; `@axe-core/playwright` with the WCAG 2.2 AA and best-practice tags
+- Amendment 2026-12-18: the page checks gained 320 px. A caption's inline code with a long path set the itch-l3 project pages 45 px (English) and 55 px (Chinese) wider than a 320 px phone, because the figure grew to fit it. A caption's code may now break anywhere (`overflow-wrap: anywhere`), so the figure stays inside the page.
 
 ## D009 Deploy to GitHub Pages from Actions
 - Date: 2026-11-09

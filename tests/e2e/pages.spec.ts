@@ -1,4 +1,4 @@
-// Every page at three widths in light and dark: axe, horizontal overflow and
+// Every page at four widths in light and dark: axe, horizontal overflow and
 // scroll containers, with reduced motion so nothing is caught mid-animation.
 // Each run writes its measurements to artifacts/audit/; SCREENSHOTS=1 also
 // saves full-page screenshots to artifacts/screens/.
@@ -10,6 +10,7 @@ import { pages } from './site'
 
 const screenshots = !!process.env.SCREENSHOTS
 const viewports = [
+  { width: 320, height: 640, mobile: true },
   { width: 390, height: 844, mobile: true },
   { width: 768, height: 1024, mobile: true },
   { width: 1440, height: 900, mobile: false },
