@@ -1,0 +1,10 @@
+---
+title: "How Many Uplift Model Differences Can a Randomised Test Set Detect? A Pre-Registered Check on Criteo, Lazada and Hillstrom"
+project: uplift-checks
+date: 2026-12-18
+summary: "Uplift models are often compared by single Qini, uplift-curve or RATE values on a randomised test set, with no interval. On Criteo's 4,195,534 test rows, the two RATE statistics separate 10 of the 36 pairs (18 with marginal intervals); on Lazada and Hillstrom they separate none (0 and 5 with marginal intervals)."
+kind: paper
+math: false
+---
+
+Uplift models are often compared by single Qini, uplift-curve or RATE values on a randomised test set, with no interval. Under registrations committed before any test read, this report fits nine tuned models on Criteo, Lazada and Hillstrom: five meta-learners, a causal forest, TARNet, DESCN and EFIN. It scores them with 14 versions of these statistics and, for the 8 computed from their formulas, gives intervals that hold for all pairs at once. On Criteo's 4,195,534 test rows, the two RATE statistics separate 10 of the 36 pairs (18 with marginal intervals); on Lazada and Hillstrom they separate none (0 and 5 with marginal intervals). At the published test sizes, 78 of the 78 gaps of a 13-model benchmark on Lazada and 6 of DESCN's 7 gaps are below the median difference detectable with 80% power; on Criteo, 25 of 78 are. On Criteo, the AIPW estimate of the Qini functional reverses 3 pairs that the curve versions separate; per model, it differs from a curve version by amounts that repeat on disjoint rows. causalml's "autoc" weighting reverses 2 pairs separated under the AUTOC it cites. With our EFIN and a LightGBM T-learner, the first study labels EFIN's published gain of 0.0167 on Criteo "published gain contradicted". A second registered study reruns EFIN with its authors' code against a neural T-learner: the gain is 0.0125 [0.00495, 0.0201], labelled "published gain reproduced" against the published 0.0202 and against 0.0167. The intervals cover test-row sampling with the models fixed. A package computes them for any randomised test set.

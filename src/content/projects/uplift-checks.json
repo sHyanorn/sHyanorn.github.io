@@ -343,5 +343,9 @@
       "zh": "局限"
     }
   },
-  "repo": "https://github.com/sHyanorn/uplift-checks"
+  "repo": "https://github.com/sHyanorn/uplift-checks",
+  "report": {
+    "url": "https://github.com/sHyanorn/uplift-checks/blob/e0ef53d01a80c7e9f5efe12310e72e62881fa056/ranking/report.pdf",
+    "article": "uplift-model-differences"
+  }
 }
