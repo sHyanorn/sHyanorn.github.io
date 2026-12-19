@@ -178,6 +178,15 @@ for (const viewport of viewports) {
 
       /** axe must not judge the text over the background as passing. */
       async function checkAxe(page: Page) {
+        // A block whose top sits in the bottom 96 px of the first screen
+        // stays partly faded until the page scrolls (D014), and axe reads its
+        // text at that opacity. Cancelling the view timelines shows every
+        // block as it rests, so the result does not depend on where the
+        // page's text puts the project list.
+        await page.evaluate(() => {
+          for (const a of document.getAnimations())
+            if (a.timeline instanceof ViewTimeline) a.cancel()
+        })
         const axe = await new AxeBuilder({ page })
           .withRules(['color-contrast'])
           .analyze()
