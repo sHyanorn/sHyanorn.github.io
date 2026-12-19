@@ -34,8 +34,8 @@
         "zh": "Go 与 C++ 系统"
       },
       "body": {
-        "en": "A Go recommendation serving system on one 4 vCPU VM: 550 requests/s with p99 at most 50 ms and at most 1% degraded, cache off. A Go limit order book with a write-ahead command log: on a laptop, CppTrader and Kautenja beat it in all 10 rounds of the flash1-dev benchmark, 10.56M and 9.58M messages/s against 7.87M. A C++20 order-by-order book from Nasdaq ITCH met every check on a held-out day's 423,285,709 messages.",
-        "zh": "Go 推荐服务系统，所有服务在一台 4 vCPU 虚拟机上：关闭缓存时每秒 550 个请求，p99 不超过 50 ms，降级不超过 1%。带预写命令日志的 Go 限价订单簿：在笔记本上跑 flash1-dev 基准，CppTrader 和 Kautenja 10 轮都比它快，每秒 1,056 万和 958 万条消息对 787 万条。C++20 的 Nasdaq ITCH 逐笔订单簿在一个留出日的 423,285,709 条消息上通过了全部检查。"
+        "en": "A Go recommendation serving system on one 4 vCPU VM: 550 requests/s with p99 at most 50 ms and at most 1% degraded, cache off. A Go limit order book with a write-ahead command log: on a laptop, after two speed changes, the flash1-dev benchmark gave it 10.57M messages/s against CppTrader's 10.59M and Kautenja's 9.94M, and by the rule fixed before the runs no engine is faster. A C++20 order-by-order book from Nasdaq ITCH met every check on the 423,285,709 messages of the held-out day 2020-01-30; on the later held-out day 2025-11-28, 23 of 8,342,301 Order Executed messages were not at the best price, so the best-price check was not met.",
+        "zh": "Go 推荐服务系统，所有服务在一台 4 vCPU 虚拟机上：关闭缓存时每秒 550 个请求，p99 不超过 50 ms，降级不超过 1%。带预写命令日志的 Go 限价订单簿：两处提速改动之后，在笔记本上跑 flash1-dev 基准，它每秒 1,057 万条消息，CppTrader 和 Kautenja 分别为 1,059 万和 994 万；按事先定好的规则，没有哪个引擎算更快。C++20 的 Nasdaq ITCH 逐笔订单簿在留出日 2020-01-30 的 423,285,709 条消息上通过了全部检查；在更晚的留出日 2025-11-28，8,342,301 条 Order Executed 消息里有 23 条不在最优价，最优价这项检查没有通过。"
       }
     }
   ]

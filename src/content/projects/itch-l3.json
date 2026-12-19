@@ -2,8 +2,8 @@
   "title": "itch-l3",
   "order": 8,
   "summary": {
-    "en": "A C++20 library and program that rebuilds the order-by-order book of every symbol from a day of Nasdaq TotalView-ITCH 5.0, and checks that book against the exchange's own executions and two open-source implementations.",
-    "zh": "用 C++20 写的库和命令行程序：从一天的 Nasdaq TotalView-ITCH 5.0 行情重建每个股票的逐笔订单簿，再用交易所自己的成交回报和两个开源实现核对这本订单簿。"
+    "en": "A C++20 library and program that rebuilds the order-by-order book of every symbol from a day of Nasdaq TotalView-ITCH 5.0, and checks that book against the exchange's own executions and four open-source implementations.",
+    "zh": "用 C++20 写的库和命令行程序：从一天的 Nasdaq TotalView-ITCH 5.0 行情重建每个股票的逐笔订单簿，再用交易所自己的成交回报和四个开源实现核对这本订单簿。"
   },
   "tags": [
     {
@@ -111,8 +111,8 @@
       }
     ],
     "note": {
-      "en": "The laptop is an Intel Core Ultra 7 256V under WSL2 with GCC 13.3.0, and each run used one vCPU whose physical core, performance or low-power, Windows chose; work on the Windows side was not stopped during the slots. The held-out BX file of the same day, 53,268,643 messages, also met every criterion. The comparison's figures come from a rented container and are not compared with the laptop's. The results were measured at the tag `protocol-v2`, commit 99fd1f9, and the comparison at commit 71f3b23; release 1.0.0 adds packaging after them and leaves every compile and link command of the measured code unchanged.",
-      "zh": "笔记本的处理器是 Intel Core Ultra 7 256V，系统是 WSL2，编译器是 GCC 13.3.0；每次运行用一个 vCPU，它落在性能核还是低功耗核由 Windows 决定；测试期间 Windows 一侧的工作没有停止。同一天的留出 BX 文件有 53,268,643 条消息，也满足了全部标准。对比测试的数字来自一台租用容器，不与笔记本的数字相比。结果在标签 `protocol-v2`（提交 99fd1f9）上测得，对比测试在提交 71f3b23 上测得；1.0.0 版在这之后加入打包，被测代码的每条编译和链接命令都没有改变。"
+      "en": "The laptop is an Intel Core Ultra 7 256V under WSL2 with GCC 13.3.0, and each run used one vCPU whose physical core, performance or low-power, Windows chose; work on the Windows side was not stopped during the slots. The held-out BX file of the same day, 53,268,643 messages, also met every criterion. On the later held-out day 2025-11-28, 23 of 8,342,301 Order Executed messages were not at the best price of their side, so R-a was not met. The comparison's figures come from a rented container and are not compared with the laptop's. The results were measured at the tag `protocol-v2`, commit 99fd1f9, and the comparison at commit 71f3b23; release 1.0.0 adds packaging after them and leaves every compile and link command of the measured code unchanged.",
+      "zh": "笔记本的处理器是 Intel Core Ultra 7 256V，系统是 WSL2，编译器是 GCC 13.3.0；每次运行用一个 vCPU，它落在性能核还是低功耗核由 Windows 决定；测试期间 Windows 一侧的工作没有停止。同一天的留出 BX 文件有 53,268,643 条消息，也满足了全部标准。在更晚的留出日 2025-11-28，8,342,301 条 Order Executed 消息里有 23 条不在本方最优价，R-a 没有满足。对比测试的数字来自一台租用容器，不与笔记本的数字相比。结果在标签 `protocol-v2`（提交 99fd1f9）上测得，对比测试在提交 71f3b23 上测得；1.0.0 版在这之后加入打包，被测代码的每条编译和链接命令都没有改变。"
     },
     "source": {
       "label": {
@@ -124,8 +124,8 @@
   },
   "problem": [
     {
-      "en": "TotalView-ITCH 5.0 is Nasdaq's binary feed of every displayed order: each add, execution, cancel, delete and replace, for every symbol. itch-l3 reads a day of it from Nasdaq's public sample files as a gzip stream, decodes all 23 message types of the specification's revision of April 28, 2023 (release 1.0.0 decodes 22 of them), and keeps every displayed order in its place in the queue of its price level. One thread does all of it, and nothing is allocated after start. Release 1.0.0 installs as a CMake package: `find_package(itchl3)` gives `itchl3::book`, the decoder and the book, and `itchl3::study`, which adds the checks.",
-      "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-l3 以 gzip 流的方式读取 Nasdaq 公开样本文件中的一整天，解码规范 2023 年 4 月 28 日修订版的全部 23 种消息（1.0.0 版解码其中 22 种），并把每笔显示订单放在它所在价位队列中的位置上。全部工作在一个线程上完成，启动之后不再分配内存。1.0.0 版可以作为 CMake 包安装：`find_package(itchl3)` 提供 `itchl3::book` 和 `itchl3::study`，前者含解码和订单簿，后者再加上各项检查。"
+      "en": "TotalView-ITCH 5.0 is Nasdaq's binary feed of every displayed order: each add, execution, cancel, delete and replace, for every symbol. itch-l3 reads a day of it from Nasdaq's public sample files as a gzip stream, decodes all 23 message types of the specification's revision of April 28, 2023, and keeps every displayed order in its place in the queue of its price level. One thread does all of it, and nothing is allocated after start. Release 2.0.0 installs as a CMake package: `find_package(itchl3 2.0 CONFIG REQUIRED)` gives `itchl3::book`, the decoder and the book, and `itchl3::study`, which adds the checks.",
+      "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-l3 以 gzip 流的方式读取 Nasdaq 公开样本文件中的一整天，解码规范 2023 年 4 月 28 日修订版的全部 23 种消息，并把每笔显示订单放在它所在价位队列中的位置上。全部工作在一个线程上完成，启动之后不再分配内存。2.0.0 版可以作为 CMake 包安装：`find_package(itchl3 2.0 CONFIG REQUIRED)` 提供 `itchl3::book` 和 `itchl3::study`，前者含解码和订单簿，后者再加上各项检查。"
     },
     {
       "en": "The rebuilt book is checked two ways. R-a uses the exchange's own reports: every execution, cancel, delete and replace must name a live order of its symbol, and every Order Executed message must hit the best price of its side. R-b compares the top five levels after every order message of ten symbols with two open-source implementations run unchanged on the same file, martinobdl/ITCH in C++ and MeatPy in Python.",

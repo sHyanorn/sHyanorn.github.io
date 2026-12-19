@@ -95,8 +95,8 @@
   },
   "problem": [
     {
-      "en": "local-ledger is a personal finance app whose data never leaves the computer. It imports bank CSV files, categorizes transactions with rules, sets monthly budgets, draws charts and exports a month to Excel or PDF, all inside an encrypted database that one master password opens. There is no cloud sync, no bank connection and no password recovery.",
-      "zh": "local-ledger 是一款数据从不离开本机的个人记账应用。它导入银行的 CSV 文件，用规则给交易分类，设定每月预算，画图表，把一个月的账单导出为 Excel 或 PDF，所有数据都在一个加密数据库里，由一个主密码打开。它没有云同步，不连接银行，忘了密码也无法找回。"
+      "en": "local-ledger is a personal finance app whose data never leaves the computer. It imports bank CSV files, categorizes transactions with rules, sets monthly budgets, draws charts and exports a month to Excel or PDF, all inside an encrypted database that one master password opens. There is no cloud sync and no bank connection, and a forgotten master password can be reset only with the recovery key shown at setup.",
+      "zh": "local-ledger 是一款数据从不离开本机的个人记账应用。它导入银行的 CSV 文件，用规则给交易分类，设定每月预算，画图表，把一个月的账单导出为 Excel 或 PDF，所有数据都在一个加密数据库里，由一个主密码打开。它没有云同步，不连接银行；忘了主密码，只能用设置时显示的恢复密钥重设。"
     },
     {
       "en": "The specification asked for whole-database encryption with a key derived by Argon2id, a hardened Electron app with a typed IPC API, auto-lock when idle, templates for four Australian banks plus a column wizard, fuzzy duplicate detection, rules, budgets with overspending alerts, charts, exports, encrypted backups and dark mode. Its tests had to show that the renderer cannot reach Node.js, that invalid IPC arguments are rejected, that plain SQLite cannot open the database, and that data is unreadable after locking.",
