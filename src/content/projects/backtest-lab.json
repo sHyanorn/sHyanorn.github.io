@@ -149,8 +149,8 @@
         "zh": "数据更新"
       },
       "fetch": {
-        "en": "yfinance, FRED, checks",
-        "zh": "yfinance、FRED，质量检查"
+        "en": "yfinance, H.15, BLS, checks",
+        "zh": "yfinance、H.15、BLS，质量检查"
       },
       "store": {
         "en": "Parquet + DuckDB",
@@ -214,8 +214,8 @@
       }
     },
     "description": {
-      "en": "A weekly GitHub Actions workflow fetches prices from yfinance and macro series from FRED, runs the quality checks and keeps the data as Parquet, queried with DuckDB; raw data is never committed. The engine turns each setting of a grid into daily returns, filled at the next open and net of costs, and the validation package runs the grid search and the eight checks on the stored trials and writes a credibility report. The three registered reports were produced once and are frozen, checked against their SHA-256 sums in CI. The React dashboard on GitHub Pages reads only the committed reports. Run locally, it can also send a custom sweep to a FastAPI service bound to 127.0.0.1, which runs the same engine and validation and returns a report in the same format.",
-      "zh": "每周一次的 GitHub Actions 工作流从 yfinance 抓取价格、从 FRED 抓取宏观序列，跑完质量检查后把数据存为 Parquet，用 DuckDB 查询；原始数据从不提交进仓库。回测引擎把网格里的每组参数变成每日收益，按次日开盘成交并扣除成本；检验模块在存下的试验上做网格搜索和八项检验，写出可信度报告。三份预注册报告只生成一次，之后冻结，CI 会核对它们的 SHA-256 校验和。GitHub Pages 上的 React 仪表盘只读取仓库里提交的报告。在本机运行时，仪表盘还能把自定义搜索发给只监听 127.0.0.1 的 FastAPI 服务，由它调用同一套引擎和检验，返回同样格式的报告。"
+      "en": "A weekly GitHub Actions workflow fetches prices from yfinance and macro series from the Federal Reserve Board's H.15 release and the BLS API, runs the quality checks and keeps the data as Parquet, queried with DuckDB; raw data is never committed. The engine turns each setting of a grid into daily returns, filled at the next open and net of costs, and the validation package runs the grid search and the eight checks on the stored trials and writes a credibility report. The three registered reports were produced once and are frozen, checked against their SHA-256 sums in CI. The React dashboard on GitHub Pages reads only the committed reports. Run locally, it can also send a custom sweep to a FastAPI service bound to 127.0.0.1, which runs the same engine and validation and returns a report in the same format.",
+      "zh": "每周一次的 GitHub Actions 工作流从 yfinance 抓取价格、从美联储理事会的 H.15 数据发布和 BLS API 抓取宏观序列，跑完质量检查后把数据存为 Parquet，用 DuckDB 查询；原始数据从不提交进仓库。回测引擎把网格里的每组参数变成每日收益，按次日开盘成交并扣除成本；检验模块在存下的试验上做网格搜索和八项检验，写出可信度报告。三份预注册报告只生成一次，之后冻结，CI 会核对它们的 SHA-256 校验和。GitHub Pages 上的 React 仪表盘只读取仓库里提交的报告。在本机运行时，仪表盘还能把自定义搜索发给只监听 127.0.0.1 的 FastAPI 服务，由它调用同一套引擎和检验，返回同样格式的报告。"
     }
   },
   "decisions": {

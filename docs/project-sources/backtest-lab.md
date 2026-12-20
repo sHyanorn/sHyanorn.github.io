@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/backtest-lab.json`.
 
-All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab.
+All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab, except the row on the macro sources, which cites commit 7ba2a8e.
 
 | Number or claim | Source |
 |---|---|
@@ -27,6 +27,7 @@ All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab.
 | Each report's sample starts once every setting in its grid has a signal; January 1994 for the moving average | docs/DEMO.md:3, 72 |
 | Post hoc figures labelled, no confirmatory weight | docs/DEMO.md:34; docs/DECISIONS.md:187 (D029) |
 | Diagram: weekly workflow fetches, checks, caches; nothing committed | docs/DECISIONS.md:55 (D012); .github/workflows/data.yml |
+| Weekly workflow and diagram: macro series from the Federal Reserve Board's H.15 release (DGS3MO, DGS10, DFF) and the BLS API (CPIAUCSL, UNRATE) | docs/DECISIONS.md:438-449 (D062, D063); src/backtest_lab/data/macro.py:1-3, 29-33, 52-59, 218-239; .github/workflows/data.yml:4, 28 |
 | Diagram: Parquet and DuckDB | docs/SPEC.md:33, 76 |
 | Diagram: engine fills at the next open, net of costs | docs/DECISIONS.md:63, 70 (D013, D014); src/backtest_lab/engine |
 | Diagram: validation runs the grid search and the checks on stored trials and writes the report | docs/REPORT.md:3; src/backtest_lab/validation |
