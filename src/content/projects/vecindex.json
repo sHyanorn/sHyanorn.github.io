@@ -237,8 +237,8 @@
         "zh": "它不做的事"
       },
       "body": {
-        "en": "An index from `Build` takes no inserts or deletes; a `Mutable` does. Only a one-goroutine build is reproducible. Similarity is the inner product, so cosine needs rows scaled to unit length. The file holds the graph without the vectors; `Read` checks only the rows' count and dimension, and `View` checks their values against a CRC-32. A query of another dimension or with NaN values is not rejected.",
-        "zh": "`Build` 建出的索引不能插入或删除，`Mutable` 可以。只有单个 goroutine 建的图可以复现。相似度是内积，要用余弦，得先把行缩放到单位长度。文件只存图，不存向量；`Read` 只检查行的数量和维度，`View` 还用 CRC-32 检查行的取值。维度不对或含 NaN 的查询不会被拒绝。"
+        "en": "An index from `Build` takes no inserts or deletes; a `Mutable` does. Only a one-goroutine build is reproducible. Similarity is the inner product, so cosine needs rows scaled to unit length. The file holds the graph without the vectors; `Read` checks only the rows' count and dimension, and `View` checks their values against a CRC-32. `Search` panics on a query of another dimension and does not reject NaN values.",
+        "zh": "`Build` 建出的索引不能插入或删除，`Mutable` 可以。只有单个 goroutine 建的图可以复现。相似度是内积，要用余弦，得先把行缩放到单位长度。文件只存图，不存向量；`Read` 只检查行的数量和维度，`View` 还用 CRC-32 检查行的取值。维度不对的查询会让 `Search` panic，含 NaN 的查询不会被拒绝。"
       }
     }
   ],

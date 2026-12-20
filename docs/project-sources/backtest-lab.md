@@ -2,14 +2,14 @@
 
 Content: `src/content/projects/backtest-lab.json`.
 
-All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab, except the row on the macro sources, which cites commit 7ba2a8e.
+All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab, except the rows on the macro sources, which cite commit 7ba2a8e.
 
 | Number or claim | Source |
 |---|---|
 | Parameter search, then walk-forward analysis, purged cross-validation, PBO and DSR judge the winner | README.md:3 |
 | Eight checks; red, yellow or green verdict and one plain sentence each; credibility report the dashboard renders | docs/REPORT.md:3, 33-44; docs/SPEC.md:43 |
 | Grid search records every trial, which multiple-testing corrections need | docs/SPEC.md:41 |
-| yfinance and FRED, Parquet and DuckDB, quality checks, weekly GitHub Actions update; daily multi-asset engine, long and short, costs and slippage; React dashboard | docs/SPEC.md:30-44 |
+| yfinance and, for macro data, H.15 and the BLS API; Parquet and DuckDB, quality checks, weekly GitHub Actions update; daily multi-asset engine, long and short, costs and slippage; React dashboard | docs/SPEC.md:30-44 (macro data at 7ba2a8e: docs/SPEC.md:32) |
 | Formulas written in the methods document before implementation | docs/SPEC.md:69 |
 | SPY only; stocks chosen because they exist today; cash earns nothing, no borrow fee; latest revised macro vintage | README.md:88-90 |
 | Momentum search simplified: no volatility scaling, excess returns or monthly rebalancing of the original | README.md:9 |
