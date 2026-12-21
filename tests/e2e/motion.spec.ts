@@ -20,16 +20,23 @@ for (const viewport of viewports) {
           const el = animated.nth(i)
           // Still below the fold: a scroll-driven entrance has not started.
           // The view timeline follows the layout box, so the entrance's own
-          // downward shift does not count.
-          const waiting = await el.evaluate((node) => {
-            const { opacity, translate } = getComputedStyle(node)
-            const shift = parseFloat(translate.split(' ')[1] ?? '0')
-            return node.classList.contains('reveal') &&
-              node.getBoundingClientRect().top - shift > innerHeight
-              ? opacity
-              : '0'
-          })
-          expect(waiting, 'hidden until scrolled to').toBe('0')
+          // downward shift does not count. Polled, since the previous smooth
+          // scroll can still be moving and a single read can catch the view
+          // timeline and the layout box a frame apart.
+          await expect
+            .poll(
+              () =>
+                el.evaluate((node) => {
+                  const { opacity, translate } = getComputedStyle(node)
+                  const shift = parseFloat(translate.split(' ')[1] ?? '0')
+                  return node.classList.contains('reveal') &&
+                    node.getBoundingClientRect().top - shift > innerHeight
+                    ? opacity
+                    : '0'
+                }),
+              { message: 'hidden until scrolled to' },
+            )
+            .toBe('0')
           await el.evaluate((node) => node.scrollIntoView({ block: 'center' }))
           await expect
             .poll(() =>
