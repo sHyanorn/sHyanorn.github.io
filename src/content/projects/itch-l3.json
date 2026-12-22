@@ -124,8 +124,8 @@
   },
   "problem": [
     {
-      "en": "TotalView-ITCH 5.0 is Nasdaq's binary feed of every displayed order: each add, execution, cancel, delete and replace, for every symbol. itch-l3 reads a day of it from Nasdaq's public sample files as a gzip stream, decodes all 23 message types of the specification's revision of April 28, 2023, and keeps every displayed order in its place in the queue of its price level. One thread does all of it, and nothing is allocated after start. Release 2.0.0 installs as a CMake package: `find_package(itchl3 2.0 CONFIG REQUIRED)` gives `itchl3::book`, the decoder and the book, and `itchl3::study`, which adds the checks.",
-      "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-l3 以 gzip 流的方式读取 Nasdaq 公开样本文件中的一整天，解码规范 2023 年 4 月 28 日修订版的全部 23 种消息，并把每笔显示订单放在它所在价位队列中的位置上。全部工作在一个线程上完成，启动之后不再分配内存。2.0.0 版可以作为 CMake 包安装：`find_package(itchl3 2.0 CONFIG REQUIRED)` 提供 `itchl3::book` 和 `itchl3::study`，前者含解码和订单簿，后者再加上各项检查。"
+      "en": "TotalView-ITCH 5.0 is Nasdaq's binary feed of every displayed order: each add, execution, cancel, delete and replace, for every symbol. itch-l3 reads a day of it from Nasdaq's public sample files as a gzip stream, decodes all 23 message types of the specification's revision of April 28, 2023, and keeps every displayed order in its place in the queue of its price level. One thread does all of it, and by default the library allocates nothing after start. Release 2.0.0 installs as a CMake package: `find_package(itchl3 2.0 CONFIG REQUIRED)` gives `itchl3::book`, the decoder and the book, and `itchl3::study`, which adds the checks.",
+      "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-l3 以 gzip 流的方式读取 Nasdaq 公开样本文件中的一整天，解码规范 2023 年 4 月 28 日修订版的全部 23 种消息，并把每笔显示订单放在它所在价位队列中的位置上。全部工作在一个线程上完成，库默认在启动之后不再分配内存。2.0.0 版可以作为 CMake 包安装：`find_package(itchl3 2.0 CONFIG REQUIRED)` 提供 `itchl3::book` 和 `itchl3::study`，前者含解码和订单簿，后者再加上各项检查。"
     },
     {
       "en": "The rebuilt book is checked three ways. R-a uses the exchange's own reports: every execution, cancel, delete and replace must name a live order of its symbol, and every Order Executed message must hit the best price of its side. R-b compares the top five levels after every order message of ten symbols with two open-source implementations run unchanged on the same file, martinobdl/ITCH in C++ and MeatPy in Python. R-c compares the same levels of every symbol, by hash, with two more, groovg/itch-book and bbalouki/itchcpp, on 2019-12-30 and 2025-11-28.",
@@ -216,8 +216,8 @@
       }
     },
     "description": {
-      "en": "The `.gz` file is read as a stream through zlib's API, linked against zlib-ng, in 1 MiB blocks; a frame cut by a block boundary is carried into the next. The framer checks each frame's length against a table of the types' lengths, and the decoder reads fields at fixed offsets. `Book` routes each message by its stock locate code to that symbol's book, whose two sides are sorted arrays of price levels, and finds orders through an open-addressing index into a pool. These parts make up the library `itchl3::book`. `itchl3::study` adds the checks: counts of what the protocol defines, state digests that check every timed run against the correctness run, and dumps of the top levels of chosen symbols, which `tools/compare.py` compares row by row with the rows of martinobdl/ITCH and MeatPy. One thread runs the reader, the decoder, the book and the checks.",
-      "zh": "`.gz` 文件通过 zlib 的流式接口读取，链接的是 zlib-ng，每次读 1 MiB；被块边界切断的帧带到下一块。分帧器按各类消息的长度表检查每一帧的长度，解码器按固定偏移读取字段。`Book` 按股票定位码把每条消息送到对应股票的订单簿：订单簿两边各是一个按价格排序的价位数组，订单则经开放寻址索引在对象池里找到。这些部分组成库 `itchl3::book`。`itchl3::study` 加上各项检查：统计协议规定的各项数字；用状态摘要把每次计时运行与正确性运行核对；导出选定股票的前几档，由 `tools/compare.py` 与 martinobdl/ITCH 和 MeatPy 的输出逐行比较。读取、解码、订单簿和各项检查都由一个线程完成。"
+      "en": "The `.gz` file is read as a stream through zlib's API, linked against zlib-ng, in 1 MiB blocks; a frame cut by a block boundary is carried into the next. Each message's length is checked against a table of the types' lengths, and the decoder reads fields at fixed offsets. `Book` routes each message by its stock locate code to that symbol's book, whose two sides are sorted arrays of price levels, and finds orders through an open-addressing index into a pool. These parts make up the library `itchl3::book`. `itchl3::study` adds the checks: counts of what the protocol defines, state digests that check every timed run against the correctness run, and dumps of the top levels of chosen symbols, which `tools/compare.py` compares row by row with the rows of martinobdl/ITCH and MeatPy. One thread runs the reader, the decoder, the book and the checks.",
+      "zh": "`.gz` 文件通过 zlib 的流式接口读取，链接的是 zlib-ng，每次读 1 MiB；被块边界切断的帧带到下一块。每条消息的长度都按各类消息的长度表检查，解码器按固定偏移读取字段。`Book` 按股票定位码把每条消息送到对应股票的订单簿：订单簿两边各是一个按价格排序的价位数组，订单则经开放寻址索引在对象池里找到。这些部分组成库 `itchl3::book`。`itchl3::study` 加上各项检查：统计协议规定的各项数字；用状态摘要把每次计时运行与正确性运行核对；导出选定股票的前几档，由 `tools/compare.py` 与 martinobdl/ITCH 和 MeatPy 的输出逐行比较。读取、解码、订单簿和各项检查都由一个线程完成。"
     }
   },
   "decisions": {
@@ -262,12 +262,12 @@
           "zh": "启动后不再分配内存"
         },
         "body": {
-          "en": "Pools, index, books and buffers are allocated at start. A test counts calls to the global allocation functions during a synthetic day and requires zero after start. An allocation on the path of a message would show up in the latency tail and make runs depend on the allocator's state.",
-          "zh": "对象池、索引、订单簿和缓冲区都在启动时分配好。一个测试在合成的一天消息里统计全局内存分配函数的调用次数，要求启动之后为零。消息处理路径上的分配会出现在延迟尾部，也会让每次运行的结果取决于分配器当时的状态。"
+          "en": "By default, pools, index, books and buffers are allocated at start. A test counts calls to the global allocation functions during a synthetic day and requires zero after start. An allocation on the path of a message would show up in the latency tail and make runs depend on the allocator's state. `itchl3 check` instead starts its order index at 64 KiB and doubles it as live orders fill it.",
+          "zh": "默认情况下，对象池、索引、订单簿和缓冲区都在启动时分配好。一个测试在合成的一天消息里统计全局内存分配函数的调用次数，要求启动之后为零。消息处理路径上的分配会出现在延迟尾部，也会让每次运行的结果取决于分配器当时的状态。`itchl3 check` 的订单索引则从 64 KiB 开始，随簿上订单增多逐次翻倍。"
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/itch-l3/blob/e0f11a5414b8a67a743a657242aca37513240143/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/itch-l3/blob/c3273614a5c5ce8cc993adcd344c5b66f4eb2b24/docs/DECISIONS.md"
   },
   "challenges": [
     {

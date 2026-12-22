@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/itch-l3.json`, the figures in `scripts/figures.ts` (`itch-l3/*`) and the itch-l3 items of `src/content/site/about.json`.
 
-Paths are in github.com/sHyanorn/itch-l3 at commit d7506ce9d1963fde8597e37784acd10e9a316382, the commit of the tag `v1.0.0`, except in rows marked "at 49ffb20:", which are at commit 49ffb20, and those marked "at e0f11a5:", at commit e0f11a5414b8a67a743a657242aca37513240143. A JSON path names the field that holds the number. `held-out summary` is `bench-results/held-out/main-slot-1/summary.json`; `compare summary` is `bench-results/compare/pod/12302019.NASDAQ/summary.json`.
+Paths are in github.com/sHyanorn/itch-l3 at commit d7506ce9d1963fde8597e37784acd10e9a316382, the commit of the tag `v1.0.0`, except in rows marked "at 49ffb20:", which are at commit 49ffb20, those marked "at e0f11a5:", at commit e0f11a5414b8a67a743a657242aca37513240143, and those marked "at c327361:", at commit c3273614a5c5ce8cc993adcd344c5b66f4eb2b24. A JSON path names the field that holds the number. `held-out summary` is `bench-results/held-out/main-slot-1/summary.json`; `compare summary` is `bench-results/compare/pod/12302019.NASDAQ/summary.json`.
 
 The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.57M = 457 万); each is one of the numbers below, rounded as the English value is.
 
@@ -15,7 +15,7 @@ The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.
 | Read from Nasdaq's public sample files as a gzip stream | docs/SPEC.md:22; docs/DATA.md:7 |
 | All 23 message types of the specification's revision of April 28, 2023; release 1.0.0 decodes 22 of them | at 49ffb20: docs/SPEC.md:23, 71; README.md:97; CHANGELOG.md:5, 9 (type `O`, added after 1.0.0) |
 | Every displayed order kept in its place in the queue of its price level | docs/SPEC.md:24, 97; docs/DECISIONS.md:67 (D010) |
-| One thread runs reading, decoding, the book and the checks; nothing allocated after start | docs/SPEC.md:84; docs/DECISIONS.md:73 (D011), 79 (D012) |
+| One thread runs reading, decoding, the book and the checks; by default the library allocates nothing after start | at c327361: docs/SPEC.md:87; docs/API.md:53; include/itchl3/book.hpp:51 (`prefault` is true by default); docs/DECISIONS.md:73 (D011), 79, 85 (D012) |
 | Release 1.0.0 installs as a CMake package; `find_package(itchl3)`; `itchl3::book` the book alone, `itchl3::study` adds the checks | README.md:60-65; docs/API.md:5-15; CHANGELOG.md:11; docs/DECISIONS.md:152 (D024) |
 | R-a: every execution, cancel, delete and replace names a live order of its symbol; every Order Executed message at the best price of its side | README.md:16; docs/DECISIONS.md:19 (D003) |
 | R-b: top five levels after every order message of ten symbols, compared with martinobdl/ITCH (C++) and MeatPy (Python) run unchanged on the same file | README.md:17; docs/DECISIONS.md:128 (D020); docs/DATA.md:55-56 |
@@ -33,7 +33,7 @@ The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.
 | charles-cooper fastest on all three files (`20191230.BX`, `20200130.BX`, `12302019.NASDAQ`); 2.9 times itch-l3 on the 2019-12-30 main file | README.md:3, 43; docs/BENCHMARKS.md:445 (1.46, 1.76 and 2.90) |
 | On that file no difference shown between itch-l3 and groovg, ranges overlapping; both faster than itchcpp and CppTrader's market manager | README.md:43; docs/BENCHMARKS.md:443, 445; compare summary `differences` |
 | Architecture: zlib's streaming API linked against zlib-ng, 1 MiB blocks, a cut frame carried into the next block | docs/SPEC.md:79; docs/DECISIONS.md:39 (D006) |
-| Framer checks each frame's length against a table; decoder reads fields at fixed offsets | docs/DECISIONS.md:32 (D005) |
+| Each message's length checked against a table; decoder reads fields at fixed offsets | at c327361: docs/SPEC.md:13, 69; docs/DECISIONS.md:32 (D005), 316 (D048: a frame of an unknown type is skipped by its length) |
 | `Book` routes by stock locate code to that symbol's book | docs/DECISIONS.md:52 (D008); docs/API.md:33 (`Book` holds the books of every stock locate) |
 | Two sides of sorted arrays of price levels | docs/DECISIONS.md:58, 63 (D009); docs/PROTOCOL.md:405 |
 | Orders found through an open-addressing index into a pool | docs/DECISIONS.md:46 (D007) |
@@ -94,7 +94,7 @@ Every number a figure draws is in its alt text in both languages (`scripts/figur
 | Measured again in `handler` mode, `native`, on the laptop, after the price-indexed array recentres its window: 24,375,431, 20,699,911 and 16,659,048 messages per second; the sorted array's range overlaps neither; it stays the default by the rule fixed before | docs/DECISIONS.md:63 |
 | D007: preallocated pool, slots never move, queues link by slot number; linear probing; 64-bit order reference; timed runs size from the peak; exceeding a capacity stops the run; `std::unordered_map` alternative | docs/DECISIONS.md:46-48 (D007) |
 | Peak live orders 1,925,638 on the held-out main file | docs/BENCHMARKS.md:348 |
-| D012: allocation at start; a test counts global allocations during a synthetic day, zero after start; the tail and the allocator's state | docs/DECISIONS.md:79-80 (D012) |
+| D012: allocation at start by default; a test counts global allocations during a synthetic day, zero after start; the tail and the allocator's state; `itchl3 check` starts its order index at 64 KiB and doubles it | at c327361: docs/DECISIONS.md:79-85 (D012), 336-338 (D051); src/app.cpp:263 |
 
 ## Limits
 
