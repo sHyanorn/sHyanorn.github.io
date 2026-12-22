@@ -60,7 +60,7 @@ All paths are in github.com/sHyanorn/ope-checks at commit 7a097af, except in the
 | `obd_coverage` counts on simulated clicks how often intervals cover | at 31f81a3: README.md:11, 40 |
 | The package `ope_checks` computes the block intervals of these studies for a log of your own, with `block_interval` | at f121b13: README.md:44, 48, 56, 67; ope_checks/__init__.py:4 |
 | `coverage_check` keeps the log's rows, draws rewards of 0 or 1 at each action's rate with the dependence the log's rewards show, and labels each resampling unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value | at f121b13: README.md:69, 73; docs/intervals.md:35, 37, 39-40, 48 |
-| The package needs only numpy and installs with pip from the repository | at 2bb0195: README.md:15; at f121b13: pyproject.toml:12; docs/intervals.md:3, 6 |
+| The package needs only numpy and installs from PyPI with `pip install ope-checks`, from 0.4.0 on | at 11fe5b0: CHANGELOG.md:21; README.md:18; pyproject.toml:6, 12; .github/workflows/release.yml:98-111 |
 | The rules and the diagram below are those of `obd` | at 31f81a3: obd/PREREGISTRATION.md (the rules' source link); obd/data.py, tables.py, estimators.py, verdicts.py, run.py and obd/posthoc/ (the files the diagram names) |
 | Diagram: the registration holds the rules, before the confirmatory run | README.md:9; obd/PREREGISTRATION.md:63 |
 | Diagram and description: `data.py` downloads the dataset archive and the prior file, verifies their SHA-256 and runs the stop checks, which read no click | README.md:98, 104; obd/data.py:44-60, 125-126 |
