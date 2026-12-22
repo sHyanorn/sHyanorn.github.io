@@ -178,7 +178,7 @@ Paths are in matching-engine, except in the itch-l3 rows at the end, which are i
 | CPU profile: HTTP and decoding take most of the time; the matching goroutine, book included, takes about 10% | docs/BENCHMARKS.md:76, 80 |
 | JSON key check: 5.79 µs and 79 allocations before, 0.51 µs and 0 after | docs/BENCHMARKS.md:97, 99 |
 | itch-l3: C++20 library and program for Nasdaq TotalView-ITCH 5.0; a full trading day decoded as a gzip stream; the order-by-order book of every symbol rebuilt | README.md:3; docs/SPEC.md:22 |
-| itch-l3: one thread; by default the library allocates nothing after start | itch-l3 at c327361: docs/SPEC.md:87; docs/API.md:53; docs/DECISIONS.md:73 (D011), 79, 85 (D012) |
+| itch-l3: decoding and the books on one thread; by default the library allocates nothing after start | itch-l3 at 0562b81: docs/DECISIONS.md:74-79 (D011), 352-354 (D053); at c327361: docs/SPEC.md:87; docs/API.md:53; docs/DECISIONS.md:73 (D011), 79, 85 (D012) |
 | itch-l3: criteria tagged before the held-out day's files were decoded, apart from one recorded test on a 2,000,000-byte copy of the main file's start | README.md:3, 49; docs/BENCHMARKS.md:335, 337 |
 | itch-l3: 423,285,709 messages of the main market; every execution, cancel, delete and replace named a live order; all 8,415,610 Order Executed messages at the best price of their side | README.md:11, 16; docs/BENCHMARKS.md:341, 345-347 |
 | itch-l3: for ten symbols, the top five levels agreed with martinobdl/ITCH and MeatPy after every order message | README.md:11, 17; docs/BENCHMARKS.md:349-353 |
