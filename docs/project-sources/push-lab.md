@@ -27,7 +27,7 @@ All paths are in github.com/sHyanorn/push-lab at commit 937ad77, except in the r
 | Diagram and description: exploration logs fit the gate and feed the off-policy estimators; also checked on the Open Bandit Dataset | docs/DECISIONS.md:132 (D013); docs/SPEC.md:95 |
 | Diagram and description: uplift methods on Hillstrom and Criteo, Tier A | docs/SPEC.md:45-46, 103 |
 | Diagram and description: results in JSON; the report reads only them and labels every number with its tier | docs/DECISIONS.md:495 (D049); docs/SPEC.md:24 |
-| Diagram paths | src/push_lab/data, recall, rank, uplift, sim, policy, ope, report |
+| Diagram paths | src/push_lab/data, recall, rank, uplift, sim, policy, report; at c127205: ope/src/push_lab_ope/estimators.py:17; docs/DECISIONS.md:911 (D090) |
 | D002: no live traffic; three tiers; online effects about 0.1% to 0.5% of daily active users; offline estimates agree least on the longest horizon | docs/DECISIONS.md:77 |
 | D009: Zhao et al. (2018); gate threshold and budget multiplier the same dual variable; fatigue can break a single multiplier | docs/DECISIONS.md:112 |
 | D009: brute-force test on small instances, with a documented case where gains are not non-increasing | docs/SPEC.md:211 |
