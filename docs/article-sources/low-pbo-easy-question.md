@@ -22,5 +22,5 @@ All paths are in github.com/sHyanorn/backtest-lab at commit 024e743, except in t
 | DSR 0.945 (threshold 0.95) and 0.988; borderline verdicts | docs/DEMO.md:11-12, 21, 48; docs/DECISIONS.md:130 (D022); README.md:13-14, 38 |
 | DSR about 1.00 within the half; 10.5 and 3.8 effective settings | docs/DEMO.md:46; results/posthoc/long_only.json (`long_only_half_dsr`) |
 | SPY only | README.md:87 |
-| Cash and shorting assumptions | docs/DECISIONS.md:74-78 (D015); README.md:88 |
+| Cash and shorting assumptions of the searches; since 0.2.0 the engine charges shorts 25 bps a year by default | docs/DECISIONS.md:74-78 (D015); README.md:88; at 6a0ae0d: README.md:142, 175; docs/DECISIONS.md:409, 412 (D056) |
 | Fast 10, slow 200; lookback 273 | docs/DEMO.md:11-12 |
