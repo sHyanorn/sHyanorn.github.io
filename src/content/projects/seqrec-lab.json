@@ -136,8 +136,8 @@
       "zh": "在已有结果的三个数据集上，H1a（用完整交叉熵训练的 SASRec 不劣于 BERT4Rec）在 MovieLens-1M 上成立，它只在两个 MovieLens 数据集上登记。H1b（用 BCE 训练的 SASRec 比其余三组都低 2% 以上）在 Video_Games 和 Steam 上成立，在 MovieLens-1M 上不成立，那里它与 BERT4Rec 的检验没有被拒绝。H2a（完整交叉熵最先达到目标质量）在 MovieLens-1M 和 Steam 上成立，在 Video_Games 上不成立，那里 sampled softmax 和它分不出先后。H2b 中关于 BCE 的部分在三个数据集上都成立，预期 sampled softmax 和 gBCE 与完整交叉熵等价的部分都不成立。"
     },
     {
-      "en": "MovieLens-1M, Video_Games and Steam have their final runs and confirmatory analysis. MovieLens-20M, the fourth registered dataset, was dropped for cost before any tuning trial or final run on it. The efficiency study of where training time goes, and the conditional question on approximate retrieval, have not run.",
-      "zh": "MovieLens-1M、Video_Games 和 Steam 已有正式运行和确认性分析。登记的第四个数据集 MovieLens-20M 出于成本考虑，在任何调参试验和正式运行之前就被移出了研究。关于训练时间花在哪里的效率研究，以及视条件而定的近似检索问题，都还没有做。"
+      "en": "MovieLens-1M, Video_Games and Steam have their final runs and confirmatory analysis. MovieLens-20M, the fourth registered dataset, was dropped for cost before any tuning trial or final run on it. The efficiency study of where training time goes was not run. An exploratory study of approximate search on the item vectors has run: HNSW at efSearch 16 finds 0.039 to 0.980 of the exact top 10, by objective and dataset.",
+      "zh": "MovieLens-1M、Video_Games 和 Steam 已有正式运行和确认性分析。登记的第四个数据集 MovieLens-20M 出于成本考虑，在任何调参试验和正式运行之前就被移出了研究。关于训练时间花在哪里的效率研究没有做。对物品向量做近似检索的探索性研究已经做完：HNSW 在 efSearch 16 时找回精确前 10 名的 0.039 到 0.980，随训练目标和数据集而变。"
     }
   ],
   "architecture": {
@@ -147,8 +147,8 @@
         "zh": "数据集"
       },
       "dataSub": {
-        "en": "four, checked by SHA-256",
-        "zh": "四个，按 SHA-256 校验"
+        "en": "three, checked by SHA-256",
+        "zh": "三个，按 SHA-256 校验"
       },
       "models": {
         "en": "models",
@@ -216,8 +216,8 @@
       }
     },
     "description": {
-      "en": "`seqrec data prepare` downloads the four datasets, checks each file by SHA-256 and preprocesses them, and `src/seqrec/data` builds the leave-one-out and temporal splits. The five arms are PyTorch models in `src/seqrec/models`. Batches run on a rented RTX 4090 on a Ryzen 9 7950X host: `seqrec tune` runs one Optuna study per arm and dataset on validation data, and `seqrec run` trains the final runs with the seeds the power rule gives. `seqrec test` reads the test data once per final run, through the one reader that logs every read. `seqrec export` writes the batch files with the count of reads, and `seqrec analyze` applies the tests of the frozen METHODS to them and writes the tables behind `docs/RESULTS.md`.",
-      "zh": "`seqrec data prepare` 下载四个数据集，按 SHA-256 校验每个文件并做预处理，`src/seqrec/data` 再生成留一法和时间划分。五个组是 `src/seqrec/models` 里的 PyTorch 模型。每批运行都在一台 Ryzen 9 7950X 主机上的租用 RTX 4090 上进行：`seqrec tune` 在验证数据上为每个组和数据集各做一次 Optuna 调参，`seqrec run` 按功效规则给出的种子数训练正式运行。`seqrec test` 通过唯一一个记录每次读取的函数，为每次正式运行读一次测试数据。`seqrec export` 写出批次文件和读取次数，`seqrec analyze` 对它们执行冻结的 METHODS 里的检验，写出 `docs/RESULTS.md` 依据的表格。"
+      "en": "`seqrec data prepare` downloads the three datasets of the analysis, checks each file by SHA-256 and preprocesses them, and `src/seqrec/data` builds the leave-one-out and temporal splits. The five arms are PyTorch models in `src/seqrec/models`. Batches run on a rented RTX 4090 on a Ryzen 9 7950X host: `seqrec tune` runs one Optuna study per arm and dataset on validation data, and `seqrec run` trains the final runs with the seeds the power rule gives. `seqrec test` reads the test data once per final run, through the one reader that logs every read. `seqrec export` writes the batch files with the count of reads, and `seqrec analyze` applies the tests of the frozen METHODS to them and writes the tables behind `docs/RESULTS.md`.",
+      "zh": "`seqrec data prepare` 下载分析所用的三个数据集，按 SHA-256 校验每个文件并做预处理，`src/seqrec/data` 再生成留一法和时间划分。五个组是 `src/seqrec/models` 里的 PyTorch 模型。每批运行都在一台 Ryzen 9 7950X 主机上的租用 RTX 4090 上进行：`seqrec tune` 在验证数据上为每个组和数据集各做一次 Optuna 调参，`seqrec run` 按功效规则给出的种子数训练正式运行。`seqrec test` 通过唯一一个记录每次读取的函数，为每次正式运行读一次测试数据。`seqrec export` 写出批次文件和读取次数，`seqrec analyze` 对它们执行冻结的 METHODS 里的检验，写出 `docs/RESULTS.md` 依据的表格。"
     }
   },
   "decisions": {

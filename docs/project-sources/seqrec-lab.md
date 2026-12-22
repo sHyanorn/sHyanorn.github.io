@@ -20,7 +20,7 @@ All paths are in github.com/sHyanorn/seqrec-lab at commit 45bf026, except in the
 | Problem: among SASRec runs, near-ties in the commonly reported 1 to 2% range change the winner with the seed | at edcc08c: docs/SPEC.md:16 (source [17]) |
 | Problem: seqrec-lab reimplements SASRec, BERT4Rec and gSASRec in plain PyTorch and compares five arms … | docs/SPEC.md:5-9, 26, 31, 45-48; docs/METHODS.md:3, 140, 166, 218; docs/DECISIONS.md:200-205 (D024) |
 | Architecture, labels: datasets / models / tuning / rented GPU / final runs / test reads / export / registration / analysis | README.md:44-68; docs/SPEC.md:92; docs/METHODS.md:3, 135-141, 170-175, 218, 293, 394-404; docs/RESULTS.md:17, 199 |
-| Architecture, description: `seqrec data prepare` downloads the four datasets, checks each file by SHA-256 … | README.md:44-68; src/seqrec/data/splits.py; src/seqrec/runner/tune.py; docs/METHODS.md:3, 135-141, 293, 394-404; docs/RESULTS.md:3, 17, 199 |
+| Architecture, description: `seqrec data prepare` downloads the three datasets of the analysis, checks each file by SHA-256 … | README.md:44-68; src/seqrec/data/splits.py; src/seqrec/runner/tune.py; docs/METHODS.md:3, 135-141, 293, 394-404; docs/RESULTS.md:3, 17, 199 |
 | Rule §7: A 2% effect, tested across runs | docs/METHODS.md:160-175, 210-220; docs/DECISIONS.md:100 (D010), 793 (D053), 907 (D062); docs/SPEC.md:16; docs/RESULTS.md:24, 205 |
 | Rule §5: One tuning budget for every arm | docs/METHODS.md:107-115, 135-145; docs/DECISIONS.md:81, 86 (D009) |
 | Rule §11: Test data read once | docs/METHODS.md:394-404; docs/RESULTS.md:19, 201 |
@@ -46,7 +46,8 @@ All paths are in github.com/sHyanorn/seqrec-lab at commit 45bf026, except in the
 | Metrics, report link: Results, at its current commit | at c385f1f: docs/RESULTS.md (the four metrics are unchanged there: README.md:11-14; D070 changes no p-value, estimate or interval, docs/DECISIONS.md:1020) |
 | Kept as the registered design: "it is registered on the two MovieLens datasets only" (H1a) | at c385f1f: docs/RESULTS.md:25; docs/SPEC.md:27 (registered on ML-1M and ML-20M, tested on ML-1M) |
 | Kept as the registered design: Rule §5, "20 trials per dataset (10 on MovieLens-20M)" | docs/METHODS.md:140, unchanged at c385f1f; D070 leaves the rule and records that the MovieLens-20M budget is not used (at c385f1f: docs/DECISIONS.md:1028) |
-| Kept as the code does it: "`seqrec data prepare` downloads the four datasets", "four, checked by SHA-256" | at c385f1f: README.md:43; docs/DECISIONS.md:1033 (D070 amendment: `seqrec data prepare` still prepares MovieLens-20M by default) |
+| "`seqrec data prepare` downloads the three datasets of the analysis", "three, checked by SHA-256" | at 918c1cc: README.md:74, 77 |
+| The efficiency study was not run; exploratory approximate search on the item vectors: HNSW at efSearch 16 finds 0.039 to 0.980 of the exact top 10 | at 918c1cc: README.md:53, 58; docs/REPORT.md:301 |
 | Rule §7: five seeds on Steam | at 9b4694d: docs/DECISIONS.md:967-975 (D067: pooled sigma 0.00265, METHODS 7.5 gives n = 5); docs/RESULTS.md:368, 380 |
 | Rule §11: each of the 223 final runs read its test data once | at 9b4694d: docs/RESULTS.md:19, 202, 369 (every run read test data once: 99, 65 and 59 runs); docs/DECISIONS.md:990 (D069, test reads) |
 | Rule §3: the unshuffled SASRec-CE is ahead by 75.4% on Steam | at 9b4694d: docs/RESULTS.md:473-475 (F4, +75.4%, rejected; BERT4Rec control registered on the two MovieLens datasets only); results/analysis/tests.csv (F4, steam) |

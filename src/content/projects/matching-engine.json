@@ -30,7 +30,7 @@
         }
       },
       {
-        "value": { "en": "1.76 ms", "zh": "1.76 ms" },
+        "value": { "en": "4.2 ms", "zh": "4.2 ms" },
         "label": {
           "en": "p99 from order to trade push at 10k requests/s",
           "zh": "每秒 1 万个请求时，从下单到收到成交推送的 p99 延迟"
@@ -44,7 +44,7 @@
         }
       },
       {
-        "value": { "en": "93%", "zh": "93%" },
+        "value": { "en": "94%", "zh": "94%" },
         "label": {
           "en": "of statements covered by tests",
           "zh": "语句测试覆盖率"
@@ -52,12 +52,12 @@
       }
     ],
     "note": {
-      "en": "The latency figure was measured on one 4 vCPU cloud VM with Go 1.24.7, and the throughput and memory figures on a second 4 vCPU cloud VM with Go 1.27.4, at earlier commits; in the end-to-end runs the engine shares the first VM with the load generator. The project now builds with Go 1.27.5, and the end-to-end runs on the first VM predate later changes to the engine, including its API code and matching core. After those changes, the same sweep on a laptop in WSL2 gave a p99 of 0.97 ms at 10k requests/s, under 5 ms up to 25k and 105 ms at 71,429 requests/s, the target rate; the laptop and the first VM differ in hardware, Go version and engine code, and nothing measured says which accounts for the difference.",
-      "zh": "延迟的数字在一台 4 vCPU 的云虚拟机上、用 Go 1.24.7 测得，吞吐和内存的数字在第二台 4 vCPU 的云虚拟机上、用 Go 1.27.4 测得，都是在较早的提交上；端到端测试时，引擎和压测程序共用第一台机器。项目现在用 Go 1.27.5 构建；第一台机器上的端到端测试早于引擎后来的修改（包括接口代码和撮合核心）。这些修改之后，在一台笔记本的 WSL2 里跑了同一组测试：每秒 1 万个请求时 p99 为 0.97 ms，每秒 2.5 万个请求以内低于 5 ms，每秒约 7.1 万个请求（即目标速率）时为 105 ms。笔记本和第一台机器的硬件、Go 版本和引擎代码都不同，现有测量分不出差别来自哪一项。"
+      "en": "The latency figure was measured on a 4 vCPU cloud VM with Go 1.27.5, with the command log in segments and a snapshot after each; the last commit without them gave 3.64 ms there. An earlier version on the first 4 vCPU cloud VM, with Go 1.24.7, gave 1.76 ms. The throughput and memory figures come from a second 4 vCPU cloud VM with Go 1.27.4, at earlier commits. In the end-to-end runs the engine shares its machine with the load generator. The runs on the first VM predate later changes to the engine, including its API code and matching core. After those changes and before the segments, the same sweep on a laptop in WSL2 gave a p99 of 0.97 ms at 10k requests/s, under 5 ms up to 25k and 105 ms at 71,429 requests/s, the target rate; the laptop and the first VM differ in hardware, Go version and engine code, and nothing measured says which accounts for the difference.",
+      "zh": "延迟的数字在一台 4 vCPU 的云虚拟机上、用 Go 1.27.5 测得，命令日志已分段，每段之后写一份快照；没有这两项的最后一个提交在同一台机器上是 3.64 ms。更早的版本在第一台 4 vCPU 的云虚拟机上、用 Go 1.24.7 测得 1.76 ms。吞吐和内存的数字在第二台 4 vCPU 的云虚拟机上、用 Go 1.27.4 测得，是在较早的提交上。端到端测试时，引擎和压测程序共用一台机器。第一台机器上的端到端测试早于引擎后来的修改（包括接口代码和撮合核心）。这些修改之后、日志分段之前，在一台笔记本的 WSL2 里跑了同一组测试：每秒 1 万个请求时 p99 为 0.97 ms，每秒 2.5 万个请求以内低于 5 ms，每秒约 7.1 万个请求（即目标速率）时为 105 ms。笔记本和第一台机器的硬件、Go 版本和引擎代码都不同，现有测量分不出差别来自哪一项。"
     },
     "source": {
       "label": { "en": "Benchmark report", "zh": "基准测试报告" },
-      "url": "https://github.com/sHyanorn/matching-engine/blob/171d3abeb22c2378ae5bf4e18183f87cd92e4645/docs/BENCHMARKS.md"
+      "url": "https://github.com/sHyanorn/matching-engine/blob/a158fd3fd93886c50724d3e7ad8c847d32259b24/docs/BENCHMARKS.md"
     }
   },
   "problem": [

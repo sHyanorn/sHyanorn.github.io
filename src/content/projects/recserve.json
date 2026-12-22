@@ -111,15 +111,15 @@
       }
     ],
     "note": {
-      "en": "The latency and load figures come from cloud VMs with 4 vCPUs. The kind cluster is one node, which the control plane and the load generator share. The catalog has 25.6k items, where exact search takes about 2 ms on one core, so the shards show the mechanism and are not needed for speed. The kind check and the ranker's figures are in the decision log (D047, D027). While gateways start on a new version, as in a rollout, a replica that holds the version the running gateways serve and the one before it, and was last sent a search or `Prepare` of the one before, drops the version they serve when a starting gateway has it prepare a third. Their searches then go to the shard's next replica until the replica has prepared that version again; while no replica of a shard holds it, their responses report `shards_partial`, or `vector_error` when that holds for every shard. The drop was checked once, by hand, at one replica. In the load sweep (replay, result cache off, three runs per rate), the highest rate at which every run had p99 at most 50 ms and at most 1% of responses degraded was 550 requests/s, p99 4.6 to 5.1 ms, with the history budget then at 3 ms. In the latest fault runs (275 requests/s on one 4-vCPU VM, result cache off, three runs per fault), four faults passed their criteria with no error and a fault-phase p99 of 6.8 to 20.5 ms: a replica killed, a replica paused, a replica whose searches hang, and 50 ms of latency on a shard. Valkey down failed: one run took 7 s to recover with 5 s allowed. The ingest consumer paused was not judged: one of its runs had no valid attempt. The sweep and these fault runs come from different VMs and are not compared.",
-      "zh": "延迟和负载的数字来自 4 个 vCPU 的云主机。kind 集群只有一个节点，控制面和压测程序都在上面。物品库有 2.56 万个物品，这个规模下精确搜索在单核上约 2 ms，所以分片只是演示机制，速度上并不需要。kind 检查和排序模型的数字在决策记录里（D047、D027）。网关以新版本启动时（如滚动发布），如果一个副本持有运行中网关所用的版本和它之前的版本，并且最后收到的是之前那个版本的搜索或 `Prepare`，那么启动中的网关让它备好第三个版本时，它会丢掉运行中网关所用的版本。这些网关的搜索转到同分片的下一个副本，直到该副本重新备好这个版本；某个分片没有副本持有这个版本时，这些网关的响应报告 `shards_partial`，所有分片都如此时报告 `vector_error`。丢掉版本这一步在一个副本上手工核对过一次。负载扫描（回放，关闭结果缓存，每个速率三次运行）里，每次运行都满足 p99 不超过 50 ms、降级响应不超过 1% 的最高速率是每秒 550 个请求，p99 为 4.6 到 5.1 ms，当时读历史的预算是 3 ms。最近一组故障注入运行（一台 4 vCPU 的虚拟机上每秒 275 个请求，关闭结果缓存，每种故障三次运行）里，四种故障按标准通过，没有错误，故障阶段的 p99 为 6.8 到 20.5 ms：杀掉一个副本、暂停一个副本、一个副本的搜索挂起、一个分片加 50 ms 延迟。Valkey 不可用没有通过：有一次运行用了 7 秒才恢复，标准是 5 秒。暂停 ingest 消费程序没有判定：它有一次运行的几次尝试都无效。负载扫描和这组故障运行来自不同的虚拟机，不互相比较。"
+      "en": "The latency and load figures here come from cloud VMs with 4 vCPUs. The kind cluster is one node, which the control plane and the load generator share. The catalog has 25.6k items, where exact search takes about 2 ms on one core, so the shards show the mechanism and are not needed for speed. The kind check and the ranker's figures are in the decision log (D047, D027). In the load sweep (replay, result cache off, three runs per rate), the highest rate at which every run had p99 at most 50 ms and at most 1% of responses degraded was 550 requests/s, p99 4.6 to 5.1 ms, with the history budget then at 3 ms. In the fault runs of 12 November 2026 (275 requests/s on one 4-vCPU VM, result cache off, three runs per fault), four faults passed their criteria with no error and a fault-phase p99 of 6.8 to 20.5 ms: a replica killed, a replica paused, a replica whose searches hang, and 50 ms of latency on a shard. Valkey down failed, one run taking 7 s to recover with 5 s allowed; since a fix it passes, in 0, 0 and 1 s. The ingest consumer paused was not judged: one of its runs had no valid attempt. The sweep and these fault runs come from different VMs and are not compared.",
+      "zh": "这里延迟和负载的数字来自 4 个 vCPU 的云主机。kind 集群只有一个节点，控制面和压测程序都在上面。物品库有 2.56 万个物品，这个规模下精确搜索在单核上约 2 ms，所以分片只是演示机制，速度上并不需要。kind 检查和排序模型的数字在决策记录里（D047、D027）。负载扫描（回放，关闭结果缓存，每个速率三次运行）里，每次运行都满足 p99 不超过 50 ms、降级响应不超过 1% 的最高速率是每秒 550 个请求，p99 为 4.6 到 5.1 ms，当时读历史的预算是 3 ms。2026 年 11 月 12 日的故障注入运行（一台 4 vCPU 的虚拟机上每秒 275 个请求，关闭结果缓存，每种故障三次运行）里，四种故障按标准通过，没有错误，故障阶段的 p99 为 6.8 到 20.5 ms：杀掉一个副本、暂停一个副本、一个副本的搜索挂起、一个分片加 50 ms 延迟。Valkey 不可用没有通过：有一次运行用了 7 秒才恢复，标准是 5 秒；修复之后通过，三次分别用 0、0 和 1 秒恢复。暂停 ingest 消费程序没有判定：它有一次运行的几次尝试都无效。负载扫描和这组故障运行来自不同的虚拟机，不互相比较。"
     },
     "source": {
       "label": {
         "en": "Benchmarks",
         "zh": "基准测试"
       },
-      "url": "https://github.com/sHyanorn/recserve/blob/35a47a2fb45eda83d71887f34b8914b6041b10ce/docs/BENCHMARKS.md"
+      "url": "https://github.com/sHyanorn/recserve/blob/78325c8b5ed8ec8f472facfdbea61915fe59fdd1/docs/BENCHMARKS.md"
     }
   },
   "problem": [
@@ -132,8 +132,8 @@
       "zh": "目标是测试能说清楚的行为。一个响应绝不会混用两个版本的模型包。每个分片各丢一个副本时，每个响应都与副本全部正常时相同；副本不应答的那种情况，在对冲预算之内成立；它的调用连续五次到分片期限都没应答后，只要同分片另一个副本按时应答，它就被摘除，每秒只再试一次。Valkey 不可用时，每个响应仍然是 200，用请求自带的最近物品，并在响应里说明。同一个事件重复送达多次，不论先后顺序，每个用户历史和每个响应都不变。"
     },
     {
-      "en": "The scale is small and stated plainly. The catalog has 25.6k items, so neither approximate search nor sharding is needed at this size; the service shards it anyway to exercise the mechanism. Each load test runs on one VM with 4 vCPUs, so the figures show behaviour under load and relative effects. They do not predict the capacity of a deployment on several machines.",
-      "zh": "规模很小，照实说明。物品库有 2.56 万个物品，这个规模既不需要近似搜索也不需要分片；服务仍然分片，是为了把这套机制跑起来。每次压测都在一台 4 个 vCPU 的虚拟机上跑，所以这些数字反映的是负载下的行为和相对变化，不能用来推断多机部署的容量。"
+      "en": "The scale is small and stated plainly. The catalog has 25.6k items, so neither approximate search nor sharding is needed at this size; the service shards it anyway to exercise the mechanism. On a synthetic catalog of 1,000,000 items, with `-shard-mode hnsw`, it answers 1,000 requests/s on each of three 8-vCPU machines, p90 at most 6.45 ms. Each load test runs on one machine, so the figures show behaviour under load and relative effects. They do not predict the capacity of a deployment on several machines.",
+      "zh": "规模很小，照实说明。物品库有 2.56 万个物品，这个规模既不需要近似搜索也不需要分片；服务仍然分片，是为了把这套机制跑起来。在 100 万个物品的合成物品库上，用 `-shard-mode hnsw`，三台 8 个 vCPU 的机器各自都能每秒应答 1,000 个请求，p90 最高 6.45 ms。每次压测都在一台机器上跑，所以这些数字反映的是负载下的行为和相对变化，不能用来推断多机部署的容量。"
     }
   ],
   "architecture": {
@@ -223,8 +223,8 @@
           "zh": "一个响应绝不会混用两个版本"
         },
         "body": {
-          "en": "A request runs on one bundle version and names it in every shard search, so a replica answers from that version or fails. A swap sends `Prepare` to every replica and goes on when each shard has at least one that holds the version; if a shard has none, the swap is rejected and the active version stays. A replica keeps two versions and never drops the one that the last `Prepare` to reach it names as served. That is the version the gateway serves, except for about a second after a swap, with several gateways, or after a `Prepare` the replica ran late.",
-          "zh": "一个请求只在一个模型包版本上运行，每次分片搜索都带上这个版本号，所以副本要么按这个版本应答，要么失败。换包时网关向每个副本发 `Prepare`，每个分片至少有一个副本备好新版本才继续；有分片一个都没有，换包就被拒绝，当前版本不变。副本保留两个版本，绝不丢掉最后送达它的 `Prepare` 所指定的在用版本。除了换包后约一秒内、有多个网关时，以及副本晚执行了某个 `Prepare` 之后，这就是网关在用的版本。"
+          "en": "A request runs on one bundle version and names it in every shard search, so a replica answers from that version or fails. A swap sends `Prepare` to every replica and goes on when each shard has at least one that holds the version; if a shard has none, the swap is rejected and the active version stays. A replica keeps the version each gateway serves and one more, so gateways on different versions, as in a rollout, lose none.",
+          "zh": "一个请求只在一个模型包版本上运行，每次分片搜索都带上这个版本号，所以副本要么按这个版本应答，要么失败。换包时网关向每个副本发 `Prepare`，每个分片至少有一个副本备好新版本才继续；有分片一个都没有，换包就被拒绝，当前版本不变。副本保留每个网关在用的版本，另加一个，所以滚动发布时各网关版本不同，在用的版本也不会丢。"
         }
       },
       {
@@ -250,7 +250,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/recserve/blob/35a47a2fb45eda83d71887f34b8914b6041b10ce/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/recserve/blob/78325c8b5ed8ec8f472facfdbea61915fe59fdd1/docs/DECISIONS.md"
   },
   "challenges": [
     {

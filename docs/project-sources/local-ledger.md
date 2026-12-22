@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/local-ledger.json`.
 
-All paths are in github.com/sHyanorn/local-ledger at commit 4c28d63, except in the rows marked 49a0b6a, which are at commit 49a0b6a, and in the rows that start with "at 82caeac:", which are at that commit. `SD` is docs/SECURITY_DESIGN.md.
+All paths are in github.com/sHyanorn/local-ledger at commit 4c28d63, except in the rows marked 49a0b6a, which are at commit 49a0b6a, and in the rows that start with "at 82caeac:" or "at ed071d4:", which are at that commit (ed071d4 is `v0.4.1`). `SD` is docs/SECURITY_DESIGN.md.
 
 | Number or claim | Source |
 |---|---|
@@ -23,7 +23,7 @@ All paths are in github.com/sHyanorn/local-ledger at commit 4c28d63, except in t
 | Electron 45, 2.1 GHz Xeon, 4 cores | docs/DECISIONS.md:88 (D015) |
 | At least 15 characters; NIST SP 800-63B-4; no attempt limit; Argon2id cost does the work | docs/DECISIONS.md:81-82 (D014) |
 | Diagram: sandboxed page, no Node.js, `app://local-ledger`, CSP | docs/SECURITY_DESIGN.md:127; docs/SPEC.md:51-54 |
-| Diagram: typed `window.ledger` API from preload; calls over a port of its own to the vault host, which validates every payload with zod; the main process takes two requests from the pages, a port and a lock | at 82caeac: docs/SPEC.md:53, 55, 67; SD:85, 147 |
+| Diagram: typed `window.ledger` API from preload; calls over a port of its own to the vault host, which validates every payload with zod; the main process takes three requests from the pages, a port, a lock and a new page | at ed071d4: docs/DECISIONS.md:284 (update of 2026-11-29), 306, 308 (D051); at 82caeac: docs/SPEC.md:53, 55, 67; SD:85, 147 |
 | Diagram: in the vault host, Argon2id in a worker unseals the data key in `vault.json`; `ledger-<generation>.db` encrypted page by page | at 82caeac: SD:26-27, 32-33, 75, 85, 90 |
 | Every page encrypted by SQLite3 Multiple Ciphers in the SQLCipher 4 format | docs/SECURITY_DESIGN.md:29, 33 (`cipher=sqlcipher`, `legacy=4`); package.json:33 |
 | Diagram: import, export and backups run in the vault host; a CSV file comes in through the open dialog the main process shows, or dropped on the window; export only where the save dialog picks, not encrypted; backup is the encrypted database with a sealed header | at 82caeac: SD:85, 121, 128, 136; docs/DECISIONS.md:269 (D047) |
@@ -40,8 +40,8 @@ All paths are in github.com/sHyanorn/local-ledger at commit 4c28d63, except in t
 | D047: title; every lock ends the vault host, the utility process that holds the vault, its database, imports and exports; what it held goes with it; a process ending releases memory, it does not overwrite | at 82caeac: docs/DECISIONS.md:267, 269; SD:85, 100 |
 | D047: in 0.2.1 the main process held the vault; after a lock the memory test found there at least the imported text and half of the data key on Linux, Windows and macOS, and on Linux also the master password and the sealing key; macOS counts are a lower bound | at 82caeac: docs/DECISIONS.md:269, 272; SD:95 |
 | D047: after a lock the main process still holds the page of a PDF export and copies of typed text, none of the master password; the host keeps data for at most 30 s while calls under way settle | at 82caeac: docs/DECISIONS.md:270; SD:76, 101, 103, 104 |
-| Decision log link: D009, D013, D014, D015, D016, D025, D027 word for word as at 49a0b6a; D047 added | at 82caeac: docs/DECISIONS.md (diff against 49a0b6a), D047 at 267-272 |
-| D025: fingerprint of date, amount, description and occurrence, per account, YNAB's `import_id`; possible duplicates within 4 days, unselected; batch, undo | docs/DECISIONS.md:146 |
+| Decision log link, at `v0.4.1`: D009, D015 and D027 word for word as at 82caeac; D013, D014, D016, D025 and D047 the same with updates added; D051 and D052 new | at ed071d4: docs/DECISIONS.md (diff against 82caeac), 156 (D025), 306 (D051), 313 (D052) |
+| D025: fingerprint of date, amount, description and occurrence, per account, YNAB's `import_id`; possible duplicates within 4 days, unselected; batch, undo; for an imported transaction, the words of one payee include all of the other's | docs/DECISIONS.md:146; at ed071d4: docs/DECISIONS.md:156, 315 (D052) |
 | D027: transfers in two accounts; same currency, opposite amounts, 4 days; automatic pairing rules; groups wait; a Transfer category breaks silently | docs/DECISIONS.md:155-156 |
 | D046: an import pairs a candidate only when its descriptions show a transfer, one naming the other account or both using a transfer word; any other candidate waits | 49a0b6a: docs/DECISIONS.md:262 (D046) |
 | D009: `app://local-ledger`, GET only, no path outside the build; CSP on every response | docs/DECISIONS.md:48 |

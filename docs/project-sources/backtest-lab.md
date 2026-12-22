@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/backtest-lab.json`.
 
-All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab, except the rows on the macro sources, which cite commit 7ba2a8e.
+All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab, except the rows on the macro sources, which cite commit 7ba2a8e, and the parts marked 8e984fa, at commit 8e984fa.
 
 | Number or claim | Source |
 |---|---|
@@ -11,7 +11,7 @@ All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab, except the 
 | Grid search records every trial, which multiple-testing corrections need | docs/SPEC.md:41 |
 | yfinance and, for macro data, H.15 and the BLS API; Parquet and DuckDB, quality checks, weekly GitHub Actions update; daily multi-asset engine, long and short, costs and slippage; React dashboard | docs/SPEC.md:30-44 (macro data at 7ba2a8e: docs/SPEC.md:32) |
 | Formulas written in the methods document before implementation | docs/SPEC.md:69 |
-| SPY only; stocks chosen because they exist today; cash earns nothing, no borrow fee; latest revised macro vintage | README.md:88-90 |
+| SPY only; stocks chosen because they exist today; in the searches cash earns nothing and shorts pay no borrow fee, by default the engine now charges shorts 25 bps a year; latest revised macro vintage | README.md:88-90; 8e984fa: README.md:142, 175, 176; docs/DECISIONS.md:409, 412 (D056) |
 | Momentum search simplified: no volatility scaling, excess returns or monthly rebalancing of the original | README.md:9 |
 | Passing the checks: selected Sharpe ratio above zero and unlikely a product of the search; timing ability not tested; no check tests beating buy and hold, shown as descriptive figures outside the verdict | README.md:24 |
 | Demo: three images of the dashboard built from `web/` at 024e743, the first two views also served at shyanorn.github.io/backtest-lab (README.md:5) | docs/images/dashboard.png (from the README, README.md:17); the random-signal Checks section and the moving-average Post hoc section captured at 1200 px wide, scale 1.5, light theme, as web/scripts/screenshot.mjs does |
@@ -34,7 +34,7 @@ All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab, except the 
 | Diagram: registered reports produced once, frozen, SHA-256 sums checked in CI | docs/DECISIONS.md:205 (D032); .github/workflows/ci.yml:17, 20 |
 | Diagram: Pages build reads only the committed reports | docs/DECISIONS.md:198 (D031) |
 | Diagram: local custom sweep to FastAPI on 127.0.0.1, same report and components | docs/DECISIONS.md:82, 199 (D016, D031); web/vite.config.ts:13 |
-| D021: SPY 1993-01-29 to 2026-10-30, default costs; grids of 128, 34 and 100; check settings fixed | docs/DECISIONS.md:120-124 |
+| D021: SPY 1993-01-29 to 2026-10-30, 1 bp fees and 5 bps slippage per side; grids of 128, 34 and 100; check settings fixed | docs/DECISIONS.md:120-124; 8e984fa: README.md:61, 142 |
 | D021: buy and hold a reference only; zero risk-free rate and equity premium; configuration unchanged after the results | docs/DECISIONS.md:125-127 |
 | D022: thresholds fixed before any real-data run; null mean 0.488, 89.5% above 0.30; green from the paper's 1/10; overall the worst | docs/DECISIONS.md:132, 136-137 |
 | D041: a green or yellow PBO or DSR withheld when fewer than 10 trials are effectively independent; adopted after the registered results were seen; registered reports keep their verdicts | docs/DECISIONS.md:260, 264 |

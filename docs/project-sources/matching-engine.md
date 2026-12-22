@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/matching-engine.json`.
 
-Paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 7de38f0, which are at commit 7de38f01f92154e861bc62858c6a6eac1e6bf7b6, those marked 3ab6a5c, at commit 3ab6a5cd9356d1f9798b7974697e623dab79b18d, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, and those marked fdfc009, at commit fdfc0095174608d0d0705246b3bcac30c78f4e14.
+Paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 7de38f0, which are at commit 7de38f01f92154e861bc62858c6a6eac1e6bf7b6, those marked 3ab6a5c, at commit 3ab6a5cd9356d1f9798b7974697e623dab79b18d, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, those marked fdfc009, at commit fdfc0095174608d0d0705246b3bcac30c78f4e14, and those marked a158fd3, at commit a158fd3fd93886c50724d3e7ad8c847d32259b24.
 
 The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); every such figure is one of the numbers below.
 
@@ -10,12 +10,12 @@ The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); eve
 |---|---|
 | Demo at 2,000 requests per second | README.md:5 |
 | 6.25M to 8.88M commands/s in the matching core on one symbol, measured on a noisy VM where runs of one benchmark differ by up to 1.96 times | 7de38f0: docs/BENCHMARKS.md:15-20, 22; README.md:15; bench-results/core-reuse/benchstat.txt:29-34; 3ab6a5c: README.md:67 |
-| p99 1.76 ms at 10k/s, order to trade push | docs/BENCHMARKS.md:29, 38 |
+| p99 4.2 ms at 10k/s, order to trade push | a158fd3: docs/BENCHMARKS.md:200, 205; README.md:121 |
 | 124 MiB with 1M resting orders | 7de38f0: README.md:18; docs/BENCHMARKS.md:24 (123.7 MiB); bench-results/core-reuse/benchstat.txt:79 |
-| 93% of statements | README.md:16 at d13e727; `make cover` (Makefile:21-24) at 0f656b0 with Go 1.27.4 printed totals of 93.1% and 93.2% in two runs; 7de38f0: README.md:19, and `make cover` at 7de38f0 printed a total of 93.6% |
-| Note: the latency figure from one 4 vCPU cloud VM with Go 1.24.7, the throughput and memory figures from a second 4 vCPU cloud VM with Go 1.27.4, at earlier commits; the load generator and the engine share the first VM; the project now builds with Go 1.27.4 | 7de38f0: README.md:11; docs/BENCHMARKS.md:3, 5, 7, 11, 24; docs/DECISIONS.md:234; bench-results/core-reuse/env.txt:1, 7; bench-results/e2e-review/default/env.txt:1-2 |
+| 94% of statements | `go test -coverprofile` over `./...` at a158fd3 with Go 1.27.5 printed a total of 94.5% |
+| Note: the latency figure from a 4 vCPU cloud VM with Go 1.27.5, with segments and a snapshot after each, and 3.64 ms at the last commit without them; 1.76 ms on the first 4 vCPU cloud VM with Go 1.24.7; the throughput and memory figures from a second 4 vCPU cloud VM with Go 1.27.4; the load generator and the engine share a machine | a158fd3: docs/BENCHMARKS.md:3, 11, 12, 14, 183, 200, 204, 205 |
 | Note: the end-to-end runs on the first VM predate later changes to the engine, its API code and matching core included | 7de38f0: docs/BENCHMARKS.md:5, 149; bench-results/e2e-review/default/env.txt:1 (98ad32a); `git log 98ad32a..7de38f0 -- internal`; 171d3ab: docs/BENCHMARKS.md:3, 198 |
-| Note: after those changes, the same sweep on a laptop in WSL2: p99 0.97 ms at 10k requests/s, under 5 ms up to 25k, 105 ms at 71,429 requests/s, the target rate; the laptop and the first VM differ in hardware, Go version and engine code, and nothing measured says which accounts for the difference | 171d3ab: README.md:27, 82; docs/BENCHMARKS.md:3, 139, 143, 146, 151, 153, 200; the sweep ran at dea1c10, and `git diff dea1c10 171d3ab -- internal cmd go.mod go.sum` is empty |
+| Note: after those changes and before the segments (a158fd3: docs/BENCHMARKS.md:238), the same sweep on a laptop in WSL2: p99 0.97 ms at 10k requests/s, under 5 ms up to 25k, 105 ms at 71,429 requests/s, the target rate; the laptop and the first VM differ in hardware, Go version and engine code, and nothing measured says which accounts for the difference | 171d3ab: README.md:27, 82; docs/BENCHMARKS.md:3, 139, 143, 146, 151, 153, 200; the sweep ran at dea1c10, and `git diff dea1c10 171d3ab -- internal cmd go.mod go.sum` is empty |
 | Targets: more than 1 million operations per second; p99 under 5 ms at 50,000 orders per second; memory with 1 million resting orders | docs/SPEC.md:139-141 |
 | Core target held with 6 to 9 times to spare | 7de38f0: docs/BENCHMARKS.md:22 |
 | 50,000 orders/s is about 71k requests/s; p99 under 5 ms up to 15k requests/s | docs/BENCHMARKS.md:49; the first 4 vCPU VM: 7de38f0: docs/BENCHMARKS.md:3, 5, 79 |

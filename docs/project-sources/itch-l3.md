@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/itch-l3.json`, the figures in `scripts/figures.ts` (`itch-l3/*`) and the itch-l3 items of `src/content/site/about.json`.
 
-Paths are in github.com/sHyanorn/itch-l3 at commit d7506ce9d1963fde8597e37784acd10e9a316382, the commit of the tag `v1.0.0`, except in rows marked "at 49ffb20:", which are at commit 49ffb20. A JSON path names the field that holds the number. `held-out summary` is `bench-results/held-out/main-slot-1/summary.json`; `compare summary` is `bench-results/compare/pod/12302019.NASDAQ/summary.json`.
+Paths are in github.com/sHyanorn/itch-l3 at commit d7506ce9d1963fde8597e37784acd10e9a316382, the commit of the tag `v1.0.0`, except in rows marked "at 49ffb20:", which are at commit 49ffb20, and those marked "at e0f11a5:", at commit e0f11a5414b8a67a743a657242aca37513240143. A JSON path names the field that holds the number. `held-out summary` is `bench-results/held-out/main-slot-1/summary.json`; `compare summary` is `bench-results/compare/pod/12302019.NASDAQ/summary.json`.
 
 The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.57M = 457 万); each is one of the numbers below, rounded as the English value is.
 
@@ -19,10 +19,11 @@ The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.
 | Release 1.0.0 installs as a CMake package; `find_package(itchl3)`; `itchl3::book` the book alone, `itchl3::study` adds the checks | README.md:60-65; docs/API.md:5-15; CHANGELOG.md:11; docs/DECISIONS.md:152 (D024) |
 | R-a: every execution, cancel, delete and replace names a live order of its symbol; every Order Executed message at the best price of its side | README.md:16; docs/DECISIONS.md:19 (D003) |
 | R-b: top five levels after every order message of ten symbols, compared with martinobdl/ITCH (C++) and MeatPy (Python) run unchanged on the same file | README.md:17; docs/DECISIONS.md:128 (D020); docs/DATA.md:55-56 |
+| R-c: top five levels after every order message of every symbol, by hash, with groovg/itch-book and bbalouki/itchcpp, on 2019-12-30 and 2025-11-28 | at e0f11a5: README.md:43, 45, 48, 52 |
 | Developed on the two files of 2019-12-30 | docs/PROTOCOL.md:308 (version 2 terms); docs/DATA.md:14 |
 | Version 2 holds out both files of 2020-01-30; tag `protocol-v2` pushed before either was decoded | README.md:3, 49; docs/BENCHMARKS.md:335; docs/PROTOCOL.md:332 |
-| `itchl3` refuses them unless built from a clean tree that contains the tag | README.md:49; docs/PROTOCOL.md:339 |
-| Every run on them logged and committed | README.md:49; docs/PROTOCOL.md:346-347; docs/BENCHMARKS.md:335 |
+| Until the study closed `itchl3` refused them unless built from a clean tree that contains the tag; any other build now reads them off the record | README.md:49; docs/PROTOCOL.md:339; at e0f11a5: docs/DECISIONS.md:294-298 (D045); README.md:177 |
+| Every run of record logged and committed | at e0f11a5: docs/DECISIONS.md:296 (D045); README.md:49; docs/PROTOCOL.md:346-347; docs/BENCHMARKS.md:335 |
 | Deviation: before the tag, a test of the guard decoded a 2,000,000-byte copy of the main file's start; outputs deleted unread | README.md:3, 49; docs/BENCHMARKS.md:337; docs/PROTOCOL.md:335 |
 | Held-out main file: 423,285,709 messages; every criterion met | README.md:3, 11; docs/BENCHMARKS.md:341-351 |
 | Comparison method tagged before the container started | README.md:51; docs/BENCHMARKS.md:421 (tag 02:58:37Z, pod created 02:59:08Z) |
@@ -86,8 +87,8 @@ Every number a figure draws is in its alt text in both languages (`scripts/figur
 |---|---|
 | D016: each protocol tagged and pushed before its files were decoded; `protocol-freeze` for the 2019-12-30 main file, developed on that day's BX file; `protocol-v2` for both files of 2020-01-30, developed on both files of 2019-12-30 | README.md:49; docs/DECISIONS.md:103 (D016); docs/PROTOCOL.md:308, 332 |
 | Exception: one recorded test decoded a 2,000,000-byte copy of the held-out main file's start before the tag | README.md:49; docs/PROTOCOL.md:335 |
-| The guard knows a held-out file by name, size or the hash of its first MiB; refuses it unless built from a clean tree whose commit contains the tag | docs/PROTOCOL.md:339; CHANGELOG.md:16 |
-| Every run logged and published; the verdict is the first complete run | docs/DECISIONS.md:103-104 (D016); docs/PROTOCOL.md:346, 355 |
+| The guard knows a held-out file by name, size or the hash of its first MiB; until the study closed refused it unless built from a clean tree whose commit contains the tag; any other build now reads it off the record | docs/PROTOCOL.md:339; CHANGELOG.md:16; at e0f11a5: docs/DECISIONS.md:294-298 (D045) |
+| Every run of record logged and published; the verdict is the first complete run | docs/DECISIONS.md:103-104 (D016); docs/PROTOCOL.md:346, 355 |
 | D009: three structures, one interface and one test suite | docs/DECISIONS.md:58 (D009) |
 | 82.5% of updates at the best price, 97.5% within 4 levels, on the BX file of 2019-12-30 | docs/DECISIONS.md:62 |
 | Measured again in `handler` mode, `native`, on the laptop, after the price-indexed array recentres its window: 24,375,431, 20,699,911 and 16,659,048 messages per second; the sorted array's range overlaps neither; it stays the default by the rule fixed before | docs/DECISIONS.md:63 |

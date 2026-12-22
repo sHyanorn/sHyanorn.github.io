@@ -128,12 +128,12 @@
       "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-l3 以 gzip 流的方式读取 Nasdaq 公开样本文件中的一整天，解码规范 2023 年 4 月 28 日修订版的全部 23 种消息，并把每笔显示订单放在它所在价位队列中的位置上。全部工作在一个线程上完成，启动之后不再分配内存。2.0.0 版可以作为 CMake 包安装：`find_package(itchl3 2.0 CONFIG REQUIRED)` 提供 `itchl3::book` 和 `itchl3::study`，前者含解码和订单簿，后者再加上各项检查。"
     },
     {
-      "en": "The rebuilt book is checked two ways. R-a uses the exchange's own reports: every execution, cancel, delete and replace must name a live order of its symbol, and every Order Executed message must hit the best price of its side. R-b compares the top five levels after every order message of ten symbols with two open-source implementations run unchanged on the same file, martinobdl/ITCH in C++ and MeatPy in Python.",
-      "zh": "重建的订单簿用两种方法核对。R-a 依据交易所自己的回报：每条成交、撤单、删除和改单消息都必须指向该股票一笔仍在簿上的订单，每条 Order Executed 消息都必须成交在本方的最优价。R-b 对十个股票，在每条订单消息之后比较前五档，对照的是在同一个文件上原样运行的两个开源实现：C++ 的 martinobdl/ITCH 和 Python 的 MeatPy。"
+      "en": "The rebuilt book is checked three ways. R-a uses the exchange's own reports: every execution, cancel, delete and replace must name a live order of its symbol, and every Order Executed message must hit the best price of its side. R-b compares the top five levels after every order message of ten symbols with two open-source implementations run unchanged on the same file, martinobdl/ITCH in C++ and MeatPy in Python. R-c compares the same levels of every symbol, by hash, with two more, groovg/itch-book and bbalouki/itchcpp, on 2019-12-30 and 2025-11-28.",
+      "zh": "重建的订单簿用三种方法核对。R-a 依据交易所自己的回报：每条成交、撤单、删除和改单消息都必须指向该股票一笔仍在簿上的订单，每条 Order Executed 消息都必须成交在本方的最优价。R-b 对十个股票，在每条订单消息之后比较前五档，对照的是在同一个文件上原样运行的两个开源实现：C++ 的 martinobdl/ITCH 和 Python 的 MeatPy。R-c 在 2019-12-30 和 2025-11-28 两天，按哈希把每个股票同样的前五档与另外两个实现 groovg/itch-book 和 bbalouki/itchcpp 比较。"
     },
     {
-      "en": "The code and the checks were developed on the two files of 2019-12-30. Version 2 of the protocol holds out both files of 2020-01-30: it was tagged as `protocol-v2` and pushed before either was decoded, and `itchl3` refuses them unless built from a clean tree that contains the tag. Every run on them is logged and committed. One deviation stands beside the main file's results: before the tag, a test of that guard decoded a 2,000,000-byte copy of the file's start, and its outputs were deleted unread. On the held-out main file, 423,285,709 messages, every criterion was met.",
-      "zh": "代码和各项检查都在 2019-12-30 的两个文件上开发。协议第 2 版把 2020-01-30 的两个文件留出：先打上标签 `protocol-v2` 并推送，之后才解码这两个文件；`itchl3` 只有从包含这个标签的干净代码树构建时才会处理它们。在它们上面的每次运行都记入日志并提交。主市场文件的结果旁边注明了一处偏离：打标签之前，一次防护检查的测试解码了这个文件开头 2,000,000 字节的副本，其输出未经读取就删除了。留出的主市场文件有 423,285,709 条消息，所有标准都满足。"
+      "en": "The code and the checks were developed on the two files of 2019-12-30. Version 2 of the protocol holds out both files of 2020-01-30: it was tagged as `protocol-v2` and pushed before either was decoded, and until the study closed `itchl3` refused them unless built from a clean tree that contains the tag. Any other build now reads them off the record. Every run of record is logged and committed. One deviation stands beside the main file's results: before the tag, a test of that guard decoded a 2,000,000-byte copy of the file's start, and its outputs were deleted unread. On the held-out main file, 423,285,709 messages, every criterion was met.",
+      "zh": "代码和各项检查都在 2019-12-30 的两个文件上开发。协议第 2 版把 2020-01-30 的两个文件留出：先打上标签 `protocol-v2` 并推送，之后才解码这两个文件；研究结束之前，`itchl3` 只有从包含这个标签的干净代码树构建时才会处理它们；现在其他构建也能读取，但不作正式记录。每次正式运行都记入日志并提交。主市场文件的结果旁边注明了一处偏离：打标签之前，一次防护检查的测试解码了这个文件开头 2,000,000 字节的副本，其输出未经读取就删除了。留出的主市场文件有 423,285,709 条消息，所有标准都满足。"
     },
     {
       "en": "The speed comparison follows a method tagged before its rented container started. itch-l3 and four other published implementations, each built as its repository publishes it, read the same file decompressed into memory, and a run counts only if it reports the file's message count. charles-cooper/itch-order-book, which keeps a price and a total per level and no queue of orders, was the fastest on all three files, the two BX files and the main-market file of 2019-12-30, and on the last ran 2.9 times as fast as itch-l3. On that file the ranges of itch-l3 and groovg/itch-book overlap, so no difference is shown between them; both are faster than bbalouki/itchcpp and CppTrader's market manager.",
@@ -229,8 +229,8 @@
           "zh": "先给标准打标签，再读判定用的文件"
         },
         "body": {
-          "en": "Each protocol was tagged and pushed before the files it judges were decompressed or decoded: `protocol-freeze` for the main file of 2019-12-30, developed on the BX file of that day, and `protocol-v2` for both files of 2020-01-30, developed on both files of 2019-12-30, apart from one recorded test on a 2,000,000-byte copy of the held-out main file's start. `itchl3` knows a held-out file by its name, its size or the hash of its first MiB, and refuses it unless built from a clean tree whose commit contains the tag. Every run on it is logged and published, and the verdict is the first complete run, which leaves no room to rerun until a criterion is met.",
-          "zh": "每版协议都在它要判定的文件解压或解码之前打标签并推送：`protocol-freeze` 判定 2019-12-30 的主市场文件，开发用的是同一天的 BX 文件；`protocol-v2` 判定 2020-01-30 的两个文件，开发用的是 2019-12-30 的两个文件；例外是一次有记录的测试，解码过留出主市场文件开头 2,000,000 字节的副本。`itchl3` 按文件名、大小或前 1 MiB 的哈希认出留出文件，只有从提交包含该标签的干净代码树构建时才处理它。这类文件上的每次运行都记入日志并公开，判定以第一次完整运行为准，所以不能反复重跑直到某项标准通过。"
+          "en": "Each protocol was tagged and pushed before the files it judges were decompressed or decoded: `protocol-freeze` for the main file of 2019-12-30, developed on the BX file of that day, and `protocol-v2` for both files of 2020-01-30, developed on both files of 2019-12-30, apart from one recorded test on a 2,000,000-byte copy of the held-out main file's start. `itchl3` knows a held-out file by its name, its size or the hash of its first MiB, and until the study closed refused it unless built from a clean tree whose commit contains the tag. Any other build now reads it off the record. Every run of record is logged and published, and the verdict is the first complete run, which leaves no room to rerun until a criterion is met.",
+          "zh": "每版协议都在它要判定的文件解压或解码之前打标签并推送：`protocol-freeze` 判定 2019-12-30 的主市场文件，开发用的是同一天的 BX 文件；`protocol-v2` 判定 2020-01-30 的两个文件，开发用的是 2019-12-30 的两个文件；例外是一次有记录的测试，解码过留出主市场文件开头 2,000,000 字节的副本。`itchl3` 按文件名、大小或前 1 MiB 的哈希认出留出文件；研究结束之前，只有从提交包含该标签的干净代码树构建时才处理它，现在其他构建也能读取，但不作正式记录。每次正式运行都记入日志并公开，判定以第一次完整运行为准，所以不能反复重跑直到某项标准通过。"
         }
       },
       {
@@ -267,7 +267,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/itch-l3/blob/d7506ce9d1963fde8597e37784acd10e9a316382/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/itch-l3/blob/e0f11a5414b8a67a743a657242aca37513240143/docs/DECISIONS.md"
   },
   "challenges": [
     {

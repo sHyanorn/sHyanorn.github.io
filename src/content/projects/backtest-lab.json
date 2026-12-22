@@ -130,8 +130,8 @@
       "zh": "规格定下的要求有：日线价格取自 yfinance，宏观数据取自美联储的 H.15 利率数据和 BLS API，存为 Parquet、用 DuckDB 查询，配有数据质量检查，并由 GitHub Actions 每周更新；回测引擎按日频运行，支持多资产和多空，计入交易成本和滑点；网格搜索保留每一次试验，多重检验校正需要这些记录；另有一个 React 仪表盘。所有公式都先写进方法文档，然后才开始实现。"
     },
     {
-      "en": "The demo trades SPY only; the individual stocks in the data were chosen because they exist today, which is survivorship bias. Cash earns nothing and shorts pay no borrow fee, and macro data is the latest revised vintage. The momentum search is a simplified time-series momentum, without the volatility scaling, excess returns and monthly rebalancing of the original. Passing the checks says the selected Sharpe ratio is above zero and unlikely to be a product of the search alone. The checks do not test timing ability, and no check tests whether a result beats buy and hold: each report shows that comparison as descriptive figures, outside the verdict.",
-      "zh": "演示只交易 SPY；数据里的个股是因为今天仍然存在才被选中的，带有幸存者偏差。现金没有利息，做空不付借券费，宏观数据用的是最新修订版。动量搜索用的是简化版的时间序列动量，没有原始方法里的波动率缩放、超额收益和月度再平衡。通过这些检验，只说明所选的夏普比率大于零，且不太可能仅仅来自参数搜索。这些检验不测择时能力，也没有哪一项检验去测能否跑赢买入持有：每份报告把这项比较列为描述性数字，不计入结论。"
+      "en": "The demo trades SPY only; the individual stocks in the data were chosen because they exist today, which is survivorship bias. In its searches cash earns nothing and shorts pay no borrow fee; by default the engine now charges shorts 25 bps a year. Macro data is the latest revised vintage. The momentum search is a simplified time-series momentum, without the volatility scaling, excess returns and monthly rebalancing of the original. Passing the checks says the selected Sharpe ratio is above zero and unlikely to be a product of the search alone. The checks do not test timing ability, and no check tests whether a result beats buy and hold: each report shows that comparison as descriptive figures, outside the verdict.",
+      "zh": "演示只交易 SPY；数据里的个股是因为今天仍然存在才被选中的，带有幸存者偏差。这几次搜索里现金没有利息，做空不付借券费；引擎现在默认对做空每年收 25 个基点。宏观数据用的是最新修订版。动量搜索用的是简化版的时间序列动量，没有原始方法里的波动率缩放、超额收益和月度再平衡。通过这些检验，只说明所选的夏普比率大于零，且不太可能仅仅来自参数搜索。这些检验不测择时能力，也没有哪一项检验去测能否跑赢买入持有：每份报告把这项比较列为描述性数字，不计入结论。"
     }
   ],
   "architecture": {
@@ -227,8 +227,8 @@
           "zh": "预注册的演示"
         },
         "body": {
-          "en": "The three demo searches were fixed before any strategy ran on real data: SPY from January 1993 to October 2026 at default costs, a moving-average crossover over 128 settings, time-series momentum over 34, and a random-signal control over 100 seeds, with every check's settings fixed as well. SPY buy and hold is reported beside each winner but takes no part in any verdict: with a zero risk-free rate and the equity premium, a long-biased strategy can look significant just by holding the market. The configuration was not changed after the results were seen.",
-          "zh": "三组演示搜索在任何策略接触真实数据之前就已固定：SPY 1993 年 1 月到 2026 年 10 月，默认交易成本；均线交叉 128 组参数，时间序列动量 34 组，随机信号对照组 100 个随机种子；每项检验的设置也同时定下。每个最优参数旁边都列出 SPY 买入持有作为参照，但它不参与任何结论：无风险利率取零，又有股权溢价，偏多头的策略光靠持有市场就可能显得显著。看到结果之后，配置没有再改。"
+          "en": "The three demo searches were fixed before any strategy ran on real data: SPY from January 1993 to October 2026 at 1 bp fees and 5 bps slippage per side, a moving-average crossover over 128 settings, time-series momentum over 34, and a random-signal control over 100 seeds, with every check's settings fixed as well. SPY buy and hold is reported beside each winner but takes no part in any verdict: with a zero risk-free rate and the equity premium, a long-biased strategy can look significant just by holding the market. The configuration was not changed after the results were seen.",
+          "zh": "三组演示搜索在任何策略接触真实数据之前就已固定：SPY 1993 年 1 月到 2026 年 10 月，单边 1 个基点的费用和 5 个基点的滑点；均线交叉 128 组参数，时间序列动量 34 组，随机信号对照组 100 个随机种子；每项检验的设置也同时定下。每个最优参数旁边都列出 SPY 买入持有作为参照，但它不参与任何结论：无风险利率取零，又有股权溢价，偏多头的策略光靠持有市场就可能显得显著。看到结果之后，配置没有再改。"
         }
       },
       {
