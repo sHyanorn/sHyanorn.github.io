@@ -2,7 +2,7 @@
 
 Article: `src/content/articles/locking-ends-a-process.mdx`.
 
-All paths are in github.com/sHyanorn/local-ledger at commit ae08641, except in the rows that start with "at 82caeac:" or "at ed071d4:", which are at that commit. `SD` is docs/SECURITY_DESIGN.md.
+All paths are in github.com/sHyanorn/local-ledger at commit ae08641, except in the rows that start with "at 82caeac:", "at ed071d4:" or "at bc57c84:", which are at that commit. `SD` is docs/SECURITY_DESIGN.md.
 
 | Number or claim | Source |
 |---|---|
@@ -24,6 +24,7 @@ All paths are in github.com/sHyanorn/local-ledger at commit ae08641, except in t
 | After a lock the suite waits for the host to exit and checks that the next page gets a new one | at 82caeac: tests/e2e/host.spec.ts:23, 27-29 |
 | Heap snapshot test of the main process for transactions: control string, marker, waits for the host that read it to exit; control found, marker not reachable in the main process; cannot see Buffers or freed memory | at 82caeac: SD:93; tests/e2e/transactions.spec.ts:232-270; tests/e2e/fixtures.ts:197 |
 | Memory test since 0.3.0: every process on Linux, Windows and macOS, read unlocked, after a lock and 30 s later; what it counts; when it fails, apart from two kinds of copy in the main process; macOS a lower bound | at 82caeac: SD:95, 103, 104; tests/e2e/memory.spec.ts is not in the tree of v0.2.1 |
+| Since v0.5.0 the host keeps a copy of the sealing key from the open until the lock, for the automatic backups | at bc57c84: SD:109; docs/DECISIONS.md:354 (D057) |
 | Memory test against 0.2.1, on Linux after a lock: 38 copies of the imported text, 36 of the 40 seeded descriptions, the master password, the sealing key and the second half of the data key in the main process; D047 records the finding and moves the vault into the host | at 82caeac: SD:95; docs/DECISIONS.md:269 (D047) |
 | Freed memory not overwritten: a worker, the vault host or a renderer | at 82caeac: SD:100 |
 | Password a string in the renderer that took it until it ends, and in the vault host after crossing its port until the next lock; decrypted rows strings in the host until garbage collection or until the host ends; a call under way at a lock keeps its data until it settles; a host still running one 30 s after the lock is killed | at 82caeac: SD:76, 99, 101; docs/DECISIONS.md:269 (D047) |
