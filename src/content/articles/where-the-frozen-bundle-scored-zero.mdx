@@ -91,7 +91,7 @@ A gate run before these compared the gateway with the pipeline in process on the
 - **Descriptive and exploratory.** The split has no intervals, and every Video_Games figure is exploratory. Video_Games' second read was stopped by the kernel for memory before any metric and ran once more under an amendment.
 - **Offline.** The quality figures come from the pipeline in process, one request per logged test event, scored on that event's item.
 - **One boot.** The serving figures come from one boot of one VM, three runs per rate, and are not compared with earlier milestones' figures; they do not predict the capacity of a multi-machine deployment. At 100 recommend requests/s the replicas' CPU per call was higher with the state in every run, on both shards, a measurement anomaly of unknown cause.
-- **What a gateway's state holds.** A gateway that keeps the state keeps every event in its process. Its state misses the events produced before it started that its preload files do not hold, and, without Kafka, the events other gateways receive. User histories have no cap.
+- **What a gateway's state holds.** Unless `-history-retention` is set, a gateway that keeps the state keeps every event in its process, and user histories have no expiry. At start it reads the events of the bundle's window back from Kafka. Without Kafka, its state misses the events other gateways receive and those produced before it started that its preload files do not hold.
 - **Records.** The reads record no environment, and their per-event ranks are not committed; each read's file gives their SHA-256.
 
 ## When this does not hold

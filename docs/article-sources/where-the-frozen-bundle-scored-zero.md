@@ -2,7 +2,7 @@
 
 Article: `src/content/articles/where-the-frozen-bundle-scored-zero.mdx`.
 
-All paths are in github.com/sHyanorn/recserve at commit 2286f5a. The rows that start with "Code" cite code at that commit; the row that starts with "arXiv" was read on the paper's abstract page.
+All paths are in github.com/sHyanorn/recserve at commit 2286f5a, except in the rows marked 78325c8, which are at commit 78325c8b5ed8ec8f472facfdbea61915fe59fdd1. The rows that start with "Code" cite code at that commit; the row that starts with "arXiv" was read on the paper's abstract page.
 
 | Number | Source |
 |---|---|
@@ -66,6 +66,6 @@ All paths are in github.com/sHyanorn/recserve at commit 2286f5a. The rows that s
 | Each result on a bundle trained once; no figure predicts the capacity of a multi-machine deployment | README.md:5; docs/BENCHMARKS.md:316 |
 | Video_Games' read 2 stopped by the kernel for memory before any metric; run once more under the amendment | docs/BENCHMARKS.md:114; docs/registration/m8-freshness-amendments.md:11, 15 |
 | Quality figures from the pipeline in process; serving figures, three runs per rate on one boot, not compared with M6's or M7's; at 100 recommend requests/s the replicas' CPU per call higher with the state in every run, on both shards, a measurement anomaly of unknown cause | README.md:49 |
-| A gateway whose first bundle names a stream window keeps every event in its process; its state misses the events produced before it started that its preload files do not hold, and, without Kafka, the events other gateways receive; a gateway whose first bundle names no window keeps no events | README.md:50; docs/DECISIONS.md:680 |
-| User histories keep every event, with no cap | README.md:52 |
+| A gateway whose first bundle names a stream window keeps every event in its process unless `-history-retention` is set, and at start reads the events of the bundle's window back from Kafka; without Kafka its state misses the events produced before it started that its preload files do not hold, and the events other gateways receive; a gateway whose first bundle names no window keeps no events | 78325c8: docs/RUNNING.md:135, 201; README.md:50 at 2286f5a; docs/DECISIONS.md:680 at 2286f5a |
+| Without `-history-retention` user histories keep every event, with no expiry | 78325c8: docs/RUNNING.md:129, 181 |
 | The reads record no environment; per-event ranks not committed; each read's file gives the SHA-256 of each row's rank file | docs/BENCHMARKS.md:82 |

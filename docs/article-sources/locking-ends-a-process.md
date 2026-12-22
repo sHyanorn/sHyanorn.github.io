@@ -2,7 +2,7 @@
 
 Article: `src/content/articles/locking-ends-a-process.mdx`.
 
-All paths are in github.com/sHyanorn/local-ledger at commit ae08641, except in the rows that start with "at 82caeac:", which are at that commit. `SD` is docs/SECURITY_DESIGN.md.
+All paths are in github.com/sHyanorn/local-ledger at commit ae08641, except in the rows that start with "at 82caeac:" or "at ed071d4:", which are at that commit. `SD` is docs/SECURITY_DESIGN.md.
 
 | Number or claim | Source |
 |---|---|
@@ -31,7 +31,7 @@ All paths are in github.com/sHyanorn/local-ledger at commit ae08641, except in t
 | The main process still receives some text: the page of a PDF export, whose text stays after a lock; copies of a typed description, from Chromium or the test driver | at 82caeac: SD:103, 104 |
 | Swap and hibernation; pages not locked | docs/SECURITY_DESIGN.md:66 |
 | Same-user malware out of scope; someone at the computer after the lock is in scope | docs/SECURITY_DESIGN.md:10, 15 |
-| Failed password change keeps its page | docs/SECURITY_DESIGN.md:56; docs/DECISIONS.md:94 (D016) |
+| Failed password change keeps its page, its typed passwords in the renderer until the form closes or the next lock | docs/SECURITY_DESIGN.md:56; docs/DECISIONS.md:94 (D016); at ed071d4: SD:112 |
 | Closing paragraph: after a lock, once the calls under way have settled, no process that opened the vault or showed its rows is running; what the tests check; the macOS read a lower bound; released memory not erased | at 82caeac: SD:76, 91, 93, 95, 100 |
 | Update note: 0.3.0 moved the vault out of the main process into a utility process that every lock ends; link to D047 | at 82caeac: docs/DECISIONS.md:267-269 (D047); the version number from tag v0.3.0, commit 322a011: docs/TASKS.md:64-65, package.json:3. 322a011 changes only docs/TASKS.md, package.json and package-lock.json against its parent, 82caeac |
 | Update note: the text of 2026-11-09 described 0.1.0 | the article's `date`; package.json:3 at ae08641, which changes only docs/TASKS.md against tag v0.1.0, commit 037e688 |

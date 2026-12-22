@@ -2,7 +2,7 @@
 
 Article: `src/content/articles/per-query-release-check.mdx`.
 
-All paths are in github.com/sHyanorn/retrieval-lab at commit e3d83f5. Rows that say "script" are printed by the script at the end of this file, run from the root of that commit. It counts with the gate's rules as `scripts/gate-noise.py` implements them (its `compare` and `printed`), reads the per-query files in `results/rerank/perquery`, NQ's qrels as checked against `scripts/datacheck.sha256:1`, and one asset of release study-files, `step6-perquery.tar.gz.001`, checked against `results/export/manifest.tsv:5` and read as four members. "Lost every relevant document" is a query whose nDCG@10 is above 0 in the baseline and 0 in the candidate: NQ's grades are all 1, so nDCG@10 is 0 exactly when the top 10 holds no relevant document, the condition of `-must` (cmd/gate/main.go:247-262).
+All paths are in github.com/sHyanorn/retrieval-lab at commit e3d83f5, except in the rows marked 5fa0107, which are at commit 5fa01075afdd7d6146209ae4f47d3132feeee721. Rows that say "script" are printed by the script at the end of this file, run from the root of that commit. It counts with the gate's rules as `scripts/gate-noise.py` implements them (its `compare` and `printed`), reads the per-query files in `results/rerank/perquery`, NQ's qrels as checked against `scripts/datacheck.sha256:1`, and one asset of release study-files, `step6-perquery.tar.gz.001`, checked against `results/export/manifest.tsv:5` and read as four members. "Lost every relevant document" is a query whose nDCG@10 is above 0 in the baseline and 0 in the candidate: NQ's grades are all 1, so nDCG@10 is 0 exactly when the top 10 holds no relevant document, the condition of `-must` (cmd/gate/main.go:247-262).
 
 | Number | Source |
 |---|---|
@@ -23,21 +23,23 @@ All paths are in github.com/sHyanorn/retrieval-lab at commit e3d83f5. Rows that 
 | ArguAna, MiniLM: −0.0726 at depth 10, −0.1514 at 100 | docs/BENCHMARKS.md:419 (0.4896 − 0.5622, 0.4108 − 0.5622); script |
 | MiniLM k 100 lowers the mean on ArguAna, NFCorpus, SCIDOCS, SciFact and TREC-COVID, each 95% interval below 0; FiQA +0.0028 (−0.0142 to +0.0196) | docs/BENCHMARKS.md:432-437, column "MiniLM k 100 − hybrid" (FiQA at :434) |
 | `cmd/gate`: serving and candidate runs as TREC run files from any engine, TREC qrels, `-must`, `-groups`; exit 0 pass, 2 fail, 1 error | README.md:31; cmd/gate/main.go:1-16 |
-| The three rules and their defaults: `-must`; more than `-max-drops` (0) worse by at least `-drop` (0.5); upper end of the paired bootstrap 95% interval below `-min-change` (0) | docs/DECISIONS.md:475; cmd/gate/main.go:47, 331-339 |
+| The four rules and their defaults: `-must`; drops of at least `-drop` (0.5) significantly outnumber the gains, one-sided sign test, p at most 0.025, or with `-max-drops N` more than N; upper end of the paired t 95% interval below `-min-change` (0); a query missing that scored at least `-drop` | 5fa0107: docs/GATE.md:56-59; docs/DECISIONS.md:583-586 (D082) |
 | A drop of 0.5 is a query's only relevant document falling from rank 1 to rank 3 | docs/DECISIONS.md:476; internal/eval/metric.go:37-63 |
 | Equal when printed the same to four decimals, as trec_eval prints; drops counted at that precision | docs/DECISIONS.md:475; cmd/gate/main.go:275-303 |
 | The example command | README.md:34 |
-| The two summary lines for NQ's hybrid against gte k 20 | the format of cmd/gate/main.go:364-365, 336 and 378, applied to the comparison of cmd/gate/main_test.go:267-275; counts, change and interval at main_test.go:278; 0.4829 and 0.5952 at docs/BENCHMARKS.md:422 |
-| The mean rule passes and the drop rule fails it | interval +0.1025 to +0.1222 above 0 (main.go:338); one failure (main_test.go:281) |
+| gte over the hybrid's top 20 on NQ passes, 83 drops and 480 gains; `-max-drops 0` was the default of gate-v0.1.0 | 5fa0107: cmd/gate/main_test.go:402, 426, 431, 434; docs/DECISIONS.md:585 (D082) |
+| `-max-drops 0` fails 109 of 180 significantly better pairs, the sign test 1: ArguAna, MiniLM k 20 to 10, +0.0384, 16 drops, 3 gains | 5fa0107: docs/DECISIONS.md:593 (D082); docs/GATE.md:69; results/gate-default.tsv:30 |
+| The summary of 40 synthetic queries | 5fa0107: README.md:30-38; made and held by cmd/gate/readme_test.go:42-79 |
+| In that summary the mean rule passes and the sign test fails | 5fa0107: README.md:30, 33, 36, 38 |
 | Seeds 1 to 4 change only the insertion order and the draw of levels | docs/PREREGISTRATION.md:164 |
 | In this study a build is a function of its inputs and seed (one thread); a build on several threads cannot be rebuilt from its seed | docs/PREREGISTRATION.md:160; docs/DECISIONS.md:420 |
 | NQ at ef 100, BM25 fused by RRF with BGE-base's HNSW search: 13 to 33 queries worse by 0.5 or more over 12 ordered pairs; mean moves by at most 0.0040 | results/gate-noise.tsv:98-109 (13 at :98, 33 at :103; change −0.0040 at :103, +0.0040 at :108); README.md:37; docs/DECISIONS.md:478 |
 | The study's fusion is `cmd/fuse -study` | cmd/fuse/main.go:6-8, 39-40, 61; docs/DECISIONS.md:478 |
 | Over the eight models the fused runs have at most 48 | results/gate-noise.tsv:98-193, column worse_by_0.5 (48 at :141 and :145) |
-| None of the 192 seed pairs has 0 | results/gate-noise.tsv:2-193; `awk -F'\t' 'NR>1 && $1 != "rerank" && $10 == 0' results/gate-noise.tsv \| wc -l` prints 0 |
+| None of the 192 seed pairs has 0; the sign test fails 5 of them | results/gate-noise.tsv:2-193; `awk -F'\t' 'NR>1 && $1 != "rerank" && $10 == 0' results/gate-noise.tsv \| wc -l` prints 0; 5fa0107: docs/DECISIONS.md:596 (D082); results/gate-default.tsv:428-619 |
 | 13 from seed 1 to seed 2, 30 from seed 2 to seed 1 | results/gate-noise.tsv:98, 101 |
-| When the candidate's run comes from a new build, build the serving index four times with different seeds, run the gate on every ordered pair, set `-max-drops` to the largest count; when both runs search the same build, the default of 0 holds | README.md:37; docs/DECISIONS.md:478 |
-| An exact first stage gives the same run on every build; the default of 0 holds for it | README.md:37; docs/DECISIONS.md:478 |
+| When the candidate's run comes from a new build, build the serving index three more times with other seeds and give each run after a `-baseline` of its own, the serving run first; when both runs search the same build, any large drop is the change's own | 5fa0107: docs/GATE.md:119-130; docs/DECISIONS.md:492-494 (D068), 587 (D082) |
+| An exact first stage gives the same run on every build | README.md:37; docs/DECISIONS.md:478; 5fa0107: docs/GATE.md:121 |
 | gte's first stage is exact, so its 83 drops come from the reranker; a rebuild of the HNSW hybrid moves 13 to 33 queries with BGE-base, at most 48 over eight models | docs/BENCHMARKS.md:367; docs/DECISIONS.md:478; results/gate-noise.tsv:98-109, 98-193, 194 |
 | Judgements sparse; an unjudged passage counts as not relevant | README.md:114 |
 | Reranker logits differ in their last bits from one CPU to another; the reranked runs come from one machine | docs/RERUN.md:27; docs/DECISIONS.md:325; README.md:106 |

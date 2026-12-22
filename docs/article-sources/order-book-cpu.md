@@ -2,7 +2,7 @@
 
 Article: `src/content/articles/order-book-cpu.mdx`.
 
-All paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 3ab6a5c, which are at commit 3ab6a5c, and those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645.
+All paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 3ab6a5c, which are at commit 3ab6a5c, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, and those marked a158fd3, at commit a158fd3fd93886c50724d3e7ad8c847d32259b24.
 
 | Number | Source |
 |---|---|
@@ -35,12 +35,13 @@ All paths are in github.com/sHyanorn/matching-engine at commit d13e727, except i
 | 64 keep-alive connections | docs/BENCHMARKS.md:28 |
 | One symbol per run | docs/BENCHMARKS.md:30 |
 | One 4 vCPU VM; the load generator and the engine share the 4 vCPUs | docs/BENCHMARKS.md:5 |
-| Limits, earlier code: the headline end-to-end runs used Go 1.24.7 and predate later changes to the API code; no end-to-end run on that VM after them; the project now builds with Go 1.27.4 | bench-results/e2e-review/default/env.txt:1-2 (98ad32a, go1.24.7); docs/BENCHMARKS.md:5; `git log 98ad32a..d13e727 -- internal/api` (eight commits that change its non-test code); bench-results/ws-backlog/README.md:5, 7 (the only end-to-end runs after 98ad32a, on another machine) |
+| Limits, earlier code: the headline end-to-end runs used Go 1.24.7 and predate later changes to the API code; no end-to-end run on that VM after them; the project now builds with Go 1.27.5 | a158fd3: go.mod:3; bench-results/e2e-review/default/env.txt:1-2 (98ad32a, go1.24.7); docs/BENCHMARKS.md:5; `git log 98ad32a..d13e727 -- internal/api` (eight commits that change its non-test code); bench-results/ws-backlog/README.md:5, 7 (the only end-to-end runs after 98ad32a, on another machine) |
 | A second 4 vCPU VM reproduced the 10k/s p99 (1.75 ms against 1.76 ms) but not the 50k/s one; its reports are not in the repository | docs/BENCHMARKS.md:56 |
 | A 1 ms sleep loop records pauses | docs/BENCHMARKS.md:31 |
 | Pauses up to 53 ms | docs/BENCHMARKS.md:41, 51 |
 | Stall about 128 ms on the slower VM | bench-results/m5-e2e/after-fsync/rate-10000-3.json (`latency_us.hiccup.max` 128,483) |
 | Spec target 5 ms at 50,000 orders/s (~71k requests/s); under 5 ms up to 15k/s | docs/BENCHMARKS.md:49 |
 | Replay 534 ns per command, 3.7× `Book.Apply`, both before D038 and D039; a day at 10k/s ≈ 8 minutes; page cache | 3ab6a5c: docs/BENCHMARKS.md:155-156 |
+| Startup loads each symbol's last snapshot and replays the log written after it, usually 64 MiB or less; such a start is not timed; the eight minutes are without a snapshot | a158fd3: README.md:112; docs/BENCHMARKS.md:285 |
 | Book ≈ 27% of replay | derived: 1 / 3.7 ≈ 0.27 |
 | docs/BENCHMARKS.md:51 at 1097d29 placed the 128 ms stall on the headline VM | Corrected in 1d50110: it was the slower VM |

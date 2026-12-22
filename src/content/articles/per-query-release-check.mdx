@@ -7,6 +7,8 @@ kind: note
 math: false
 ---
 
+> **Updated 2026-12-22** for the gate's new default rule on large drops, which weighs them against the large gains ([D082](https://github.com/sHyanorn/retrieval-lab/blob/5fa01075afdd7d6146209ae4f47d3132feeee721/docs/DECISIONS.md#d082-by-default-the-gate-tests-the-large-drops-against-the-large-gains)). The text of 2026-12-17 described the default of gate-v0.1.0, which allowed no large drop.
+
 A release check on the mean and its interval passes a reranker that leaves 83 queries 0.5 or more lower in nDCG@10. On NQ, gte reranking the top 20 of a hybrid retriever raises the mean by 0.1123, with a 95% interval of 0.1025 to 0.1222. Of the 3,452 queries, 549 get worse, and 51 lose every relevant document from their top 10. Rebuilding an index also moves queries: in a hybrid of BM25 and BGE-base on HNSW, two builds that differ only in their seed leave 13 to 33 queries worse by that much. The main limit is NQ's judgements: 79 of the 83 queries have a single judged relevant passage, as do 2,786 of NQ's 3,452 (81%), so a drop can be an answer nobody judged.
 
 ## The numbers
@@ -25,11 +27,12 @@ On NQ, MiniLM's mean rises by 0.0362 from depth 10 to 50 and is 0.0025 lower at 
 
 ## What `cmd/gate` checks
 
-`cmd/gate` turns these counts into a release check. It scores each query's nDCG@10 in the serving run, the baseline, and in a candidate's run, TREC run files from any engine, against a team's own TREC qrels. It fails the candidate on any of three rules:
+`cmd/gate` turns these counts into a release check. It scores each query's nDCG@10 in the serving run, the baseline, and in a candidate's run, TREC run files from any engine, against a team's own TREC qrels. It fails the candidate on any of four rules:
 
 1. **Must-answer queries.** A query listed in `-must` had a relevant document in the baseline's top 10 and has none in the candidate's.
-2. **Large drops.** More than `-max-drops` queries, 0 by default, are worse by at least `-drop`, 0.5 by default. A drop of 0.5 is a query's only relevant document falling from rank 1 to rank 3.
-3. **The mean.** The upper end of the paired bootstrap 95% interval of the change in the mean is below `-min-change`, 0 by default.
+2. **Large drops.** The queries worse by at least `-drop`, 0.5 by default, significantly outnumber those better by as much, by a one-sided sign test with p at most 0.025. With `-max-drops N`, more than N such drops fail it instead. A drop of 0.5 is a query's only relevant document falling from rank 1 to rank 3.
+3. **The mean.** The upper end of the paired t 95% interval of the change in the mean is below `-min-change`, 0 by default.
+4. **Missing queries.** Without `-max-drops`, the candidate's run lacks a query that scored at least `-drop` in the baseline.
 
 Two scores are equal when they print the same to four decimals, as trec_eval prints them, and drops are counted at that precision. It exits with 0 on a pass, 2 on a fail and 1 on an error:
 
@@ -37,20 +40,26 @@ Two scores are equal when they print the same to four decimals, as trec_eval pri
 go run ./cmd/gate -qrels qrels.txt -baseline serving.run -candidate candidate.run -must navigational.txt -out report.json
 ```
 
-For NQ's hybrid against gte over its top 20, the summary reads:
+On NQ, gte over the hybrid's top 20 passes: 83 queries drop by 0.5 or more, and 480 gain as much. `-max-drops 0`, the default of gate-v0.1.0, fails it on the 83. It also fails 109 of the 180 pairs of retrieval-lab's own runs whose second run is significantly better on the mean. The sign test fails 1 of the 180: with MiniLM's depth on ArguAna cut from 20 to 10, the mean rises by 0.0384, while 16 queries drop by 0.5 or more and 3 gain as much.
+
+Where no loss is acceptable, give `-max-drops 0` or list the queries in the `-must` file. With every NQ query on that list, the 51 that lost every relevant document fail gte on the first rule.
+
+The summary names the rule that failed. In this example of 40 synthetic queries, from retrieval-lab's README, the interval of the change in the mean includes 0, so the mean rule passes the candidate, and the sign test fails it:
 
 ```text
-gate: 3452 queries, nDCG@10 0.4829 to 0.5952, change +0.1123 [+0.1025, +0.1222]; 1448 better, 1455 equal, 549 worse, 83 worse by at least 0.5
-gate: fail: 83 queries worse by at least 0.5, more than -max-drops 0
+gate: 40 queries, nDCG@10 0.7875 to 0.7062, change -0.0813 [-0.1944, +0.0318]; 17 better, 15 equal, 8 worse, 8 worse by at least 0.5, 1 better by at least 0.5
+gate: unjudged share of the top 10: baseline 0.1000, candidate 0.1075
+gate: on judged documents only: nDCG@10 0.7875 to 0.7062, change -0.0813 [-0.1944, +0.0318]
+gate: sign test of the 8 queries worse by at least 0.5 against the 1 better by as much: p 0.0195, at most 0.025
+gate: worst queries: q1 1.0000 to 0.0000, q2 1.0000 to 0.0000, q3 1.0000 to 0.0000, q4 1.0000 to 0.4307, q5 1.0000 to 0.4307
+gate: fail: 8 queries worse by at least 0.5 significantly outnumber the 1 better by as much
 ```
-
-The mean rule passes this candidate and the drop rule fails it. With every NQ query on a must-answer list, the 51 that lost every relevant document would also fail the first rule.
 
 ## The noise floor
 
-A rebuilt approximate index moves queries, so the default of 0 large drops fails a release that changes nothing else. In retrieval-lab's HNSW study, seeds 1 to 4 build each graph four times, changing only the insertion order and level draws. On NQ at ef 100, BM25 fused by RRF with BGE-base's HNSW search has 13 to 33 queries worse by 0.5 or more across the 12 ordered pairs of builds, and its mean moves by at most 0.0040. None of the 192 seed pairs of the study's eight models, fused or HNSW alone, has 0. [The note on HNSW builds](../hnsw-what-is-held-fixed/) has what seeds do to the mean.
+A rebuilt approximate index moves queries, so `-max-drops 0` fails a release that changes nothing else. In retrieval-lab's HNSW study, seeds 1 to 4 build each graph four times, changing only the insertion order and level draws. On NQ at ef 100, BM25 fused by RRF with BGE-base's HNSW search has 13 to 33 queries worse by 0.5 or more across the 12 ordered pairs of builds, and its mean moves by at most 0.0040. None of the 192 seed pairs of the study's eight models, fused or HNSW alone, has 0, and the sign test fails 5 of them. [The note on HNSW builds](../hnsw-what-is-held-fixed/) has what seeds do to the mean.
 
-When the candidate's run comes from a new build of an approximate index, set `-max-drops` from four builds of the serving index with different seeds: run the gate on every ordered pair of builds and take the largest count. When both runs search the same build, a rebuild adds nothing to their difference, and the default of 0 holds. One pair is one sample, and its count depends on the direction: 13 from seed 1 to seed 2, 30 from seed 2 to seed 1. The seeds must differ: in this study a build is a function of its inputs and seed, so the same seed moves no query. An exact first stage gives the same run on every build, so the default of 0 holds for it too.
+When the candidate's run comes from a new build of an approximate index, build the serving index three more times with other seeds, and give the gate each run after a `-baseline` of its own, the serving run first. It then allows as many large drops as the most it counts from one of these runs to another. When both runs search the same build, a rebuild adds nothing to their difference, and any large drop is the change's own. One pair is one sample, and its count depends on the direction: 13 from seed 1 to seed 2, 30 from seed 2 to seed 1. The seeds must differ: in this study a build is a function of its inputs and seed, so the same seed moves no query. An exact first stage gives the same run on every build, so the same is true of it.
 
 gte's first stage is exact, so all 83 of its drops come from the reranker; a rebuild of the HNSW hybrid moves 13 to 33 queries with BGE-base and at most 48 over all eight models.
 
