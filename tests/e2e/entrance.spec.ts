@@ -49,8 +49,15 @@ async function sample(page: Page, path: string) {
         .startTime,
       times: full.map((f) => f.t),
       blocks: blocks.map((b, i) => {
+        // Its place without the 8 px that it still has to rise: a block whose
+        // place is on the screen enters, though it may be painted below it.
+        const rise = parseFloat(getComputedStyle(b).translate.split(' ')[1])
         const { top, bottom } = b.getBoundingClientRect()
-        return { top, bottom, opacity: full.map((f) => f.opacity[i]) }
+        return {
+          top: top - (rise || 0),
+          bottom: bottom - (rise || 0),
+          opacity: full.map((f) => f.opacity[i]),
+        }
       }),
     }
   })
