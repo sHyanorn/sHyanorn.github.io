@@ -7,7 +7,7 @@ kind: note
 math: false
 ---
 
-> **Updated 2026-12-22** for the gate's new default rule on large drops, which weighs them against the large gains ([D082](https://github.com/sHyanorn/retrieval-lab/blob/5fa01075afdd7d6146209ae4f47d3132feeee721/docs/DECISIONS.md#d082-by-default-the-gate-tests-the-large-drops-against-the-large-gains)). The text of 2026-12-17 described the default of gate-v0.1.0, which allowed no large drop.
+> **Updated 2026-12-23** for the classes of queries that the gate now judges by themselves, and 2026-12-22 for its new default rule on large drops, which weighs them against the large gains ([D082](https://github.com/sHyanorn/retrieval-lab/blob/5fa01075afdd7d6146209ae4f47d3132feeee721/docs/DECISIONS.md#d082-by-default-the-gate-tests-the-large-drops-against-the-large-gains)). The text of 2026-12-17 described the default of gate-v0.1.0, which allowed no large drop.
 
 A release check on the mean and its interval passes a reranker that leaves 83 queries 0.5 or more lower in nDCG@10. On NQ, gte reranking the top 20 of a hybrid retriever raises the mean by 0.1123, with a 95% interval of 0.1025 to 0.1222. Of the 3,452 queries, 549 get worse, and 51 lose every relevant document from their top 10. Rebuilding an index also moves queries: in a hybrid of BM25 and BGE-base on HNSW, two builds that differ only in their seed leave 13 to 33 queries worse by that much. The main limit is NQ's judgements: 79 of the 83 queries have a single judged relevant passage, as do 2,786 of NQ's 3,452 (81%), so a drop can be an answer nobody judged.
 
@@ -34,6 +34,8 @@ On NQ, MiniLM's mean rises by 0.0362 from depth 10 to 50 and is 0.0025 lower at 
 3. **The mean.** The upper end of the paired t 95% interval of the change in the mean is below `-min-change`, 0 by default.
 4. **Missing queries.** Without `-max-drops`, the candidate's run lacks a query that scored at least `-drop` in the baseline.
 
+With a `-groups` file that names classes of queries, such as part numbers or questions, rules 2 and 3 also judge each class by itself. In draws from retrieval-lab's runs, every candidate that broke a whole class of 20 or more working queries and improved the rest failed, against 83% without the file ([GATE.md](https://github.com/sHyanorn/retrieval-lab/blob/56824bbfc0b7cdb675fc24696f708a972bd9c8e1/docs/GATE.md#groups)).
+
 Two scores are equal when they print the same to four decimals, as trec_eval prints them, and drops are counted at that precision. It exits with 0 on a pass, 2 on a fail and 1 on an error:
 
 ```bash
@@ -52,7 +54,7 @@ gate: unjudged share of the top 10: baseline 0.1000, candidate 0.1075
 gate: on judged documents only: nDCG@10 0.7875 to 0.7062, change -0.0813 [-0.1944, +0.0318]
 gate: sign test of the 8 queries worse by at least 0.5 against the 1 better by as much: p 0.0195, at most 0.025
 gate: worst queries: q1 1.0000 to 0.0000, q2 1.0000 to 0.0000, q3 1.0000 to 0.0000, q4 1.0000 to 0.4307, q5 1.0000 to 0.4307
-gate: fail: 8 queries worse by at least 0.5 significantly outnumber the 1 better by as much
+gate: fail: searches that got much worse: 8, against 1 that got much better; each lost or gained at least 0.5 on nDCG@10's scale from 0 to 1 (sign test, p 0.0195, at most 0.025)
 ```
 
 ## The noise floor
