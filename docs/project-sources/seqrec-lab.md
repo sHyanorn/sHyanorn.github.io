@@ -53,3 +53,4 @@ All paths are in github.com/sHyanorn/seqrec-lab at commit 45bf026, except in the
 | Rule §3: the unshuffled SASRec-CE is ahead by 75.4% on Steam | at 9b4694d: docs/RESULTS.md:473-475 (F4, +75.4%, rejected; BERT4Rec control registered on the two MovieLens datasets only); results/analysis/tests.csv (F4, steam) |
 | Limit: on Steam the test of H2a against SASRec-BCE rests on five runs that never reached the target | at 9b4694d: README.md:17; docs/RESULTS.md:460, 465; results/analysis/times.csv (steam, sasrec-bce, seeds 1 to 5: inf) |
 | Report: the paper, PDF, not peer-reviewed | at 918c1cc: paper/training-objectives.pdf; paper/README.md:5 |
+| Problem: `seqrec compare orders.csv` on a reader's own file; full cross-entropy, sampled softmax, BCE and a popularity baseline, ranked by test NDCG@10; `--settings all --seeds 1 2 3 4 5` | at ba1c0ed: README.md:29, 33-34, 37, 42-43; docs/DECISIONS.md:1396, 1399 (D103); src/seqrec/runner/compare.py:369-370 (the ranking) |

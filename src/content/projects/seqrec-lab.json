@@ -138,6 +138,10 @@
     {
       "en": "MovieLens-1M, Video_Games and Steam have their final runs and confirmatory analysis. MovieLens-20M, the fourth registered dataset, was dropped for cost before any tuning trial or final run on it. The efficiency study of where training time goes was not run. An exploratory study of approximate search on the item vectors has run: HNSW at efSearch 16 finds 0.039 to 0.980 of the exact top 10, by objective and dataset.",
       "zh": "MovieLens-1M、Video_Games 和 Steam 已有正式运行和确认性分析。登记的第四个数据集 MovieLens-20M 出于成本考虑，在任何调参试验和正式运行之前就被移出了研究。关于训练时间花在哪里的效率研究没有做。对物品向量做近似检索的探索性研究已经做完：HNSW 在 efSearch 16 时找回精确前 10 名的 0.039 到 0.980，随训练目标和数据集而变。"
+    },
+    {
+      "en": "A reader can run the comparison on their own data: `seqrec compare orders.csv` trains SASRec with full cross-entropy, sampled softmax and BCE on one file of users, items and times, and ranks the three and a popularity baseline by test NDCG@10. With `--settings all --seeds 1 2 3 4 5`, each objective takes the study's tuned settings that score best on the file's validation data, and is trained with five seeds.",
+      "zh": "读者也可以在自己的数据上做这个比较：`seqrec compare orders.csv` 读入一个含用户、物品和时间的文件，分别用完整交叉熵、sampled softmax 和 BCE 训练 SASRec，再把三者和一个流行度基线按测试 NDCG@10 排序。加上 `--settings all --seeds 1 2 3 4 5` 后，每种训练目标采用研究调好的几套设置中在该文件验证数据上得分最高的一套，并用 5 个种子训练。"
     }
   ],
   "architecture": {
