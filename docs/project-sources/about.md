@@ -21,7 +21,7 @@ The intro, then the three areas.
 | Evaluation checks: so does a later CHIPS result (C4, AISTATS 2025) from such code, at 100,000 rows | ope-checks at 31f81a3: README.md:9, 21; obd_rescore2/README.md:3, 6, 8, 35 |
 | Evaluation checks: with its authors' code, EFIN's uplift gain over a neural T-learner on held-out Criteo rows, 0.0125 (0.00495 to 0.0201), reproduces the published 0.0202 ("published gain reproduced": within both test sets' sampling error) | uplift-checks at cee5436: README.md:7, 38, 42, 47; efin/RESULTS.md:26, 32, 35 |
 | Evaluation checks: on Criteo Attribution, ESMM shows no difference in CTCVR AUC from two DeepFM networks trained apart (PROD): −0.0006 ("undecided"), where 0.0018, the MDD, was the smallest detectable | bidding-lab at 16b43e2: README.md:4, 9, 30; docs/PREREGISTRATION.md:68-69 (trained apart, as site:docs/project-sources/bidding-lab.md cites PRE) |
-| Backend: a Go recommendation serving system on one 4 vCPU VM: 550 requests/s with p99 at most 50 ms and at most 1% of responses degraded, cache off | recserve at 0862344: README.md:5, 7, 8, 29, 33 |
+| Backend: a Go recommendation serving system on one 4 vCPU VM: 550 requests/s with a 14-day stream window and an event after each request, p99 at most 50 ms and at most 1% of responses degraded, cache off | recserve at 0344676: README.md:93; docs/BENCHMARKS.md:40, 42 (14 days, cache off, one VM), 66; docs/DECISIONS.md:2441 (D212) |
 | Backend: a Go order book; 6.25M to 8.88M commands/s in the core on a noisy VM (runs of one benchmark differ by up to 1.96 times) | matching-engine at c5b2395: README.md:5, 7, 78 |
 | Backend: on a laptop, CppTrader and Kautenja beat it in every round of the flash1-dev benchmark, 10.56M and 9.58M messages/s against 7.87M | matching-engine at c5b2395: README.md:29; the page's limit, site:src/content/projects/matching-engine.json `challenges[3]` |
 | Backend: a C++20 order-by-order book from Nasdaq ITCH met every check on a held-out day's 423,285,709 messages | itch-l3 at 49ffb20: README.md:3, 11, 16, 17 |
@@ -114,8 +114,8 @@ All paths are in recserve.
 
 | Number or claim | Source |
 |---|---|
-| A recommendation serving system in Go: retrieval, features, ranking and rerank behind one HTTP API | README.md:3; docs/SPEC.md:5 |
-| The user encoder and the ranker run through ONNX Runtime | README.md:67; docs/DECISIONS.md:173 (D026), 185, 190, 191 (D027) |
+| A recommendation serving system in Go: retrieval, features and ranking behind one HTTP API | at 0344676: README.md:5; docs/SPEC.md:5, 61 |
+| The user encoder run through ONNX Runtime, the ranker's trees in Go | docs/DECISIONS.md:173 (D026); at 0344676: docs/DECISIONS.md:2414 (D210) |
 | Item vectors split into shards on replicas over gRPC | README.md:5, 61; docs/DECISIONS.md:372 (D040) |
 | A search goes to the next replica when one fails and to a second when the first is slow, at most one hedge per search | README.md:62; docs/DECISIONS.md:390-391 (D041) |
 | With one replica of every shard lost, every response equals the one with all replicas healthy | docs/SPEC.md:128; docs/DECISIONS.md:396 (D041) |
@@ -143,9 +143,9 @@ All paths are in recserve.
 | With an exposure log | README.md:29, 68; docs/DECISIONS.md:517 (D049) |
 | Rate and in-flight limits that answer 503 at once | README.md:29, 69; docs/DECISIONS.md:526 (D050) |
 | OpenTelemetry traces from the gateway's API through each stage to the replicas' searches | README.md:70; docs/DECISIONS.md:540 (D051) |
-| A logistic-regression ranker over six features | README.md:67; docs/DECISIONS.md:185, 191 (D027) |
+| The first ranker, a logistic regression over six features | README.md:67; docs/DECISIONS.md:185, 191 (D027); at 0344676: docs/DECISIONS.md:1728 (D160, trees since) |
 | Its bundle carries golden features that the gateway recomputes at load | README.md:67; docs/DECISIONS.md:192 (D027) |
-| On 680 held-out users its recall@10 is 0.091 against 0.026 for retrieval order, measured before MMR | README.md:120; docs/DECISIONS.md:191 (D027) |
+| On 680 held-out users its recall@10 is 0.091 against 0.026 for retrieval order, measured before the rerank (MMR) of that time | README.md:120; docs/DECISIONS.md:191 (D027); at 0344676: docs/DECISIONS.md:1480 (D140, no rerank) |
 | Its weight on the vector score is negative | docs/DECISIONS.md:191 (D027) |
 | A CPU profile at 400 requests/s put 54% of a replica's CPU in the inner product of exact search | docs/BENCHMARKS.md:501 (54.2%); docs/DECISIONS.md:566-567 (D053) |
 | Rewritten in AVX2 with a fixed order of additions | docs/DECISIONS.md:566 (D053); docs/BENCHMARKS.md:503 |

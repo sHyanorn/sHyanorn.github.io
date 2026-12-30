@@ -74,8 +74,8 @@
       },
       "items": [
         {
-          "en": "A recommendation serving system in Go: retrieval, features, ranking and rerank behind one HTTP API, with the user encoder and the ranker run through ONNX Runtime.",
-          "zh": "用 Go 写的推荐服务系统：召回、特征、排序和重排在同一个 HTTP 接口后面，用户编码器和排序模型通过 ONNX Runtime 运行。"
+          "en": "A recommendation serving system in Go: retrieval, features and ranking behind one HTTP API, with the user encoder run through ONNX Runtime and the ranker's trees in Go.",
+          "zh": "用 Go 写的推荐服务系统：召回、特征和排序在同一个 HTTP 接口后面，用户编码器通过 ONNX Runtime 运行，排序模型的树用 Go 计算。"
         },
         {
           "en": "Item vectors split into shards on replicas over gRPC: a search goes to the next replica when one fails and to a second when the first is slow, at most one hedge per search. With one replica of every shard lost, every response equals the one with all replicas healthy; for a replica that goes silent, this holds within the hedge budget, and once five of its calls in a row have ended at the shard deadline it is left out, and tried again with one search a second, while the other replica of its shard answers in time.",
@@ -98,8 +98,8 @@
           "zh": "按实验名和用户 ID 的哈希把用户分到 A/B 实验组，并写曝光日志；速率和在途请求数超限时立刻回 503；OpenTelemetry 追踪从网关的接口经每个阶段一直到副本上的搜索。"
         },
         {
-          "en": "A logistic-regression ranker over six features, whose bundle carries golden features that the gateway recomputes at load. On 680 held-out users its recall@10 is 0.091 against 0.026 for retrieval order, measured before MMR, and its weight on the vector score is negative.",
-          "zh": "六个特征上的逻辑回归排序模型，模型包带着黄金特征，网关加载时重算核对。在 680 个留出用户上，它的 recall@10 是 0.091，召回顺序是 0.026，在 MMR 之前测得；它给向量分的权重是负的。"
+          "en": "A ranker whose bundle carries golden features that the gateway recomputes at load. On 680 held-out users the first one, a logistic regression over six features, had a recall@10 of 0.091 against 0.026 for retrieval order, measured before the rerank it had then, and its weight on the vector score was negative.",
+          "zh": "排序模型的模型包带着黄金特征，网关加载时重算核对。第一个排序模型是六个特征上的逻辑回归，在 680 个留出用户上的 recall@10 是 0.091，召回顺序是 0.026，在当时的重排之前测得；它给向量分的权重是负的。"
         },
         {
           "en": "A CPU profile at 400 requests/s put 54% of a replica's CPU in the inner product of exact search. Rewritten in AVX2 with a fixed order of additions, it takes 4.2 to 5.4 times less time, and p99 at 400 requests/s fell from 6.90–7.79 ms to 4.27–4.64 ms; at that rate the gateway's CPU per request is not resolved on this machine.",

@@ -2,8 +2,8 @@
   "title": "recserve",
   "order": 6,
   "summary": {
-    "en": "A recommendation serving system in Go: retrieval, features, ranking and rerank behind one HTTP API, with the item vectors on gRPC shard replicas. In kind at 100 requests/s, through rolling restarts of the gateways and of the replicas and a bundle swap, 15,000 of 15,000 responses were neither failed nor degraded, with stage budgets of 100 ms.",
-    "zh": "用 Go 写的推荐服务系统：召回、特征、排序和重排在同一个 HTTP 接口后面，物品向量分片放在 gRPC 副本上。在 kind 集群里每秒 100 个请求下，经过网关滚动重启、副本滚动重启和一次换包，15,000 个响应里没有一个失败或降级；各阶段的时间预算设为 100 ms。"
+    "en": "A recommendation serving system in Go: retrieval, features and ranking behind one HTTP API, with the item vectors on gRPC shard replicas. In kind at 100 requests/s, through rolling restarts of the gateways and of the replicas and a bundle swap, 15,000 of 15,000 responses were neither failed nor degraded, with stage budgets of 100 ms.",
+    "zh": "用 Go 写的推荐服务系统：召回、特征和排序在同一个 HTTP 接口后面，物品向量分片放在 gRPC 副本上。在 kind 集群里每秒 100 个请求下，经过网关滚动重启、副本滚动重启和一次换包，15,000 个响应里没有一个失败或降级；各阶段的时间预算设为 100 ms。"
   },
   "tags": [
     {
@@ -61,8 +61,8 @@
           "zh": "条形图，排序模型在 680 个留出用户上的结果，在 MMR 之前。recall@10：排序模型 0.091，召回顺序 0.026。按用户平均的 AUC：排序模型 0.726，召回顺序 0.388，图上有一条 0.5 的参考线。"
         },
         "caption": {
-          "en": "The logistic-regression ranker on the 680 held-out users, measured before MMR: recall@10 0.091 against 0.026 for retrieval order, mean per-user AUC 0.726 against 0.388. Users none of whose valid items were among the candidates are left out, which leaves 3,402 of 14,239, and 20% of those are held out.",
-          "zh": "逻辑回归排序模型在 680 个留出用户上的结果，在 MMR 之前测得：recall@10 是 0.091，召回顺序是 0.026；按用户平均的 AUC 是 0.726，召回顺序是 0.388。验证集里的物品一个都没进候选的用户被排除，14,239 个用户剩下 3,402 个，其中 20% 留出。"
+          "en": "The first ranker, a logistic regression, on the 680 held-out users, measured before MMR, the rerank the service had until 0.5.0: recall@10 0.091 against 0.026 for retrieval order, mean per-user AUC 0.726 against 0.388. Users none of whose valid items were among the candidates are left out, which leaves 3,402 of 14,239, and 20% of those are held out.",
+          "zh": "第一个排序模型（逻辑回归）在 680 个留出用户上的结果，在 MMR 之前测得，MMR 是 0.5.0 以前服务里的重排步骤：recall@10 是 0.091，召回顺序是 0.026；按用户平均的 AUC 是 0.726，召回顺序是 0.388。验证集里的物品一个都没进候选的用户被排除，14,239 个用户剩下 3,402 个，其中 20% 留出。"
         }
       }
     ]
@@ -75,8 +75,8 @@
           "zh": "0 / 15,000"
         },
         "label": {
-          "en": "responses failed or degraded in kind at 100 requests/s, through rolling restarts of the gateways and of the replicas and a bundle swap. The stage budgets there are 100 ms, where the specification has 5 to 15 ms",
-          "zh": "kind 集群里每秒 100 个请求下，网关滚动重启、副本滚动重启和一次换包期间失败或降级的响应数。那里各阶段的时间预算是 100 ms，规格里是 5 到 15 ms"
+          "en": "responses failed or degraded in kind at 100 requests/s, through rolling restarts of the gateways and of the replicas and a bundle swap. The stage budgets there are 100 ms, where the specification has 5 to 30 ms",
+          "zh": "kind 集群里每秒 100 个请求下，网关滚动重启、副本滚动重启和一次换包期间失败或降级的响应数。那里各阶段的时间预算是 100 ms，规格里是 5 到 30 ms"
         }
       },
       {
@@ -85,8 +85,8 @@
           "zh": "0.091"
         },
         "label": {
-          "en": "recall@10 of the logistic-regression ranker on 680 held-out users, against 0.026 for retrieval order, measured before MMR. The weight it gives the vector score is negative",
-          "zh": "逻辑回归排序模型在 680 个留出用户上的 recall@10，召回顺序是 0.026，在 MMR 之前测得。模型给向量分的权重是负的"
+          "en": "recall@10 of the first ranker, a logistic regression, on 680 held-out users, against 0.026 for retrieval order, measured before MMR. The weight it gave the vector score was negative",
+          "zh": "第一个排序模型（逻辑回归）在 680 个留出用户上的 recall@10，召回顺序是 0.026，在 MMR 之前测得。它给向量分的权重是负的"
         }
       },
       {
@@ -111,21 +111,21 @@
       }
     ],
     "note": {
-      "en": "The latency and load figures here come from cloud VMs with 4 vCPUs. The kind cluster is one node, which the control plane and the load generator share. The catalog has 25.6k items, where exact search takes about 2 ms on one core, so the shards show the mechanism and are not needed for speed. The kind check and the ranker's figures are in the decision log (D047, D027). In the load sweep (replay, result cache off, three runs per rate), the highest rate at which every run had p99 at most 50 ms and at most 1% of responses degraded was 550 requests/s, p99 4.6 to 5.1 ms, with the history budget then at 3 ms. In the fault runs of 12 November 2026 (275 requests/s on one 4-vCPU VM, result cache off, three runs per fault), four faults passed their criteria with no error and a fault-phase p99 of 6.8 to 20.5 ms: a replica killed, a replica paused, a replica whose searches hang, and 50 ms of latency on a shard. Valkey down failed, one run taking 7 s to recover with 5 s allowed; since a fix it passes, in 0, 0 and 1 s. The ingest consumer paused was not judged: one of its runs had no valid attempt. The sweep and these fault runs come from different VMs and are not compared.",
-      "zh": "这里延迟和负载的数字来自 4 个 vCPU 的云主机。kind 集群只有一个节点，控制面和压测程序都在上面。物品库有 2.56 万个物品，这个规模下精确搜索在单核上约 2 ms，所以分片只是演示机制，速度上并不需要。kind 检查和排序模型的数字在决策记录里（D047、D027）。负载扫描（回放，关闭结果缓存，每个速率三次运行）里，每次运行都满足 p99 不超过 50 ms、降级响应不超过 1% 的最高速率是每秒 550 个请求，p99 为 4.6 到 5.1 ms，当时读历史的预算是 3 ms。2026 年 11 月 12 日的故障注入运行（一台 4 vCPU 的虚拟机上每秒 275 个请求，关闭结果缓存，每种故障三次运行）里，四种故障按标准通过，没有错误，故障阶段的 p99 为 6.8 到 20.5 ms：杀掉一个副本、暂停一个副本、一个副本的搜索挂起、一个分片加 50 ms 延迟。Valkey 不可用没有通过：有一次运行用了 7 秒才恢复，标准是 5 秒；修复之后通过，三次分别用 0、0 和 1 秒恢复。暂停 ingest 消费程序没有判定：它有一次运行的几次尝试都无效。负载扫描和这组故障运行来自不同的虚拟机，不互相比较。"
+      "en": "The latency and load figures here come from cloud VMs with 4 vCPUs. The kind cluster is one node, which the control plane and the load generator share. The catalog has 25.6k items, where exact search takes about 2 ms on one core, so the shards show the mechanism and are not needed for speed. The kind check and the ranker's figures are in the decision log (D047, D027). In the load sweep of 11 November 2026 (replay, no stream window, result cache off, three runs per rate), the highest rate at which every run had p99 at most 50 ms and at most 1% of responses degraded was 550 requests/s, p99 4.6 to 5.1 ms, with the history budget then at 3 ms. On 25 December 2026, on another VM, 0.5.0 held 1,100 requests/s within the same limits without a stream window, and 550 with one of 14 days and an event after each request. In the fault runs of 12 November 2026 (275 requests/s on one 4-vCPU VM, result cache off, three runs per fault), four faults passed their criteria with no error and a fault-phase p99 of 6.8 to 20.5 ms: a replica killed, a replica paused, a replica whose searches hang, and 50 ms of latency on a shard. Valkey down failed, one run taking 7 s to recover with 5 s allowed; since a fix it passes, in 0, 0 and 1 s. The ingest consumer paused was not judged: one of its runs had no valid attempt. The November sweep and these fault runs come from different VMs and are not compared.",
+      "zh": "这里延迟和负载的数字来自 4 个 vCPU 的云主机。kind 集群只有一个节点，控制面和压测程序都在上面。物品库有 2.56 万个物品，这个规模下精确搜索在单核上约 2 ms，所以分片只是演示机制，速度上并不需要。kind 检查和排序模型的数字在决策记录里（D047、D027）。2026 年 11 月 11 日的负载扫描（回放，不带事件流窗口，关闭结果缓存，每个速率三次运行）里，每次运行都满足 p99 不超过 50 ms、降级响应不超过 1% 的最高速率是每秒 550 个请求，p99 为 4.6 到 5.1 ms，当时读历史的预算是 3 ms。2026 年 12 月 25 日在另一台虚拟机上，0.5.0 在同样的限度内不带窗口是每秒 1,100 个请求，带 14 天窗口、每个请求后跟一个事件时是 550 个。2026 年 11 月 12 日的故障注入运行（一台 4 vCPU 的虚拟机上每秒 275 个请求，关闭结果缓存，每种故障三次运行）里，四种故障按标准通过，没有错误，故障阶段的 p99 为 6.8 到 20.5 ms：杀掉一个副本、暂停一个副本、一个副本的搜索挂起、一个分片加 50 ms 延迟。Valkey 不可用没有通过：有一次运行用了 7 秒才恢复，标准是 5 秒；修复之后通过，三次分别用 0、0 和 1 秒恢复。暂停 ingest 消费程序没有判定：它有一次运行的几次尝试都无效。11 月的负载扫描和这组故障运行来自不同的虚拟机，不互相比较。"
     },
     "source": {
       "label": {
         "en": "Benchmarks",
         "zh": "基准测试"
       },
-      "url": "https://github.com/sHyanorn/recserve/blob/78325c8b5ed8ec8f472facfdbea61915fe59fdd1/docs/BENCHMARKS.md"
+      "url": "https://github.com/sHyanorn/recserve/blob/03446768f5c0e7964b88d77454abe39a4e0489b7/docs/BENCHMARKS.md"
     }
   },
   "problem": [
     {
-      "en": "recserve is the serving side of a recommender: a request passes multi-source retrieval, a point-in-time feature lookup, model ranking and re-ranking under a latency budget. Serving engineering is the focus: latency, throughput, availability, distribution and observability. The models it serves so far are simple.",
-      "zh": "recserve 是推荐系统的服务端：一个请求在延迟预算内依次经过多路召回、按请求时间点取特征、模型排序和重排。重点是服务工程：延迟、吞吐、可用性、分布式和可观测性。目前它服务的模型都很简单。"
+      "en": "recserve is the serving side of a recommender: a request passes multi-source retrieval, a point-in-time feature lookup and model ranking under a latency budget. Serving engineering is the focus: latency, throughput, availability, distribution and observability. The models it serves so far are simple.",
+      "zh": "recserve 是推荐系统的服务端：一个请求在延迟预算内依次经过多路召回、按请求时间点取特征和模型排序。重点是服务工程：延迟、吞吐、可用性、分布式和可观测性。目前它服务的模型都很简单。"
     },
     {
       "en": "The goal is behaviour that a test can state. A response never mixes two bundle versions. With one replica of every shard lost, every response equals the one with all replicas healthy; for a replica that goes silent, this holds within the hedge budget, and once five of its calls in a row have ended at the shard deadline it is left out, and tried again with one search a second, while the other replica of its shard answers in time. With Valkey unavailable, every response is still a 200 that uses the request's own recent items and says so. An event delivered more than once, in any order, leaves every history and every response unchanged.",
@@ -188,8 +188,8 @@
       }
     },
     "description": {
-      "en": "The gateway (`cmd/gateway`) loads a model bundle, whose version is the digest of its files, and answers `POST /v1/recommend`. It assigns the A/B arm, reads the user's history and the result cache from Valkey through a circuit breaker, encodes the user with ONNX Runtime, retrieves from co-occurrence, popularity and the item vectors, drops the items the user has seen, ranks them in the arm that uses the ranker, then applies MMR. Each stage has its own deadline: a stage that runs out is skipped or falls back, and the response lists the reasons. The item vectors are split into shards, which the gateway holds itself or, as in compose and kind, searches on `annshard` replicas over gRPC: a failed call goes to the next replica at once, a slow one gets at most one hedge, and a replica whose calls end at the shard deadline five times in a row is left out, and tried again with one search a second, while the other replica of its shard answers in time. `POST /v1/events` produces to Kafka, and the ingest consumer applies each event to the histories idempotently, then commits. In a bundle swap the gateway loads and verifies the new version and has every replica prepare it, one replica per shard being enough to go on, then activates it with one atomic store.",
-      "zh": "网关（`cmd/gateway`）加载一个模型包，包的版本号是其中文件的摘要，对外应答 `POST /v1/recommend`。它先分配 A/B 实验组，经熔断器从 Valkey 读用户历史和结果缓存，用 ONNX Runtime 编码用户，从共现、热门和物品向量三路召回，去掉用户看过的物品，在使用排序模型的实验组里排序，再做 MMR。每个阶段有自己的期限：超时的阶段被跳过或退回备用做法，响应里列出原因。物品向量分成若干分片，由网关自己持有，或者像 compose 和 kind 里那样放在 `annshard` 副本上经 gRPC 搜索：调用失败立刻转到下一个副本，慢的调用最多补发一次对冲；调用连续五次到分片期限都没应答的副本，在同分片另一个副本按时应答时被摘除，每秒只再试一次。`POST /v1/events` 把事件写入 Kafka，ingest 消费程序把每个事件幂等地写进用户历史，然后提交。换包时，网关先加载并校验新版本，再让每个副本备好它，每个分片有一个副本备好就可以继续，最后用一次原子写入切换过去。"
+      "en": "The gateway (`cmd/gateway`) loads a model bundle, whose version is the digest of its files, and answers `POST /v1/recommend`. It assigns the A/B arm, reads the user's history and the result cache from Valkey through a circuit breaker, encodes the user with ONNX Runtime, retrieves from co-occurrence, popularity and the item vectors, drops the items the user has seen, and ranks the rest in the arm that uses the ranker. Each stage has its own deadline: a stage that runs out is skipped or falls back, and the response lists the reasons. The item vectors are split into shards, which the gateway holds itself or, as in compose and kind, searches on `annshard` replicas over gRPC: a failed call goes to the next replica at once, a slow one gets at most one hedge, and a replica whose calls end at the shard deadline five times in a row is left out, and tried again with one search a second, while the other replica of its shard answers in time. `POST /v1/events` produces to Kafka, and the ingest consumer applies each event to the histories idempotently, then commits. In a bundle swap the gateway loads and verifies the new version and has every replica prepare it, one replica per shard being enough to go on, then activates it with one atomic store.",
+      "zh": "网关（`cmd/gateway`）加载一个模型包，包的版本号是其中文件的摘要，对外应答 `POST /v1/recommend`。它先分配 A/B 实验组，经熔断器从 Valkey 读用户历史和结果缓存，用 ONNX Runtime 编码用户，从共现、热门和物品向量三路召回，去掉用户看过的物品，在使用排序模型的实验组里给剩下的排序。每个阶段有自己的期限：超时的阶段被跳过或退回备用做法，响应里列出原因。物品向量分成若干分片，由网关自己持有，或者像 compose 和 kind 里那样放在 `annshard` 副本上经 gRPC 搜索：调用失败立刻转到下一个副本，慢的调用最多补发一次对冲；调用连续五次到分片期限都没应答的副本，在同分片另一个副本按时应答时被摘除，每秒只再试一次。`POST /v1/events` 把事件写入 Kafka，ingest 消费程序把每个事件幂等地写进用户历史，然后提交。换包时，网关先加载并校验新版本，再让每个副本备好它，每个分片有一个副本备好就可以继续，最后用一次原子写入切换过去。"
     }
   },
   "decisions": {
@@ -234,8 +234,8 @@
           "zh": "排序模型在模型包加载时接受检查"
         },
         "body": {
-          "en": "`ranker.onnx` is a logistic regression over six features. Every call passes 512 rows, so loading checks that each row's score depends on that row only. The bundle carries golden cases with their features, computed by the Python code that computed the training features; the gateway recomputes them with its own code and rejects the bundle if any differs by more than 1e-6. If the ranker times out or fails, the retrieval scores are kept.",
-          "zh": "`ranker.onnx` 是六个特征上的逻辑回归。每次调用都传 512 行，所以加载时检查每一行的分数只取决于这一行。模型包带着黄金用例和它们的特征，由计算训练特征的同一份 Python 代码算出；网关用自己的代码重算一遍，只要有一个相差超过 1e-6 就拒绝这个包。排序模型超时或失败时，保留召回分数。"
+          "en": "Since 0.5.0 `ranker.onnx` holds 300 small trees, or a linear score for a shop with few customers. A call passes up to 512 candidates, and loading checks that each row's score depends on that row only. The bundle carries golden cases with their features, computed by the Python code that computed the training features; the gateway recomputes them with its own code and rejects the bundle if any differs by more than 1e-6. If the ranker times out or fails, the retrieval scores are kept.",
+          "zh": "从 0.5.0 起，`ranker.onnx` 是 300 棵小树；顾客少的店铺用一个线性打分。每次调用最多传 512 个候选，加载时检查每一行的分数只取决于这一行。模型包带着黄金用例和它们的特征，由计算训练特征的同一份 Python 代码算出；网关用自己的代码重算一遍，只要有一个相差超过 1e-6 就拒绝这个包。排序模型超时或失败时，保留召回分数。"
         }
       },
       {
@@ -250,7 +250,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/recserve/blob/78325c8b5ed8ec8f472facfdbea61915fe59fdd1/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/recserve/blob/03446768f5c0e7964b88d77454abe39a4e0489b7/docs/DECISIONS.md"
   },
   "challenges": [
     {
@@ -259,8 +259,8 @@
         "zh": "网关一直在连旧地址"
       },
       "body": {
-        "en": "A replica restarted under its name comes back on another address. With gRPC's default of 30 s between DNS resolutions, two of three gateways reached the new address 30 s after the Pod was deleted, though the replica was ready after 1 s, and in the kind check 815 of 15,000 responses were degraded. The gateway now lets a name be resolved again after one second, and all three gateways reached the replica within 2 to 3 s.",
-        "zh": "副本按原名重启后会换一个地址。用 gRPC 默认的 30 秒 DNS 解析间隔，三个网关里有两个在 Pod 被删除 30 秒后才连上新地址，而副本 1 秒后就已就绪；kind 检查里 15,000 个响应有 815 个降级。现在网关允许一个名字在一秒后重新解析，三个网关都在 2 到 3 秒内连上了副本。"
+        "en": "A replica restarted under its name comes back on another address. With gRPC's default of 30 s between DNS resolutions, two of three gateways reached the new address 30 s after the Pod was deleted, though the replica was ready after 1 s, and in the kind check 815 of 15,000 responses were degraded. With a name resolved again after one second, all three gateways reached the replica within 2 to 3 s. A replica that was down for minutes still waited longer: after four minutes, the gateway's first answer from it came 36 to 58 s after its return. Since 0.5.0 the gateway looks the name up at each attempt to connect, and in the same trials that took at most 4.5 s.",
+        "zh": "副本按原名重启后会换一个地址。用 gRPC 默认的 30 秒 DNS 解析间隔，三个网关里有两个在 Pod 被删除 30 秒后才连上新地址，而副本 1 秒后就已就绪；kind 检查里 15,000 个响应有 815 个降级。改成一个名字一秒后就能重新解析，三个网关都在 2 到 3 秒内连上了副本。停了几分钟的副本仍然要等更久：停四分钟再回来，网关要过 36 到 58 秒才收到它的第一个应答。从 0.5.0 起，网关每次尝试连接都重新查一次名字，同样的试验里最多用了 4.5 秒。"
       }
     },
     {
@@ -275,12 +275,12 @@
     },
     {
       "title": {
-        "en": "A ranker whose weight on the vector score is negative",
+        "en": "A ranker whose weight on the vector score was negative",
         "zh": "排序模型给向量分的权重是负的"
       },
       "body": {
-        "en": "On the 680 held-out users the ranker's recall@10 is 0.091 against 0.026 for retrieval order. The weight it gives the vector score is negative: among the candidates, the items a user went on to choose came more from co-occurrence and popularity than from the vector score. Both figures are measured before MMR. In an offline run of the pipeline in process, with no stage budgets and MMR included, on 43,249 test events, recall@10 is 0.0181, and 0.0050 with the ranker forced to fail, which keeps the retrieval scores: a difference of −0.0131, 95% interval over test events −0.0143 to −0.0119. With co-occurrence forced to fail it is 0.0098; with the encoder forced to fail, no metric moves by more than 0.0004. Its effect on users is for an A/B experiment to show.",
-        "zh": "在 680 个留出用户上，排序模型的 recall@10 是 0.091，召回顺序是 0.026。模型给向量分的权重是负的：在候选里，用户后来选的物品来自共现和热门的多，来自向量分的少。两个数都是在 MMR 之前测的。在进程内离线运行管线，不设阶段预算，含 MMR，在 43,249 个测试事件上 recall@10 是 0.0181；强制排序模型失败、保留召回分数时是 0.0050，相差 −0.0131，按测试事件计算的 95% 区间为 −0.0143 到 −0.0119。强制共现失败时是 0.0098；强制编码器失败时，各项指标的变化都不超过 0.0004。它对用户的实际影响仍要由 A/B 实验来回答。"
+        "en": "On the 680 held-out users the recall@10 of the first ranker, a logistic regression, was 0.091 against 0.026 for retrieval order. The weight it gave the vector score was negative: among the candidates, the items a user went on to choose came more from co-occurrence and popularity than from the vector score. Both figures were measured before MMR, the rerank that 0.5.0 removed. In an offline run of the pipeline in process, with no stage budgets and MMR included, on 43,249 test events, recall@10 is 0.0181, and 0.0050 with the ranker forced to fail, which keeps the retrieval scores: a difference of −0.0131, 95% interval over test events −0.0143 to −0.0119. With co-occurrence forced to fail it is 0.0098; with the encoder forced to fail, no metric moves by more than 0.0004.",
+        "zh": "在 680 个留出用户上，第一个排序模型（逻辑回归）的 recall@10 是 0.091，召回顺序是 0.026。它给向量分的权重是负的：在候选里，用户后来选的物品来自共现和热门的多，来自向量分的少。两个数都是在 MMR 之前测的，这一步重排在 0.5.0 里去掉了。在进程内离线运行管线，不设阶段预算，含 MMR，在 43,249 个测试事件上 recall@10 是 0.0181；强制排序模型失败、保留召回分数时是 0.0050，相差 −0.0131，按测试事件计算的 95% 区间为 −0.0143 到 −0.0119。强制共现失败时是 0.0098；强制编码器失败时，各项指标的变化都不超过 0.0004。"
       }
     },
     {
