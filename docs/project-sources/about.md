@@ -15,7 +15,7 @@ The intro, then the three areas.
 | Recommendation and search: on Duolingo's randomized notification logs a template bandit beats uniform choice by 0.00174 (0.00126 to 0.00221) in two-hour completion per notification | push-lab at 70ba1e9: README.md:8 |
 | Recommendation and search: with equal tuning, SASRec with full cross-entropy beats BCE with one negative by 26.5% to 39.7% in mean log NDCG@10 (over MovieLens-1M, Video_Games and Steam) | seqrec-lab at edcc08c: README.md:5 (equal tuning budgets; MovieLens-1M, Video_Games, Steam), 7 |
 | Recommendation and search: BM25 in Go equals Pyserini's published BEIR nDCG@10 and Recall@100 to four decimals on six datasets | retrieval-lab at 35f1473: README.md:5, 7, 33 |
-| Recommendation and search: a Go HNSW index at 0.76 to 1.11 times the queries per second of hnswlib called from Python, at Recall@10 of 0.90 and 0.95, on one thread | vecindex at 9d8008e: README.md:5, 10, 84, 86, 93-101 |
+| Recommendation and search: a Go HNSW index, v0.4.0, at 0.76 to 1.11 times the queries per second of hnswlib called from Python, at Recall@10 of 0.90 and 0.95, on one thread of an x86 laptop | vecindex at 9d8008e: README.md:5, 10, 84, 86, 93-101; at d0906cf: docs/BENCHMARKS.md:5, 468, 903, 1449 |
 | Evaluation checks: a pre-registered re-scoring on the Open Bandit Dataset | ope-checks at 31f81a3: README.md:5, 9, 17 |
 | Evaluation checks: a published MIPS result reverses once its code's target probabilities, put on other (item, position) pairs (238 of 240), are moved back ("flips" on all 3 campaigns, with rows or blocks, against both references) | ope-checks at 31f81a3: README.md:9 |
 | Evaluation checks: so does a later CHIPS result (C4, AISTATS 2025) from such code, at 100,000 rows | ope-checks at 31f81a3: README.md:9, 21; obd_rescore2/README.md:3, 6, 8, 35 |
@@ -103,8 +103,8 @@ Item 12. All paths are in vecindex.
 | Number or claim | Source |
 |---|---|
 | An HNSW library in Go | README.md:5 |
-| Split out of recserve so that it and retrieval-lab import one version | docs/DECISIONS.md:7-8 (D001) |
-| The float32 search and the `WriteTo` format kept bit for bit since the first version | README.md:7 |
+| Split out of recserve into a module that retrieval-lab imports; recserve has its own packages | docs/DECISIONS.md:7-8 (D001); retrieval-lab at 164ac3a: go.mod:9; recserve at 0344676: go.mod (no vecindex), internal/hnsw, internal/vec |
+| The float32 search and the `WriteTo` format kept bit for bit since the first version, over rows that all differ | README.md:7; equal rows get another graph since v0.10.0, at d0906cf: docs/DECISIONS.md:313 (D036) |
 | Checked in CI on one configuration by eight SHA-256 values | README.md:7, 68; docs/DECISIONS.md:51 (D006) |
 | Recall@10 of 0.9921 at ef 200 on FiQA's 57,638 documents, also with int8 codes steering the search and every candidate rescored exactly | README.md:9 |
 

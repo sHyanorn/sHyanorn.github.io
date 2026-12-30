@@ -55,8 +55,8 @@
           "zh": "稠密检索用 ONNX Runtime 上的 BGE-base-en-v1.5 加精确搜索：在六个 BEIR 测试集上，nDCG@10 与 Pyserini 的相差不超过 0.0006，除 TREC-COVID 外不超过 0.0004。把 SciFact 和 ArguAna 每篇文档的向量与 Pyserini 的逐一比较，查出 28 篇余弦低于 0.9999，每一篇都含有 Unicode 格式字符：Pyserini 的分词器会删掉它们，Go 的分词库没有删。"
         },
         {
-          "en": "An HNSW library in Go, split out of recserve so that it and retrieval-lab import one version: the float32 search and the `WriteTo` format kept bit for bit since the first version, checked in CI on one configuration by eight SHA-256 values, and Recall@10 of 0.9921 at ef 200 on FiQA's 57,638 documents, also with int8 codes steering the search and every candidate rescored exactly.",
-          "zh": "用 Go 写的 HNSW 库，从 recserve 中拆出来，让它和 retrieval-lab 导入同一个版本：float32 搜索和 `WriteTo` 格式从第一个版本起逐位不变，CI 在一种配置上用八个 SHA-256 值检查；在 FiQA 的 57,638 篇文档上，ef 为 200 时 Recall@10 是 0.9921，用 int8 编码引导搜索、每个候选按精确值重打分时也是。"
+          "en": "An HNSW library in Go, split out of recserve into a module that retrieval-lab imports: over rows that all differ, the float32 search and the `WriteTo` format kept bit for bit since the first version, checked in CI on one configuration by eight SHA-256 values, and Recall@10 of 0.9921 at ef 200 on FiQA's 57,638 documents, also with int8 codes steering the search and every candidate rescored exactly.",
+          "zh": "用 Go 写的 HNSW 库，从 recserve 中拆出来，做成 retrieval-lab 导入的模块：各行互不相同时，float32 搜索和 `WriteTo` 格式从第一个版本起逐位不变，CI 在一种配置上用八个 SHA-256 值检查；在 FiQA 的 57,638 篇文档上，ef 为 200 时 Recall@10 是 0.9921，用 int8 编码引导搜索、每个候选按精确值重打分时也是。"
         }
       ],
       "projects": [

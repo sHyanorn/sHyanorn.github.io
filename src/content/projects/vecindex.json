@@ -2,8 +2,8 @@
   "title": "vecindex",
   "order": 4,
   "summary": {
-    "en": "Approximate nearest neighbour search in Go: an HNSW graph searched by cosine, inner product or Euclidean distance over float32 vectors, or by a distance the caller gives, such as one over int8 or binary codes of the rows. On the vectors of FiQA's 57,638 documents its Recall@10 against exact search is 0.9265 at ef 40 and 0.9921 at ef 200 (ef is the size of the search's result list: larger is slower and finds more), and 0.9259 and 0.9921 with int8 codes steering the search and every candidate rescored exactly. The inner-product search and the `WriteTo` file format have stayed bit for bit since v0.1.0, which CI checks on one configuration with eight SHA-256 values. Timed on one thread of one laptop, its queries per second at Recall@10 of 0.90 and 0.95 are 0.76 to 1.11 times those of hnswlib called from Python, on three datasets.",
-    "zh": "用 Go 实现的近似近邻搜索：一张 HNSW 图，按 float32 向量的余弦、内积或欧氏距离搜索，也可以按调用方给的距离搜索，例如在行的 int8 或二值编码上算的距离。在 FiQA 57,638 篇文档的向量上，它相对精确搜索的 Recall@10 在 ef 为 40 时是 0.9265，为 200 时是 0.9921（ef 是搜索结果列表的大小，越大越慢，找到的越多）；用 int8 编码引导搜索、每个候选再按精确值重新打分时，是 0.9259 和 0.9921。内积搜索和 `WriteTo` 文件格式从 v0.1.0 起逐位不变，CI 在一种配置上用八个 SHA-256 值检查。在笔记本单线程上计时，Recall@10 为 0.90 和 0.95 时，它在三个数据集上的每秒查询数是从 Python 调用的 hnswlib 的 0.76 到 1.11 倍。"
+    "en": "Approximate nearest neighbour search in Go: an HNSW graph searched by cosine, inner product or Euclidean distance over float32 vectors, or by a distance the caller gives, such as one over int8 or binary codes of the rows. On the vectors of FiQA's 57,638 documents its Recall@10 against exact search is 0.9265 at ef 40 and 0.9921 at ef 200 (ef is the size of the search's result list: larger is slower and finds more), and 0.9259 and 0.9921 with int8 codes steering the search and every candidate rescored exactly. On one thread of an x86 laptop, v0.4.0 answered 0.76 to 1.11 times as many queries per second as hnswlib called from Python, at Recall@10 of 0.90 and 0.95, on three datasets.",
+    "zh": "用 Go 实现的近似近邻搜索：一张 HNSW 图，按 float32 向量的余弦、内积或欧氏距离搜索，也可以按调用方给的距离搜索，例如在行的 int8 或二值编码上算的距离。在 FiQA 57,638 篇文档的向量上，它相对精确搜索的 Recall@10 在 ef 为 40 时是 0.9265，为 200 时是 0.9921（ef 是搜索结果列表的大小，越大越慢，找到的越多）；用 int8 编码引导搜索、每个候选再按精确值重新打分时，是 0.9259 和 0.9921。在一台 x86 笔记本的单线程上，Recall@10 为 0.90 和 0.95 时，v0.4.0 在三个数据集上每秒回答的查询数是从 Python 调用的 hnswlib 的 0.76 到 1.11 倍。"
   },
   "tags": [
     { "en": "Go", "zh": "Go" },
@@ -84,8 +84,8 @@
       }
     ],
     "note": {
-      "en": "The FiQA figures were measured by retrieval-lab with v0.3.0 over Pyserini's vectors and one graph (its D038 and D040), as vecindex's README at acea6eb reports them. The synthetic set's figures are those of `bench-results/ann/ci-recall.tsv`, with efConstruction 500, seed 1 and one goroutine, where a returned row counts when its distance is within 0.001 of the 10th true distance. The timed benchmark against hnswlib, faiss and coder/hnsw ran on one vCPU of one laptop under WSL 2, and its figures do not carry to other CPUs.",
-      "zh": "FiQA 的数字由 retrieval-lab 用 v0.3.0 在 Pyserini 的向量和一张图上测得（它的 D038 和 D040），vecindex 在 acea6eb 的 README 照录。合成数据集的数字来自 `bench-results/ann/ci-recall.tsv`，efConstruction 500，种子 1，单个 goroutine；返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中。与 hnswlib、faiss 和 coder/hnsw 对比的计时基准在一台笔记本 WSL 2 里的一个 vCPU 上运行，数字不能推到其他 CPU 上。"
+      "en": "The FiQA figures were measured by retrieval-lab with v0.3.0 over Pyserini's vectors and one graph (its D038 and D040), as vecindex's README at acea6eb reports them. The synthetic set's figures are those of `bench-results/ann/ci-recall.tsv`, with efConstruction 500, seed 1 and one goroutine, where a returned row counts when its distance is within 0.001 of the 10th true distance. The timed benchmarks, v0.3.0 beside hnswlib, faiss and coder/hnsw and v0.4.0 beside hnswlib, ran on one vCPU of one laptop under WSL 2, and their figures do not carry to other CPUs.",
+      "zh": "FiQA 的数字由 retrieval-lab 用 v0.3.0 在 Pyserini 的向量和一张图上测得（它的 D038 和 D040），vecindex 在 acea6eb 的 README 照录。合成数据集的数字来自 `bench-results/ann/ci-recall.tsv`，efConstruction 500，种子 1，单个 goroutine；返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中。计时基准（v0.3.0 对 hnswlib、faiss 和 coder/hnsw，v0.4.0 对 hnswlib）在一台笔记本 WSL 2 里的一个 vCPU 上运行，数字不能推到其他 CPU 上。"
     },
     "source": {
       "label": { "en": "README", "zh": "README" },
@@ -94,16 +94,16 @@
   },
   "problem": [
     {
-      "en": "recserve and retrieval-lab both search an HNSW graph over float32 vectors with the same two Go packages. Go does not let another module import a package under `internal/`, so retrieval-lab held a copy of recserve's. vecindex makes the packages a module of their own, which gives both one version to import, each at a pinned version.",
-      "zh": "recserve 和 retrieval-lab 都用同样两个 Go 包在 float32 向量上搜索 HNSW 图。Go 不允许别的模块导入 `internal/` 下的包，所以 retrieval-lab 存了一份 recserve 的副本。vecindex 把这两个包做成独立模块，两边就有同一个版本可以导入，各自固定在一个版本上。"
+      "en": "recserve searches an HNSW graph over float32 vectors with two Go packages of its own. Go does not let another module import a package under `internal/`, so retrieval-lab held a copy of them. vecindex makes the packages a module of their own, which retrieval-lab imports at a pinned version. recserve still has its own copy.",
+      "zh": "recserve 用自己的两个 Go 包在 float32 向量上搜索 HNSW 图。Go 不允许别的模块导入 `internal/` 下的包，所以 retrieval-lab 存过一份副本。vecindex 把这两个包做成独立模块，retrieval-lab 固定导入其中一个版本；recserve 仍用自己的那一份。"
     },
     {
-      "en": "v0.1.0 is recserve's `hnsw` and `vec` at 35a47a2, unchanged but for an import path and a package comment. Later versions add beside them: v0.2.0 a second file format that `View` searches in place, such as from a file mapped into memory; v0.3.0 int8 and sign-bit codes of the rows and `SearchFunc`, which runs the same search with a distance the caller gives. The float32 search and the `WriteTo` format stay bit for bit, and the dot-product kernels in AVX2 and FMA assembly equal their fixed-order definitions to the bit, for vector lengths 0 to 300 and under fuzzing.",
-      "zh": "v0.1.0 就是 recserve 在 35a47a2 的 `hnsw` 和 `vec`，只改了一个导入路径和一段包注释。之后的版本在旁边增加功能：v0.2.0 增加第二种文件格式，由 `View` 原地搜索，例如搜索映射进内存的文件；v0.3.0 增加行的 int8 编码和符号位编码，以及 `SearchFunc`，它用调用方给的距离做同样的搜索。float32 搜索和 `WriteTo` 的格式逐位不变；AVX2、FMA 汇编写的点积内核在向量长度 0 到 300 上和模糊测试下，都与按固定顺序写出的定义逐位相等。"
+      "en": "v0.1.0 is recserve's `hnsw` and `vec` at 35a47a2, unchanged but for an import path and a package comment. Later versions add beside them: v0.2.0 a second file format that `View` searches in place, such as from a file mapped into memory; v0.3.0 int8 and sign-bit codes of the rows and `SearchFunc`, which runs the same search with a distance the caller gives. Over rows that all differ, the float32 search and the `WriteTo` format stay bit for bit, and the dot-product kernels in AVX2 and FMA assembly equal their fixed-order definitions to the bit, for vector lengths 0 to 300 and under fuzzing.",
+      "zh": "v0.1.0 就是 recserve 在 35a47a2 的 `hnsw` 和 `vec`，只改了一个导入路径和一段包注释。之后的版本在旁边增加功能：v0.2.0 增加第二种文件格式，由 `View` 原地搜索，例如搜索映射进内存的文件；v0.3.0 增加行的 int8 编码和符号位编码，以及 `SearchFunc`，它用调用方给的距离做同样的搜索。各行互不相同时，float32 搜索和 `WriteTo` 的格式逐位不变；AVX2、FMA 汇编写的点积内核在向量长度 0 到 300 上和模糊测试下，都与按固定顺序写出的定义逐位相等。"
     },
     {
-      "en": "The benchmark in `bench/` times vecindex against hnswlib, faiss's HNSW and coder/hnsw on glove-100-angular, nytimes-256-angular and yandex-200-cosine, on one thread of one laptop. Its protocol was committed before the first timed pass, and every later change to it is recorded with its reason. In slots where hnswlib was the only other library, vecindex's queries per second at Recall@10 of 0.90 and 0.95 were 0.63 to 0.87 times hnswlib's before two changes to the search and 0.76 to 1.11 times after them, each change accepted under a rule fixed before it was timed; hnswlib is called from Python, one query per call, or all queries in one call where that was more than 3% faster, and its times include the cost of the calls, as in ann-benchmarks. coder/hnsw, timed on nytimes-256-angular at M 16 only, did not reach a recall of 0.90 there.",
-      "zh": "`bench/` 里的基准在一台笔记本的单线程上，用 glove-100-angular、nytimes-256-angular 和 yandex-200-cosine 三个数据集，给 vecindex、hnswlib、faiss 的 HNSW 和 coder/hnsw 计时。它的规程在第一次计时之前提交，之后的每一处改动都连同理由记录下来。后来对搜索做了两处改动，各自按计时之前定好的规则通过验收；在只有 hnswlib 作对照的时段里，Recall@10 为 0.90 和 0.95 时，vecindex 的每秒查询数在改动前是 hnswlib 的 0.63 到 0.87 倍，改动后是 0.76 到 1.11 倍；hnswlib 从 Python 调用，每次调用一个查询，一次调用全部查询快 3% 以上时改用后者，计时包含调用的开销，和 ann-benchmarks 一样。coder/hnsw 只在 nytimes-256-angular 上以 M 16 计时，召回率没有达到 0.90。"
+      "en": "The benchmark in `bench/` timed v0.3.0 against hnswlib, faiss's HNSW and coder/hnsw, and later v0.4.0 against hnswlib, on glove-100-angular, nytimes-256-angular and yandex-200-cosine, on one thread of one laptop. Its protocol was committed before the first timed pass, and every later change to it is recorded with its reason. In slots where hnswlib was the only other library, vecindex's queries per second at Recall@10 of 0.90 and 0.95 were 0.63 to 0.87 times hnswlib's before two changes to the search and 0.76 to 1.11 times after them, each change accepted under a rule fixed before it was timed; hnswlib is called from Python, one query per call, or all queries in one call where that was more than 3% faster, and its times include the cost of the calls, as in ann-benchmarks. coder/hnsw, timed on nytimes-256-angular at M 16 only, did not reach a recall of 0.90 there.",
+      "zh": "`bench/` 里的基准在一台笔记本的单线程上，用 glove-100-angular、nytimes-256-angular 和 yandex-200-cosine 三个数据集，给 v0.3.0 与 hnswlib、faiss 的 HNSW 和 coder/hnsw 计时，后来又给 v0.4.0 与 hnswlib 计时。它的规程在第一次计时之前提交，之后的每一处改动都连同理由记录下来。后来对搜索做了两处改动，各自按计时之前定好的规则通过验收；在只有 hnswlib 作对照的时段里，Recall@10 为 0.90 和 0.95 时，vecindex 的每秒查询数在改动前是 hnswlib 的 0.63 到 0.87 倍，改动后是 0.76 到 1.11 倍；hnswlib 从 Python 调用，每次调用一个查询，一次调用全部查询快 3% 以上时改用后者，计时包含调用的开销，和 ann-benchmarks 一样。coder/hnsw 只在 nytimes-256-angular 上以 M 16 计时，召回率没有达到 0.90。"
     }
   ],
   "architecture": {
@@ -127,8 +127,8 @@
       "viewSub": { "en": "searched in place", "zh": "原地搜索" },
       "kernels": { "en": "Dot32", "zh": "Dot32" },
       "kernelsSub": {
-        "en": "fixed order, AVX2 or Go",
-        "zh": "固定求和顺序，AVX2 或 Go"
+        "en": "fixed order, assembly or Go",
+        "zh": "固定求和顺序，汇编或 Go"
       },
       "search": { "en": "Search", "zh": "Search" },
       "searchSub": {
@@ -146,8 +146,8 @@
       "checksSub": { "en": "eight SHA-256 values", "zh": "八个 SHA-256 值" }
     },
     "description": {
-      "en": "`hnsw.Build` builds the graph over the caller's float32 rows with M, efConstruction and a seed; with one goroutine the build is reproducible. The graph holds int32 neighbour lists and levels, not the vectors. `WriteTo` and `Read` store an inner-product graph in the format pinned since v0.1.0; `WriteAligned` writes a second format that `View` searches in place, the index's arrays being the bytes of the buffer. `Search` scores nodes by `vec.Dot32`, or by `vec.L2Sq32` for Euclidean distance; both add in a fixed order in Go and in AVX2 assembly. Ties go to the lower ID. `SearchFunc` runs the same algorithm with a distance the caller gives, such as `DotInt8` over int8 codes or `Hamming` over sign bits from `vec/codes.go`. `hnsw/hash_test.go` holds eight SHA-256 values of the first version, and `bench/` is the ANN benchmark, a nested module with a Python runner for hnswlib and faiss.",
-      "zh": "`hnsw.Build` 在调用方的 float32 行上按 M、efConstruction 和种子建图；单个 goroutine 建图可以复现。图里存 int32 邻居表和层级，不存向量。`WriteTo` 和 `Read` 按自 v0.1.0 起固定的格式存取用内积建的图；`WriteAligned` 写出第二种格式，由 `View` 原地搜索，索引的数组就是缓冲区里的字节。`Search` 用 `vec.Dot32` 给节点打分，欧氏距离用 `vec.L2Sq32`，两者在 Go 和 AVX2 汇编里都按同一个固定顺序相加。同分时取较小的 ID。`SearchFunc` 用调用方给的距离运行同一个算法，例如 `vec/codes.go` 里在 int8 编码上算的 `DotInt8`，或在符号位上算的 `Hamming`。`hnsw/hash_test.go` 存着第一个版本的八个 SHA-256 值；`bench/` 是近似近邻基准，一个嵌套模块，带一个运行 hnswlib 和 faiss 的 Python 程序。"
+      "en": "`hnsw.Build` builds the graph over the caller's float32 rows with M, efConstruction and a seed; with one goroutine the build is reproducible. The graph holds int32 neighbour lists and levels, not the vectors. `WriteTo` and `Read` store an inner-product graph in the format pinned since v0.1.0; `WriteAligned` writes a second format that `View` searches in place, the index's arrays being the bytes of the buffer. `Search` scores nodes by `vec.Dot32`, or by `vec.L2Sq32` for Euclidean distance; both add in a fixed order in Go and in AVX2 and AVX-512 assembly. Ties go to the lower ID. `SearchFunc` runs the same algorithm with a distance the caller gives, such as `DotInt8` over int8 codes or `Hamming` over sign bits from `vec/codes.go`. `hnsw/hash_test.go` holds eight SHA-256 values of the first version, and `bench/` is the ANN benchmark, a nested module with a Python runner for hnswlib and faiss.",
+      "zh": "`hnsw.Build` 在调用方的 float32 行上按 M、efConstruction 和种子建图；单个 goroutine 建图可以复现。图里存 int32 邻居表和层级，不存向量。`WriteTo` 和 `Read` 按自 v0.1.0 起固定的格式存取用内积建的图；`WriteAligned` 写出第二种格式，由 `View` 原地搜索，索引的数组就是缓冲区里的字节。`Search` 用 `vec.Dot32` 给节点打分，欧氏距离用 `vec.L2Sq32`，两者在 Go 和 AVX2、AVX-512 汇编里都按同一个固定顺序相加。同分时取较小的 ID。`SearchFunc` 用调用方给的距离运行同一个算法，例如 `vec/codes.go` 里在 int8 编码上算的 `DotInt8`，或在符号位上算的 `Hamming`。`hnsw/hash_test.go` 存着第一个版本的八个 SHA-256 值；`bench/` 是近似近邻基准，一个嵌套模块，带一个运行 hnswlib 和 faiss 的 Python 程序。"
     }
   },
   "decisions": {
@@ -159,8 +159,8 @@
           "zh": "第一个版本就是 recserve 的代码"
         },
         "body": {
-          "en": "v0.1.0 is `internal/hnsw` and `internal/vec` of recserve at 35a47a2, unchanged except for the import path of `vec` and the package comment of `hnsw`. Later versions add functions and formats beside the existing ones. Copying unchanged keeps the first version comparable with its source byte for byte, and a module of its own gives recserve and retrieval-lab one version to import.",
-          "zh": "v0.1.0 是 recserve 在 35a47a2 的 `internal/hnsw` 和 `internal/vec`，只改了 `vec` 的导入路径和 `hnsw` 的包注释。之后的版本在已有的函数和格式旁边增加新的。原样复制，第一个版本就能和来源逐字节比较；独立成模块，两边就有同一个版本可以导入。"
+          "en": "v0.1.0 is `internal/hnsw` and `internal/vec` of recserve at 35a47a2, unchanged except for the import path of `vec` and the package comment of `hnsw`. Later versions add functions and formats beside the existing ones. Copying unchanged keeps the first version comparable with its source byte for byte, and a module of its own gives retrieval-lab a version to import.",
+          "zh": "v0.1.0 是 recserve 在 35a47a2 的 `internal/hnsw` 和 `internal/vec`，只改了 `vec` 的导入路径和 `hnsw` 的包注释。之后的版本在已有的函数和格式旁边增加新的。原样复制，第一个版本就能和来源逐字节比较；独立成模块，retrieval-lab 就有一个版本可以导入。"
         }
       },
       {
@@ -217,8 +217,8 @@
         "zh": "没有搜索能到达的节点"
       },
       "body": {
-        "en": "Pruning can remove every link to a node, as in hnswlib and faiss. In one of the tests' data sets, built with M 4, 3 of 3,000 nodes are unreachable on layer 0 and never returned, and many identical vectors make this much worse: most copies of a vector may never be found. `StronglyConnected` reports whether every node reaches every other on layer 0.",
-        "zh": "剪枝可能删掉指向某个节点的全部链接，hnswlib 和 faiss 也是这样。在测试用的一个数据集上，用 M 4 建图，3,000 个节点里有 3 个在第 0 层不可达，永远不会被返回；大量相同的向量会让情况严重得多，一个向量的多数副本可能永远找不到。`StronglyConnected` 报告第 0 层上是否每个节点都能到达其他每个节点。"
+        "en": "Pruning can remove every link to a node, as in hnswlib and faiss. In one of the tests' data sets, built with M 4, 3 of 3,000 nodes are unreachable on layer 0 and never returned, and many nearly equal vectors make this much worse: in groups of 300, a quarter to a third of the rows are hidden from every search. Copies of one vector are all found since v0.10.0. `StronglyConnected` reports whether every node reaches every other on layer 0.",
+        "zh": "剪枝可能删掉指向某个节点的全部链接，hnswlib 和 faiss 也是这样。在测试用的一个数据集上，用 M 4 建图，3,000 个节点里有 3 个在第 0 层不可达，永远不会被返回；大量几乎相同的向量会让情况严重得多：每组 300 行时，有四分之一到三分之一的行任何搜索都找不到。从 v0.10.0 起，完全相同的向量每个副本都能找到。`StronglyConnected` 报告第 0 层上是否每个节点都能到达其他每个节点。"
       }
     },
     {
