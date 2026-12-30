@@ -7,7 +7,7 @@ kind: note
 math: false
 ---
 
-> **Updated 2026-12-23** for the classes of queries that the gate now judges by themselves, and 2026-12-22 for its new default rule on large drops, which weighs them against the large gains ([D082](https://github.com/sHyanorn/retrieval-lab/blob/5fa01075afdd7d6146209ae4f47d3132feeee721/docs/DECISIONS.md#d082-by-default-the-gate-tests-the-large-drops-against-the-large-gains)). The text of 2026-12-17 described the default of gate-v0.1.0, which allowed no large drop.
+> **Updated 2026-12-31** for the gate's third verdict, `cannot tell`, and for `-max-loss`, which takes the place of `-min-change` ([GATE.md](https://github.com/sHyanorn/retrieval-lab/blob/164ac3a90898fee66b8e6adf44f1bffbc3cbbfe0/docs/GATE.md#what-a-pass-takes)). The update of 2026-12-23 added the classes of queries, which the gate now judges by themselves. That of 2026-12-22 added the new default rule on large drops, which weighs them against the large gains ([D082](https://github.com/sHyanorn/retrieval-lab/blob/5fa01075afdd7d6146209ae4f47d3132feeee721/docs/DECISIONS.md#d082-by-default-the-gate-tests-the-large-drops-against-the-large-gains)). The text of 2026-12-17 described the default of gate-v0.1.0, which allowed no large drop.
 
 A release check on the mean and its interval passes a reranker that leaves 83 queries 0.5 or more lower in nDCG@10. On NQ, gte reranking the top 20 of a hybrid retriever raises the mean by 0.1123, with a 95% interval of 0.1025 to 0.1222. Of the 3,452 queries, 549 get worse, and 51 lose every relevant document from their top 10. Rebuilding an index also moves queries: in a hybrid of BM25 and BGE-base on HNSW, two builds that differ only in their seed leave 13 to 33 queries worse by that much. The main limit is NQ's judgements: 79 of the 83 queries have a single judged relevant passage, as do 2,786 of NQ's 3,452 (81%), so a drop can be an answer nobody judged.
 
@@ -31,12 +31,12 @@ On NQ, MiniLM's mean rises by 0.0362 from depth 10 to 50 and is 0.0025 lower at 
 
 1. **Must-answer queries.** A query listed in `-must` had a relevant document in the baseline's top 10 and has none in the candidate's.
 2. **Large drops.** The queries worse by at least `-drop`, 0.5 by default, significantly outnumber those better by as much, by a one-sided sign test with p at most 0.025. With `-max-drops N`, more than N such drops fail it instead. A drop of 0.5 is a query's only relevant document falling from rank 1 to rank 3.
-3. **The mean.** The upper end of the paired t 95% interval of the change in the mean is below `-min-change`, 0 by default.
+3. **The mean.** The paired t 95% interval of the change in the mean lies wholly below 0, or with `-max-loss` wholly below minus that loss.
 4. **Missing queries.** Without `-max-drops`, the candidate's run lacks a query that scored at least `-drop` in the baseline.
 
 With a `-groups` file that names classes of queries, such as part numbers or questions, rules 2 and 3 also judge each class by itself. In draws from retrieval-lab's runs, every candidate that broke a whole class of 20 or more working queries and improved the rest failed, against 83% without the file ([GATE.md](https://github.com/sHyanorn/retrieval-lab/blob/56824bbfc0b7cdb675fc24696f708a972bd9c8e1/docs/GATE.md#groups)).
 
-Two scores are equal when they print the same to four decimals, as trec_eval prints them, and drops are counted at that precision. It exits with 0 on a pass, 2 on a fail and 1 on an error:
+Two scores are equal when they print the same to four decimals, as trec_eval prints them, and drops are counted at that precision. A candidate that no rule fails passes only if the lower end of rule 3's interval shows a loss of at most 5% of the baseline's mean, or of at most `-max-loss`. Otherwise the verdict is `cannot tell`, and more judged queries can settle it. The gate exits with 0 on a pass, 2 on a fail, 3 when it cannot tell and 1 on an error:
 
 ```bash
 go run ./cmd/gate -qrels qrels.txt -baseline serving.run -candidate candidate.run -must navigational.txt -out report.json
@@ -44,17 +44,17 @@ go run ./cmd/gate -qrels qrels.txt -baseline serving.run -candidate candidate.ru
 
 On NQ, gte over the hybrid's top 20 passes: 83 queries drop by 0.5 or more, and 480 gain as much. `-max-drops 0`, the default of gate-v0.1.0, fails it on the 83. It also fails 109 of the 180 pairs of retrieval-lab's own runs whose second run is significantly better on the mean. The sign test fails 1 of the 180: with MiniLM's depth on ArguAna cut from 20 to 10, the mean rises by 0.0384, while 16 queries drop by 0.5 or more and 3 gain as much.
 
-Where no loss is acceptable, give `-max-drops 0` or list the queries in the `-must` file. With every NQ query on that list, the 51 that lost every relevant document fail gte on the first rule.
+Where no query may drop that far, give `-max-drops 0` or list the queries in the `-must` file. With every NQ query on that list, the 51 that lost every relevant document fail gte on the first rule.
 
-The summary names the rule that failed. In this example of 40 synthetic queries, from retrieval-lab's README, the interval of the change in the mean includes 0, so the mean rule passes the candidate, and the sign test fails it:
+The summary names the rule that failed. In this example of 40 synthetic queries, from retrieval-lab's README, the mean rises and 25 queries get better, and the sign test fails the candidate, since 8 queries drop by 0.5 or more and none gains as much:
 
 ```text
-gate: 40 queries, nDCG@10 0.7875 to 0.7062, change -0.0813 [-0.1944, +0.0318]; 17 better, 15 equal, 8 worse, 8 worse by at least 0.5, 1 better by at least 0.5
-gate: unjudged share of the top 10: baseline 0.1000, candidate 0.1075
-gate: on judged documents only: nDCG@10 0.7875 to 0.7062, change -0.0813 [-0.1944, +0.0318]
-gate: sign test of the 8 queries worse by at least 0.5 against the 1 better by as much: p 0.0195, at most 0.025
-gate: worst queries: q1 1.0000 to 0.0000, q2 1.0000 to 0.0000, q3 1.0000 to 0.0000, q4 1.0000 to 0.4307, q5 1.0000 to 0.4307
-gate: fail: searches that got much worse: 8, against 1 that got much better; each lost or gained at least 0.5 on nDCG@10's scale from 0 to 1 (sign test, p 0.0195, at most 0.025)
+gate: 40 queries, nDCG@10 0.7693 to 0.8000, change +0.0307 [-0.1420, +0.2033]; 25 better, 7 equal, 8 worse, 8 worse by at least 0.5, 0 better by at least 0.5
+gate: unjudged share of the top 10: baseline 0.0000, candidate 0.0000
+gate: on judged documents only: nDCG@10 0.7693 to 0.8000, change +0.0307 [-0.1420, +0.2033]
+gate: sign test of the 8 queries worse by at least 0.5 against the 0 better by as much: p 0.00391, at most 0.025
+gate: worst queries: q1 1.0000 to 0.0000, q2 1.0000 to 0.0000, q3 1.0000 to 0.0000, q4 1.0000 to 0.0000, q5 1.0000 to 0.0000
+gate: fail: searches that got much worse: 8, against 0 that got much better; each lost or gained at least 0.5 on nDCG@10's scale from 0 to 1 (sign test, p 0.00391, at most 0.025)
 ```
 
 ## The noise floor
