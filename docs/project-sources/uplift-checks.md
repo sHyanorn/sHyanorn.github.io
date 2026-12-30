@@ -51,7 +51,7 @@ All paths are in github.com/sHyanorn/uplift-checks at commit 3c19af2 (3c19af236b
 | Architecture: `learners.py`, `forest.py`, `deep.py`; `tuning.py` 20 configurations with a fixed seed, selection by validation R-loss from committed trial records | README:39; ranking/src/uplift_ranking/learners.py:1, forest.py:1, deep.py:1, tuning.py:1-3; PRE:276-278 | 20 |
 | Architecture: `run.py` final fits at seeds 0 to 4, manifest, dry run; read entry committed, then the test rows once | ranking/src/uplift_ranking/run.py:1-3; PRE:267-269, 275, 279 | |
 | Architecture: `resample.py` 2,000 half-samples, SE, simultaneous intervals, detectable differences; `propositions.py` decision rules; `ranking/results/` each dataset's read and dry-run results as JSON | ranking/src/uplift_ranking/resample.py:1, propositions.py:1; RES:3; `ranking/results/` (lazada.json, hillstrom.json, criteo.json and the dry-run files) | |
-| Architecture: `compare/` uplift-compare for any randomised test set, added after the three reads, tied to the study's code by a test; `efin/` the second registration | README:56, 63; CMP:3, 95; EREADME:3 | |
+| Architecture: `compare/` uplift-compare for other randomised test sets, within its README's limits, added after the three reads, tied to the study's code by a test; `efin/` the second registration | README:56, 63; CMP:3, 95; EREADME:3; at c94c9ba: CMP:114 (files at which it stops), 120-130 (limits); compare/study_tests/test_study.py:1 | |
 | Rule §5 | PRE:140-146; Yadlowsky et al. Lemma 4 at PRE:142 | 2,000, 2.80 |
 | Rule §10: a second call stops, except to rerun an interrupted read | PRE:91-93, 267-270 | |
 | Rule H2: family of 72; thresholds 9 and 26; median `MDD_sim` 0.000365, 0.00152, 0.00849 | PRE:193-195; RES:64-65, 69 | |
