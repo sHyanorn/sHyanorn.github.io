@@ -2,7 +2,7 @@
 
 Content: `src/content/projects/matching-engine.json`.
 
-Paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 7de38f0, which are at commit 7de38f01f92154e861bc62858c6a6eac1e6bf7b6, those marked 3ab6a5c, at commit 3ab6a5cd9356d1f9798b7974697e623dab79b18d, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, those marked fdfc009, at commit fdfc0095174608d0d0705246b3bcac30c78f4e14, and those marked a158fd3, at commit a158fd3fd93886c50724d3e7ad8c847d32259b24.
+Paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 7de38f0, which are at commit 7de38f01f92154e861bc62858c6a6eac1e6bf7b6, those marked 3ab6a5c, at commit 3ab6a5cd9356d1f9798b7974697e623dab79b18d, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, those marked fdfc009, at commit fdfc0095174608d0d0705246b3bcac30c78f4e14, those marked a158fd3, at commit a158fd3fd93886c50724d3e7ad8c847d32259b24, and those marked f0b6a6c, at commit f0b6a6c77e019ae548f7f445e4e12f15eaa844cc.
 
 The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); every such figure is one of the numbers below.
 
@@ -25,6 +25,7 @@ The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); eve
 | 250 ns vs 405 ns at 10000 levels; lookup steps from 18 to 517 | docs/DECISIONS.md:27 (D004) |
 | Skip list writes 26% to 101% slower | docs/DECISIONS.md:28 (D004) |
 | Write before apply; fsync every 10 ms; process crash test | docs/DECISIONS.md:105-106 (D017) |
+| What a machine crash can lose, with one symbol and with 1,000 (0.32 s, the slowest 1% at full load, on a 4 vCPU cloud VM) | f0b6a6c: README.md:84; docs/REFERENCE.md:186, 195; docs/DECISIONS.md:114 (D017), 207 (D031) |
 | Machine crash: one interval plus commands taken while an fsync was in progress | docs/DECISIONS.md:194 (D031) |
 | fsync before every reply: p99 up by 1 to 10 ms up to 30k/s | docs/BENCHMARKS.md:62, 76 |
 | Request i due at t0 + i/rate; 64 keep-alive connections | docs/DECISIONS.md:187 (D030); docs/BENCHMARKS.md:28 |
@@ -34,6 +35,7 @@ The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); eve
 | CPU per request fell 5% to 8% | docs/BENCHMARKS.md:106 |
 | `Book.Apply` 1.4% to 2% of the engine's CPU in the profiles before and after the optimizations; the book's own order index and node reuse came later; the first VM's end-to-end figures were not measured again on it | 171d3ab: docs/BENCHMARKS.md:198; 7de38f0: docs/BENCHMARKS.md:112, 145, 149; docs/DECISIONS.md:238 (D038), 244 (D039); bench-results/m5-opt/cpu-before.pprof and cpu-after.pprof (1.97% and 1.41%) |
 | fsync every 10 ms, 0.8 ms on average, tens of milliseconds at times | docs/BENCHMARKS.md:109 |
+| The fsync runs beside the matching goroutine, in rounds since D110 | f0b6a6c: docs/DECISIONS.md:208 (D031), 726 (D110) |
 | Redis, Kafka and PostgreSQL flush on a background thread | docs/DECISIONS.md:195 (D031) |
 | At 10k/s p99 5.32 to 3.82 ms, the run with the median p99 | docs/BENCHMARKS.md:111, 30 |
 | At 25k/s p99 of the runs 20.0, 36.4 and 215 ms to 19.6, 19.8 and 28.7 ms | docs/BENCHMARKS.md:112 |

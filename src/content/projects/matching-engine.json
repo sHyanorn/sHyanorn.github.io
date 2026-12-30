@@ -129,8 +129,8 @@
           "zh": "先写日志，每 10 ms 刷一次盘"
         },
         "body": {
-          "en": "Each batch of commands is written to the log before it is applied, and the log is fsynced every 10 ms. A process crash loses no acknowledged command, which a test checks by killing the engine under load; a machine crash can lose the last interval and the commands taken during an fsync in progress. Syncing before every reply was measured too: it raised the p99 by 1 to 10 ms up to 30k requests/s.",
-          "zh": "每批命令先写进日志再执行，日志每 10 ms fsync 一次。进程崩溃不会丢失已确认的命令，有一个测试专门在压测中杀掉引擎来验证；机器崩溃则可能丢掉最后一个间隔内的命令，以及 fsync 进行期间收到的命令。每次回复前都 fsync 的做法也实测过：每秒 3 万个请求以内，p99 延迟会高出 1 到 10 ms。"
+          "en": "Each batch of commands is written to the log before it is applied, and the log is fsynced every 10 ms. A process crash loses no acknowledged command, which a test checks by killing the engine under load; a machine crash can lose the last interval and the commands taken during an fsync in progress, and more with many symbols: on a 4 vCPU cloud VM at full load with 1,000 symbols, the slowest 1% of the commands took at least 0.32 s to reach the disk. Syncing before every reply was measured too: it raised the p99 by 1 to 10 ms up to 30k requests/s.",
+          "zh": "每批命令先写进日志再执行，日志每 10 ms fsync 一次。进程崩溃不会丢失已确认的命令，有一个测试专门在压测中杀掉引擎来验证；机器崩溃则可能丢掉最后一个间隔内的命令，以及 fsync 进行期间收到的命令；交易对多时会丢得更多：在一台 4 vCPU 云主机上，1,000 个交易对满负荷运行时，最慢的 1% 的命令至少要 0.32 秒才写到盘上。每次回复前都 fsync 的做法也实测过：每秒 3 万个请求以内，p99 延迟会高出 1 到 10 ms。"
         }
       },
       {
@@ -142,7 +142,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/matching-engine/blob/171d3abeb22c2378ae5bf4e18183f87cd92e4645/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/matching-engine/blob/f0b6a6c77e019ae548f7f445e4e12f15eaa844cc/docs/DECISIONS.md"
   },
   "challenges": [
     {
@@ -161,8 +161,8 @@
         "zh": "一次 fsync 拖住所有命令"
       },
       "body": {
-        "en": "Every 10 ms the symbol's goroutine stopped for its fsync, 0.8 ms on average and tens of milliseconds at times, and every command waited. A helper goroutine now runs the fsync, as Redis, Kafka and PostgreSQL flush their logs on a background thread (D031). The median p99 at 10k requests/s fell from 5.32 to 3.82 ms, though the runs' ranges overlap, and the three runs at 25k/s went from 20.0, 36.4 and 215 ms to 19.6, 19.8 and 28.7 ms. At 30k/s the median p99 rose from 37.7 to 42.3 ms. These sweeps ran at earlier commits on a slower VM of the first VM's type, so they compare only with each other.",
-        "zh": "原先交易对的 goroutine 每 10 ms 停下来 fsync 一次，平均 0.8 ms，有时几十毫秒，所有命令都得等着。现在 fsync 交给一个辅助 goroutine，Redis、Kafka 和 PostgreSQL 也都在后台线程刷日志（D031）。每秒 1 万个请求时，三次运行的 p99 延迟中位数从 5.32 ms 降到 3.82 ms，但前后两组运行的 p99 范围有重叠；每秒 2.5 万个请求的三次运行从 20.0、36.4、215 ms 降到 19.6、19.8、28.7 ms。每秒 3 万个请求时，p99 延迟中位数从 37.7 ms 升到 42.3 ms。这几轮测试跑在更早的提交上，用的是和第一台同型号但更慢的一台虚拟机，只能互相比较。"
+        "en": "Every 10 ms the symbol's goroutine stopped for its fsync, 0.8 ms on average and tens of milliseconds at times, and every command waited. The fsync now runs beside that goroutine, as Redis, Kafka and PostgreSQL flush their logs on a background thread (D031). The median p99 at 10k requests/s fell from 5.32 to 3.82 ms, though the runs' ranges overlap, and the three runs at 25k/s went from 20.0, 36.4 and 215 ms to 19.6, 19.8 and 28.7 ms. At 30k/s the median p99 rose from 37.7 to 42.3 ms. These sweeps ran at earlier commits on a slower VM of the first VM's type, so they compare only with each other.",
+        "zh": "原先交易对的 goroutine 每 10 ms 停下来 fsync 一次，平均 0.8 ms，有时几十毫秒，所有命令都得等着。现在 fsync 在这个 goroutine 之外进行，Redis、Kafka 和 PostgreSQL 也都在后台线程刷日志（D031）。每秒 1 万个请求时，三次运行的 p99 延迟中位数从 5.32 ms 降到 3.82 ms，但前后两组运行的 p99 范围有重叠；每秒 2.5 万个请求的三次运行从 20.0、36.4、215 ms 降到 19.6、19.8、28.7 ms。每秒 3 万个请求时，p99 延迟中位数从 37.7 ms 升到 42.3 ms。这几轮测试跑在更早的提交上，用的是和第一台同型号但更慢的一台虚拟机，只能互相比较。"
       }
     },
     {

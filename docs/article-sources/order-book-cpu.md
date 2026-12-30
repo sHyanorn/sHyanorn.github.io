@@ -2,7 +2,7 @@
 
 Article: `src/content/articles/order-book-cpu.mdx`.
 
-All paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 3ab6a5c, which are at commit 3ab6a5c, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, and those marked a158fd3, at commit a158fd3fd93886c50724d3e7ad8c847d32259b24.
+All paths are in github.com/sHyanorn/matching-engine at commit d13e727, except in the rows marked 3ab6a5c, which are at commit 3ab6a5c, those marked 171d3ab, at commit 171d3abeb22c2378ae5bf4e18183f87cd92e4645, those marked a158fd3, at commit a158fd3fd93886c50724d3e7ad8c847d32259b24, and those marked f0b6a6c, at commit f0b6a6c77e019ae548f7f445e4e12f15eaa844cc.
 
 | Number | Source |
 |---|---|
@@ -42,6 +42,7 @@ All paths are in github.com/sHyanorn/matching-engine at commit d13e727, except i
 | Stall about 128 ms on the slower VM | bench-results/m5-e2e/after-fsync/rate-10000-3.json (`latency_us.hiccup.max` 128,483) |
 | Spec target 5 ms at 50,000 orders/s (~71k requests/s); under 5 ms up to 15k/s | docs/BENCHMARKS.md:49 |
 | Replay 534 ns per command, 3.7× `Book.Apply`, both before D038 and D039; a day at 10k/s ≈ 8 minutes; page cache | 3ab6a5c: docs/BENCHMARKS.md:155-156 |
-| Startup loads each symbol's last snapshot and replays the log written after it, usually 64 MiB or less; such a start is not timed; the eight minutes are without a snapshot | a158fd3: README.md:112; docs/BENCHMARKS.md:285 |
+| Startup loads each symbol's last snapshot and replays the log written after it, usually 64 MiB or less; the eight minutes are without a snapshot | a158fd3: README.md:112; docs/BENCHMARKS.md:285 |
+| 0.4.0, start from a snapshot, 8 vCPUs: 0.189 to 0.203 s with 200,000 resting orders, no `client_id`s and 131,072 commands after it; 3.2 s for the same flow with a `client_id` on every order, 5.8 million held | f0b6a6c: docs/BENCHMARKS.md:7, 120-138; README.md:104 |
 | Book ≈ 27% of replay | derived: 1 / 3.7 ≈ 0.27 |
 | docs/BENCHMARKS.md:51 at 1097d29 placed the 128 ms stall on the headline VM | Corrected in 1d50110: it was the slower VM |
