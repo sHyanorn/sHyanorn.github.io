@@ -4,6 +4,7 @@ import { unified } from '@astrojs/markdown-remark'
 import { defineConfig } from 'astro/config'
 import rehypeKatex from 'rehype-katex'
 import remarkMath from 'remark-math'
+import { readableColors } from './src/lib/code-colors'
 import { LANG_TAG } from './src/lib/i18n'
 import { remarkReadingTime } from './src/lib/reading-time'
 import { rehypeCornerCell, rehypeTableScroll } from './src/lib/table'
@@ -40,6 +41,7 @@ export default defineConfig({
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark' },
       defaultColor: false,
+      transformers: [readableColors],
     },
   },
 })
