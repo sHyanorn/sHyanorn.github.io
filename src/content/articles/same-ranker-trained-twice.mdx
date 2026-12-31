@@ -1,0 +1,100 @@
+---
+title: "Train the same ranker twice, and a bootstrap over customers calls 55 of 315 pairs different"
+project: recserve
+date: 2026-12-31
+summary: "On seven public data sets, two LightGBM rankers that differ only in their random draws had a 95% bootstrap interval wholly on one side of 0 in 55 of 315 pairs, 17% where 5% is expected. The interval covers the customers and takes the trained models as given. Five trainings a side and a few lines of numpy put the training into it."
+kind: note
+math: false
+---
+
+Train a ranker twice with nothing changed but the random draws, replay both on the same customers, and bootstrap the customers for a 95% interval of the change. In recserve's replay that interval lay wholly on one side of 0 in 55 of 315 pairs, 17% where 5% is expected. By data set it ranged from 2 of 45 pairs to 24 of 45. One data set gives 24 of the 55; without it the count is 31 of 270, 11%.
+
+That training seeds move offline results is known. [Rodriguez, Lesota and Tommasel](https://arxiv.org/abs/2609.02499) (RecSys 2026) trained recommenders with ten seeds and found that "seed variation is often detectable" in per-user nDCG@10. This article adds how often the usual customer bootstrap raises a false alarm for a boosted-tree ranker, in a replay that rebuilds the model as a shop would, on seven data sets, and what to do about it.
+
+## The count
+
+The replay builds a new model every 28 days from the orders before that day and asks it for ten items per request over the next 28 days. The count uses every other build. The ranker is LightGBM's `rank_xendcg` with 300 trees of 7 leaves. Two things in its training are random: which 100 other candidates stand beside the bought ones in each training request, and LightGBM's own seeds. Every build got ten rankers that differ in these draws alone, with the same item vectors and the same training requests. Ten rankers make 45 pairs per data set. Each pair got the bootstrap that [recserve's tables](https://github.com/sHyanorn/recserve/blob/f84492637189dc23f3b32ed98b1e943d0ab6eeab/bench-results/rankers/luck.md) use to compare two settings: 10,000 resamples of the customers, each with all of their requests.
+
+| Data set | Builds | Requests | Interval, median half-width | False alarms |
+|---|---:|---:|---:|---:|
+| Amazon Video_Games | 8 | 17,950 | ±2.4% | 2 of 45 |
+| Amazon Musical_Instruments | 8 | 18,270 | ±2.7% | 7 of 45 |
+| Amazon Baby_Products | 8 | 45,643 | ±2.1% | 5 of 45 |
+| Amazon Industrial_and_Scientific | 8 | 30,766 | ±1.8% | 2 of 45 |
+| UCI Online Retail II | 8 | 6,090 | ±1.1% | 12 of 45 |
+| REES46 electronics | 3 | 19,010 | ±2.1% | 3 of 45 |
+| REES46 cosmetics | 1 | 5,369 | ±1.8% | 24 of 45 |
+
+The changes are in right items: those of the ten shown that the customer then bought, or on the Amazon data reviewed.
+
+## Why the interval misses it
+
+The bootstrap redraws the customers and keeps the two trained models fixed. It answers whether these two models would also differ for other customers, and often they would: on cosmetics the best of the ten rankers finds 4.8% more right items than the worst. A release decision is about the recipe, which will be trained again at the next build with new draws. The luck of the training is in the measured difference, and the interval holds only a part of it.
+
+**More test traffic makes this worse.** More customers narrow the interval, while the luck of a trained model stays what it is, so a smaller lucky difference is enough for an alarm. In the made-up data further down, four times the customers take the alarms from 19% to 42%. On the real data, of the five sets with eight builds, Online Retail II has the most right items, the narrowest interval and the most alarms.
+
+**More builds within the replay help.** Each build trains its own ranker with its own draws, and the luck averages out over them. On those five data sets the right items of a single build have a standard deviation of 1.3% to 2.9% over retrainings, and those of all eight together 0.6% to 1.3%. Cosmetics has one build and the most alarms of all.
+
+## Put the training into the interval
+
+Train each side five times, with new seeds for every random step, and replay all ten models on the same requests. [Bouthillier et al.](https://arxiv.org/abs/2103.03098) recommend varying as many sources of randomness as possible, [Schnabel](https://arxiv.org/abs/2211.01261) asks for the uncertainty from the randomness in all components, and [Yuan and Zobel](https://arxiv.org/abs/2509.20804) ask for the variance over seeds.
+
+The cost is small for trees. Training one ranker took 3.0 s on one thread here, a mean over the data sets, so five trainings of both sides over eight builds take four minutes. With the item vectors kept, candidates and features are computed once. Scoring the replay comes on top.
+
+This function takes the right items of each customer under each training and returns the change with both half-widths:
+
+```python
+import numpy as np
+
+T95 = {3: 2.78, 5: 2.31, 10: 2.10}  # by trainings a side: Student's t for 2 * trainings - 2
+
+
+def compare(a, b):
+    """The relative change of right items from a to b, both [training, customer], and
+    half of its 95% interval: over the customers alone, and with the training."""
+    trainings, customers = a.shape
+    base, ratio = a.mean(), b.mean() / a.mean()
+    a = a * ratio
+    over_customers = (b.mean(0) - a.mean(0)).var(ddof=1) / customers
+    over_trainings = shared = 0
+    for x in (a, b):
+        over_trainings += x.mean(1).var(ddof=1) / trainings
+        rest = x - x.mean(1, keepdims=True) - x.mean(0) + x.mean()
+        shared += (rest**2).sum() / (trainings - 1) / (customers - 1) / trainings / customers
+    both = max(over_customers - shared, 0) + over_trainings
+    return ratio - 1, 1.96 * over_customers**0.5 / base, T95[trainings] * both**0.5 / base
+```
+
+It adds the variance over the trainings to the variance over the customers. Which customers a particular training happens to serve well is in both of them, so `shared` takes it out once.
+
+It was tried on made-up data in which both sides share one recipe, in 2,000 comparisons with five trainings a side. With 2,500 customers the interval over the customers alone raised a false alarm in 19.2% of comparisons and the one with the training in 4.7%. With 10,000 customers the rates were 41.8% and 4.0%.
+
+On the real data, with the luck estimated for each pair from the other eight rankers, the interval with the training raised 21 false alarms in the 315 pairs, 7%, where the one over the customers alone raised 55.
+
+Report both half-widths. If the second is much wider, more trainings will narrow it and more traffic will not.
+
+## If you can train only once
+
+Retrain today's model ten times, and take the standard deviation over the ten of the right items in the whole replay. Call 3.2 times that *b*, and the half-width of the interval over the customers *h*. Treat any later change smaller than √(*b*² + *h*²) as unknown. The 3.2 is Student's t for ten trainings, 2.26, times √2, because both sides carry the luck of a training. With five trainings a side it falls to 1.5.
+
+| Data set | Standard deviation over ten trainings | *b*, one training a side | *b*, five a side |
+|---|---:|---:|---:|
+| Video_Games | 0.94% | 3.0% | 1.4% |
+| Musical_Instruments | 1.27% | 4.1% | 1.9% |
+| Baby_Products | 0.95% | 3.0% | 1.4% |
+| Industrial_and_Scientific | 0.58% | 1.9% | 0.8% |
+| Online Retail II | 0.67% | 2.1% | 1.0% |
+| Electronics | 0.88% | 2.8% | 1.3% |
+| Cosmetics | 1.66% | 5.3% | 2.4% |
+
+Measure your own: the size depends on how many models your replay trains and on how many requests teach each one, 427 to 2,743 here.
+
+## Averaging rankers did not remove it
+
+Averaging the scores of three rankers of 100 trees, at a higher learning rate, was meant to take the luck out of the model. [On the half of the builds that had not chosen it](https://github.com/sHyanorn/recserve/blob/f84492637189dc23f3b32ed98b1e943d0ab6eeab/bench-results/rankers/luck-counted.md) it found 0.2% fewer right items than one ranker of 300, and its standard deviation over trainings was 0.19% to 0.70% by data set, against 0.29% to 0.72%. recserve kept the single ranker.
+
+## Limits
+
+The 45 pairs of a data set come from ten rankers, so they are not independent, and 55 of 315 has no interval of its own. The figures are for one kind of ranker at one learning rate, on public data, with right items among ten as the only measure. On the Amazon data a request has one right item, the one the customer reviewed at that moment; at the three shops it has every new item that the customer bought in the 28 days. All ten rankers of a build share its item vectors, so the luck of training those is left out. One of the three electronics builds had too few requests for trees and used a linear ranker without random draws, which lowers the luck on that data set.
+
+The method and the decision are in [D219 and D221](https://github.com/sHyanorn/recserve/blob/f84492637189dc23f3b32ed98b1e943d0ab6eeab/docs/DECISIONS.md), and the program is [`draws.py`](https://github.com/sHyanorn/recserve/blob/4c10eb1b67b0801afe6999e2af0ad688d0e72e61/tools/bundle/draws.py).

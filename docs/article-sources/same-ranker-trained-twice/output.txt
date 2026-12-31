@@ -1,0 +1,6 @@
+2,000 comparisons a row; false alarms, and half of the interval's width
+customers  trainings  one training, plain    mean of all, plain    mean of all, with the training
+    2,500          3      18.4%    1.24%        19.9%    0.72%         4.9%    1.40%
+    2,500          5      17.9%    1.24%        19.2%    0.55%         4.7%    0.94%
+   10,000          3      42.0%    0.62%        42.0%    0.36%         5.2%    1.15%
+   10,000          5      43.0%    0.62%        41.8%    0.28%         4.0%    0.76%
