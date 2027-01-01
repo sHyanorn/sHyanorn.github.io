@@ -1,5 +1,6 @@
 // The matching core and its made-up traders, off the page's thread. Frames go
 // to the page as Int32Arrays, the rest as small messages.
+import { unpack } from '../lib/unpack'
 
 interface Core {
   mem: WebAssembly.Memory
@@ -80,14 +81,7 @@ async function load(
     const packed =
       typeof wasm === 'string' ? await fetch(wasm) : new Response(wasm)
     if (!packed.ok) throw new Error(`${packed.url}: ${packed.status}`)
-    // Some servers, Vite's among them, name the packing of a .gz file in its
-    // headers, and the browser has unpacked it by now.
-    const body = packed.headers.has('Content-Encoding')
-      ? packed.body!
-      : packed.body!.pipeThrough(new DecompressionStream('gzip'))
-    module = await WebAssembly.compileStreaming(
-      new Response(body, { headers: { 'Content-Type': 'application/wasm' } }),
-    )
+    module = await WebAssembly.compile(await unpack(packed))
   }
   const instance = await WebAssembly.instantiate(module, go.importObject)
   void go.run(instance)
