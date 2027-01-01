@@ -4,30 +4,31 @@ Content: `src/content/projects/itch-l3.json`, the figures in `scripts/figures.ts
 
 Paths are in github.com/sHyanorn/itch-l3 at commit d7506ce9d1963fde8597e37784acd10e9a316382, the commit of the tag `v1.0.0`, except in rows marked "at 49ffb20:", which are at commit 49ffb20, those marked "at e0f11a5:", at commit e0f11a5414b8a67a743a657242aca37513240143, and those marked "at c327361:", at commit c3273614a5c5ce8cc993adcd344c5b66f4eb2b24. A JSON path names the field that holds the number. `held-out summary` is `bench-results/held-out/main-slot-1/summary.json`; `compare summary` is `bench-results/compare/pod/12302019.NASDAQ/summary.json`.
 
+Rows whose source starts with "at f55e5af:" are at commit f55e5af67821932b6e04b8e1257c687401c568ea (3.0.0).
+
 The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.57M = 457 万); each is one of the numbers below, rounded as the English value is.
 
 ## Summary, problem and architecture
 
 | Number or claim | Source |
 |---|---|
-| C++20 library and program; rebuilds the order-by-order book of every symbol from a day of TotalView-ITCH 5.0; checks it against the exchange's own executions and two open-source implementations | README.md:3 |
+| Summary: a Python package, a C++20 library and a program; for whom | at f55e5af: README.md:3 |
+| Summary, first metric: 23 of 23.3 million executions in 1.1 billion messages of four day files not at the best price, all in SMX on 2025-11-28 | at f55e5af: README.md:5, 167-170 (sums: 1,098,657,021 messages, 23,312,422 executions), 172 |
+| Second metric: 343,399,559 rows of every symbol on 2025-11-28 agree with groovg/itch-book and bbalouki/itchcpp | at f55e5af: README.md:167, 174; docs/RESULTS.md:31 |
+| Third metric: 3.8 to 6.7 million messages a second, one vCPU of a rented machine, unpacking on top | at f55e5af: README.md:176 |
+| Fourth metric: 2.6 s and 61 MiB for 29 million messages in Python on a 4-vCPU cloud machine | at f55e5af: README.md:5; CHANGELOG.md (3.0.0, "Read a whole day in little memory") |
+| Metrics note: the criteria tagged first; 2025-11-28 fails; two other implementations show SMX crossed or locked before each of the 23 | at f55e5af: README.md:172; docs/PROTOCOL.md; bench-results/v4/RESULTS.md |
+| Problem: `pip install itchl3`, numpy columns, best levels after every order message or at regular times, trades with the quote before; gzip or plain | at f55e5af: README.md:10, 34, 38, 66; docs/API.md:106 |
+| Architecture: one thread, but that the Python package, `check` and `dump` unpack a gzip file on a second one | at f55e5af: docs/SPEC.md:87; docs/API.md:197 |
+| Take charles-cooper/itch-order-book if a total per price level is enough | at f55e5af: README.md:176 |
 | Nasdaq's binary feed of every displayed order: add, execution, cancel, delete, replace, for every symbol | docs/DECISIONS.md:14 (D002); docs/SPEC.md:25 |
-| Read from Nasdaq's public sample files as a gzip stream | docs/SPEC.md:22; docs/DATA.md:7 |
 | All 23 message types of the specification's revision of April 28, 2023; release 1.0.0 decodes 22 of them | at 49ffb20: docs/SPEC.md:23, 71; README.md:97; CHANGELOG.md:5, 9 (type `O`, added after 1.0.0) |
 | Every displayed order kept in its place in the queue of its price level | docs/SPEC.md:24, 97; docs/DECISIONS.md:67 (D010) |
 | Decoding and the books run on one thread; `bench` unpacks on it too, and the Python package, `check` and `dump` unpack on a second one; by default the library allocates nothing after start | at 0562b81: docs/DECISIONS.md:74-79 (D011), 352-354 (D053); at c327361: docs/SPEC.md:87; docs/API.md:53; include/itchl3/book.hpp:51 (`prefault` is true by default); docs/DECISIONS.md:73 (D011), 79, 85 (D012) |
-| Release 3.0.0 installs as a CMake package; `find_package(itchl3 3.0 CONFIG REQUIRED)`; `itchl3::book` the decoder and the book, `itchl3::study` adds the checks | at c327361: README.md:79-80; docs/API.md:8, 12-13; CHANGELOG.md:5, 22; CMakeLists.txt:2 |
 | R-a: every execution, cancel, delete and replace names a live order of its symbol; every Order Executed message at the best price of its side | README.md:16; docs/DECISIONS.md:19 (D003) |
 | R-b: top five levels after every order message of ten symbols, compared with martinobdl/ITCH (C++) and MeatPy (Python) run unchanged on the same file | README.md:17; docs/DECISIONS.md:128 (D020); docs/DATA.md:55-56 |
 | R-c: top five levels after every order message of every symbol, by hash, with groovg/itch-book and bbalouki/itchcpp, on 2019-12-30 and 2025-11-28 | at e0f11a5: README.md:43, 45, 48, 52 |
-| Developed on the two files of 2019-12-30 | docs/PROTOCOL.md:308 (version 2 terms); docs/DATA.md:14 |
-| Version 2 holds out both files of 2020-01-30; tag `protocol-v2` pushed before either was decoded | README.md:3, 49; docs/BENCHMARKS.md:335; docs/PROTOCOL.md:332 |
-| Until the study closed `itchl3` refused them unless built from a clean tree that contains the tag; any other build now reads them off the record | README.md:49; docs/PROTOCOL.md:339; at e0f11a5: docs/DECISIONS.md:294-298 (D045); README.md:177 |
-| Every run of record logged and committed | at e0f11a5: docs/DECISIONS.md:296 (D045); README.md:49; docs/PROTOCOL.md:346-347; docs/BENCHMARKS.md:335 |
-| Deviation: before the tag, a test of the guard decoded a 2,000,000-byte copy of the main file's start; outputs deleted unread | README.md:3, 49; docs/BENCHMARKS.md:337; docs/PROTOCOL.md:335 |
-| Held-out main file: 423,285,709 messages; every criterion met | README.md:3, 11; docs/BENCHMARKS.md:341-351 |
 | Comparison method tagged before the container started | README.md:51; docs/BENCHMARKS.md:421 (tag 02:58:37Z, pod created 02:59:08Z) |
-| itch-l3 ran in its own `book` mode and driven by the common harness | README.md:34-35; docs/BENCHMARKS.md:445 |
 | Four other published implementations, each built as published, the same file decompressed into memory, a run counts only if it reports the message count | README.md:30, 51; docs/BENCHMARKS.md:421 |
 | charles-cooper keeps a price and a total per level, no queue of orders | README.md:3, 39; docs/BENCHMARKS.md:460 |
 | charles-cooper fastest on all three files (`20191230.BX`, `20200130.BX`, `12302019.NASDAQ`); 2.9 times itch-l3 on the 2019-12-30 main file | README.md:3, 43; docs/BENCHMARKS.md:445 (1.46, 1.76 and 2.90) |
@@ -46,20 +47,10 @@ The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.
 
 | Number or claim | Source |
 |---|---|
-| 423,285,709 messages of the held-out day of 2020-01-30 | README.md:11; docs/BENCHMARKS.md:341; `bench-results/held-out/main/check.json` `messages` |
-| Completeness met (C1, C2, C3 and C5; C4, the end frame, is reported only and was absent) | README.md:11; docs/BENCHMARKS.md:342-343; docs/PROTOCOL.md:368 |
-| All 8,415,610 Order Executed messages named a live order at the best price of its side | README.md:11, 16; docs/BENCHMARKS.md:345-347 |
-| 10 of 10 symbols; 18,908,365 rows; top five levels agreed with both after every order message; ranks 1, 2, 3, 5, 10, 30, 100, 300, 1000 and 3000 | README.md:11, 17; docs/BENCHMARKS.md:349-353; docs/PROTOCOL.md:391 |
 | 7.30M messages/s (7,302,258), held-out main file, framing, decoding and the book, `native`, median of 10 rounds, one vCPU of a laptop | README.md:19, 25; docs/BENCHMARKS.md:355, 364; held-out summary `configs.handler-native.messages_per_second.median` |
-| Decompression about 18.8M per second (18,841,228), timed apart | README.md:23; docs/BENCHMARKS.md:360 |
 | 564 ns p99 over all messages of the held-out main file, `latency` mode, `native`, every message timed | README.md:28; docs/BENCHMARKS.md:373; held-out summary `configs.latency-native.latency_ns.all.p99_ns.median` |
-| `latency` mode runs at 4.57M messages per second (4,566,083) | README.md:26; docs/BENCHMARKS.md:366 |
 | The cost of the timing, 15 ns at p99, not subtracted | docs/BENCHMARKS.md:377; held-out summary `configs.latency-native.empty_region_p99_ns.median` |
 | Note: Intel Core Ultra 7 256V, WSL2, GCC 13.3.0; one vCPU whose core Windows chose | README.md:19, 99; docs/PROTOCOL.md:401 |
-| Note: work on the Windows side not stopped during the slots | README.md:99; docs/BENCHMARKS.md:379, 470 |
-| Note: the held-out BX file, 53,268,643 messages, met every criterion | README.md:12; docs/BENCHMARKS.md:341-351 |
-| Note: the comparison's figures come from a rented container and are not compared with the laptop's | docs/BENCHMARKS.md:423, 472 |
-| Note: results measured at the tag `protocol-v2`, commit 99fd1f9, the comparison at 71f3b23; 1.0.0 adds packaging after them and leaves every compile and link command of the measured code unchanged | README.md:52; docs/BENCHMARKS.md:335, 381, 421; docs/DECISIONS.md:152 (D024) |
 
 ## Demo figures
 
