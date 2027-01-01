@@ -39,7 +39,7 @@ const tapeItem =
     typeof WebAssembly === 'object' &&
     typeof DecompressionStream === 'function'
   )
-    document.documentElement.classList.add('live')
+    document.documentElement.classList.add('has-wasm')
 </script>
 <div class="film rise" style="--rise: 3">
   <noscript>
@@ -226,7 +226,7 @@ const tapeItem =
   {
     const film = document.querySelector('.film')
     const text = film.querySelector('noscript').textContent
-    if (!document.documentElement.classList.contains('live'))
+    if (!document.documentElement.classList.contains('has-wasm'))
       film.innerHTML = text
   }
 </script>
@@ -250,7 +250,7 @@ const tapeItem =
           wasm: root.dataset.wasm!,
           failed: (reason) => {
             console.warn('The live order book did not start:', reason)
-            html.classList.remove('live')
+            html.classList.remove('has-wasm')
             const film = document.querySelector('.film')!
             film.innerHTML = film.querySelector('noscript')!.textContent!
           },
@@ -259,7 +259,7 @@ const tapeItem =
       ),
     )
 
-  if (root && html.classList.contains('live')) {
+  if (root && html.classList.contains('has-wasm')) {
     const connection = (navigator as { connection?: { saveData?: boolean } })
       .connection
     const waits =
@@ -296,8 +296,8 @@ const tapeItem =
     margin-top: var(--space-5);
   }
 
-  :global(html.live) .film,
-  :global(html:not(.live)) .live {
+  :global(html.has-wasm) .film,
+  :global(html:not(.has-wasm)) .live {
     display: none;
   }
 
