@@ -35,9 +35,59 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps firefox webkit
       - run: npx playwright test engines.spec.ts --project=firefox --project=webkit
+      - run: mv test-results test-green
+        if: ${{ !cancelled() }}
+      - name: Blocks below the fold in WebKit
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          cat > probe.mjs <<'EOF'
+          import { mkdirSync } from 'node:fs'
+          import { devices, webkit } from '@playwright/test'
+          mkdirSync('artifacts-probe', { recursive: true })
+          const browser = await webkit.launch()
+          for (const name of ['Desktop Safari', 'iPhone 15'])
+            for (const path of ['', 'zh/', 'projects/matching-engine/', 'about/']) {
+              const page = await browser.newPage(devices[name])
+              await page.goto('http://localhost:4322/ci-base/' + path)
+              await page.waitForTimeout(1500)
+              const blocks = await page.evaluate(async () => {
+                const all = [...document.querySelectorAll('.rise, .reveal')]
+                const most = all.map(() => 0)
+                const first = all.map((b) => Number(getComputedStyle(b).opacity))
+                const end = document.documentElement.scrollHeight
+                for (let y = 0; y < end; y += 200) {
+                  scrollTo({ top: y, behavior: 'instant' })
+                  await new Promise((r) => setTimeout(r, 60))
+                  all.forEach((b, i) => (most[i] = Math.max(most[i], Number(getComputedStyle(b).opacity))))
+                }
+                return { blocks: all.length, hiddenAtFirst: first.filter((o) => o < 0.05).length,
+                  neverFull: all.filter((_, i) => most[i] < 0.99 && all[i].offsetHeight).map((b) => b.className + ' ' + b.textContent.trim().slice(0, 30)) }
+              })
+              console.log('PROBE', name, path || 'home', JSON.stringify(blocks))
+              await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }))
+              await page.waitForTimeout(500)
+              await page.screenshot({ path: `artifacts-probe/${name}-${path || 'home'}.png`.replaceAll(/[ ]|\/(?!Desk|iPh)/g, '-'), scale: 'css' })
+              await page.close()
+            }
+          await browser.close()
+          EOF
+          npm run preview -- --port 4322 --ignore-lock > /dev/null &
+          until curl -so /dev/null http://localhost:4322/ci-base/; do sleep 1; done
+          node probe.mjs
+      - name: Two planted faults, which must fail every test
+        if: ${{ !cancelled() }}
+        run: |
+          worker=$(grep -l replayedHash dist/_astro/worker-*.js)
+          sed -i 's/\.replayedHash())===/.replayedHash()^1n)===/' "$worker"
+          grep -c 'replayedHash()^1n' "$worker"
+          rm dist/wasm/search.exec.js
+          npx playwright test engines.spec.ts --project=firefox --project=webkit | tee planted.log || true
+          grep -q '6 failed' planted.log
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: engines
           path: |
-            test-results/
+            test-green/
+            artifacts-probe/
