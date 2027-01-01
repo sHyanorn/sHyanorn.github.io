@@ -7,7 +7,7 @@ Aaron's personal website: a restrained design, a first screen on which the owner
 ## 2. Pages
 
 ### Home
-- A headline naming the direction of the work (algorithm engineering and server-side systems), a short introduction, and three areas (recommendation and search, evaluation checks, systems in Go and C++), each with one number, a sentence and a link (D027)
+- A headline naming the direction of the work (algorithm engineering and server-side systems), a short introduction, and three areas (recommendation and search, evaluation checks, systems in Go and C++), each with one number, what it is and a link (D027)
 - Live search: a field of 20,000 points that the vecindex library searches in the visitor's tab, with the pointer or a finger as the query, and a line that says how many points it looked at and how long it took, beside the same for all of them (D025). CSS gradients stand alone where WebAssembly or WebGL2 is missing (D015)
 - Featured project cards that link to detail pages, and under them the earlier projects as text entries
 - Contact details: email and GitHub
