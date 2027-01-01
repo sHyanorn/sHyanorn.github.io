@@ -205,6 +205,6 @@
 - Decision:
   1. A page's four key figures are those the README of the project's newest published version leads with, each with its commit and line in `docs/project-sources`. A sentence that only tells the history of versions goes, and limits stay in one place
   2. Figures are compared like with like: the same machine, the same way of calling, and offline results named as offline
-  3. A figure that shows a part the project has since replaced is drawn again from today's tables (D024). recserve's third figure showed its first ranker and now shows the new items bought over the best of three simple methods, from its README at 267612f
+  3. A figure that shows a part the project has since replaced is drawn again from today's tables (D024). recserve's third figure showed its first ranker and now shows the new items bought over the best of three simple methods, from its README at 267612f. vecindex's third figure showed an example that its README no longer has, and now shows its speed beside hnswlib's, from its `docs/BENCHMARKS.md` at d0906cf
 - Rationale: a visitor has a few minutes, and a number from an older version stands for work the project no longer is
 - Alternatives: dating every old number (longer pages, and the reader sorts them)
