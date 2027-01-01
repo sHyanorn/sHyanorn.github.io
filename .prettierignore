@@ -6,3 +6,4 @@ package-lock.json
 *.mdx
 # Written by scripts/site-image.ts.
 scripts/site-image.json
+public/wasm

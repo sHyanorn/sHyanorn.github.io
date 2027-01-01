@@ -2,9 +2,10 @@
 import { getCollection, getEntry } from 'astro:content'
 import Base from '../layouts/Base.astro'
 import { t, toLang } from '../lib/i18n'
-import { byOrder, repoName } from '../lib/projects'
+import { byOrder } from '../lib/projects'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import ProjectCard from './ProjectCard.astro'
+import Readout from './Readout.astro'
 import Tags from './Tags.astro'
 import Text from './Text.astro'
 
@@ -13,25 +14,41 @@ const all = byOrder(await getCollection('projects'))
 const projects = all.filter((p) => !p.data.early)
 const earlier = all.filter((p) => p.data.early)
 const home = (await getEntry('home', 'home'))!.data
+/** What the first screen searches (D025, D026). */
+const mode = import.meta.env.PUBLIC_SEARCH === 'words' ? 'words' : 'points'
 ---
 
 <Base title="Aaron Yang" description={t(lang, 'description')}>
-  <div class="backdrop" aria-hidden="true">
+  <div
+    class="backdrop"
+    aria-hidden="true"
+    data-mode={mode}
+    data-wasm={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/wasm/search`}
+  >
     <canvas></canvas>
+    <div class="names"></div>
   </div>
 
   <section class="intro">
-    <h1 class="rise">{home.headline[lang]}</h1>
-    <p class="lede rise" style="--rise: 1">
-      {home.intro[lang]}
-    </p>
+    <div class="screen">
+      <h1 class="rise">{home.headline[lang]}</h1>
+      <p class="lede rise" style="--rise: 1">
+        {home.intro[lang]}
+      </p>
+      <div class="field rise" style="--rise: 1">
+        <Readout {lang} {mode} />
+      </div>
+    </div>
     <dl class="areas rise" style="--rise: 2">
-      {home.areas.map((area) => (
+      {home.areas.map(({ title, figure }) => (
         <div>
-          <dt>{area.title[lang]}</dt>
+          <dt>{title[lang]}</dt>
           <dd>
-            <Text value={area.body[lang]} />
-            {area.repo && <a href={area.repo}>{repoName(area.repo)}</a>}
+            <strong>{figure.value}</strong>
+            <span>{figure.label[lang]}</span>
+            <a href={getRelativeLocaleUrl(lang, `projects/${figure.project}/`)}>
+              {figure.project}
+            </a>
           </dd>
         </div>
       ))}
@@ -72,18 +89,45 @@ const home = (await getEntry('home', 'home'))!.data
 </Base>
 
 <script>
-  // A touch screen as the primary pointer (phones, tablets) keeps the
-  // gradients and never fetches the WebGL module: creating the context
-  // blocks the main thread for tens of milliseconds (D015). A touch laptop's
-  // primary pointer is its trackpad, so it gets the canvas.
-  const canvas = document.querySelector<HTMLCanvasElement>('.backdrop canvas')
-  if (canvas && matchMedia('(hover: none) and (pointer: coarse)').matches)
-    canvas.remove()
-  else if (canvas)
-    import('../gl/background')
-      .then(({ mountBackground }) => mountBackground(canvas))
-      // Without the module, as without WebGL2, the gradients stay.
-      .catch(() => canvas.remove())
+  // The first screen's live search (D025) loads once the page has painted.
+  // Without WebAssembly or WebGL2 the plain background stays (D015), which a
+  // touch screen never fetches: its gradients are enough.
+  const hero = document.querySelector<HTMLElement>('.intro')!
+  const backdrop = document.querySelector<HTMLElement>('.backdrop')!
+  const { mode, wasm } = backdrop.dataset
+  const able =
+    typeof WebAssembly === 'object' &&
+    typeof DecompressionStream === 'function' &&
+    typeof WebGL2RenderingContext === 'function'
+
+  async function plain() {
+    const canvas = backdrop.querySelector('canvas')!
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches)
+      return canvas.remove()
+    const { mountBackground } = await import('../gl/background')
+    mountBackground(canvas)
+  }
+
+  async function live() {
+    const { mountSearch } = await import('../search/live')
+    await mountSearch(hero, backdrop, mode as 'points' | 'words', {
+      loader: new URL(`${wasm}.exec.js`, location.href).href,
+      program: new URL(`${wasm}.wasm.gz`, location.href).href,
+      worker: () =>
+        new Worker(new URL('../search/worker.ts', import.meta.url), {
+          type: 'module',
+        }),
+    })
+  }
+
+  function load() {
+    const begin = () => void (able ? live() : plain())
+    if (typeof requestIdleCallback === 'function')
+      requestIdleCallback(begin, { timeout: 1000 })
+    else setTimeout(begin, 1)
+  }
+  if (document.readyState === 'complete') load()
+  else addEventListener('load', load)
 </script>
 
 <style>
@@ -146,8 +190,68 @@ const home = (await getEntry('home', 'home'))!.data
     }
   }
 
+  /* A wide first screen holds the headline, the open field and the three
+     numbers; on a narrow one the numbers follow below it. */
   .intro {
-    padding-block: var(--space-6) var(--space-7);
+    --screen: calc(100svh - var(--header-height) - var(--space-5));
+
+    padding-block: var(--space-6) var(--space-5);
+  }
+
+  .screen {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(var(--screen) - var(--space-6));
+  }
+
+  @media (min-width: 64rem) {
+    .intro {
+      display: flex;
+      flex-direction: column;
+      min-height: var(--screen);
+    }
+
+    .screen {
+      flex: 1;
+      min-height: 0;
+    }
+  }
+
+  .intro:global(.live) {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .field {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    min-height: 15rem;
+    padding-bottom: var(--space-3);
+  }
+
+  .names {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  .names :global(span) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding-inline: 0.25em;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+    white-space: nowrap;
+  }
+
+  .names :global(.query) {
+    background: var(--color-accent-solid);
+    color: #fff;
+    font-weight: 600;
   }
 
   /* Chinese breaks only between phrases, and a phone takes a step down so
@@ -189,8 +293,7 @@ const home = (await getEntry('home', 'home'))!.data
   /* One area a row on a phone, three on a wide screen. */
   .areas {
     display: grid;
-    gap: var(--space-3) var(--space-4);
-    margin-top: var(--space-5);
+    gap: var(--space-4);
   }
 
   @media (min-width: 64rem) {
@@ -210,12 +313,20 @@ const home = (await getEntry('home', 'home'))!.data
 
   dd {
     max-width: var(--width-prose);
-    margin-top: var(--space-1);
     color: var(--color-text-muted);
     font-size: var(--step--1);
   }
 
-  /* The repository of an area whose work has no project page yet. */
+  dd strong {
+    display: block;
+    color: var(--color-text);
+    font-size: var(--step-5);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+
   dd a {
     display: block;
     width: fit-content;

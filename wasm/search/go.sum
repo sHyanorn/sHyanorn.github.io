@@ -1,0 +1,4 @@
+github.com/sHyanorn/vecindex v0.12.0 h1:LAMHESjfc4RN8C7rolmd5GJolGMMuEjVSBHEpRm5zO8=
+github.com/sHyanorn/vecindex v0.12.0/go.mod h1:wZxfQOGt0z5mj15tRoBbiPw6NjQGXzlwn3ZvkatX9sE=
+golang.org/x/sys v0.48.0 h1:bbX/i/6MgT9BVLM9RT1thmxL04yeTAhbEz4SyadbXoo=
+golang.org/x/sys v0.48.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
