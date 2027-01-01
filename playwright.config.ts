@@ -20,7 +20,8 @@ export default defineConfig({
       use: {
         ...devices['Desktop Firefox'],
         ...evidence,
-        // Without a GPU, Firefox gives no WebGL2 unless told to.
+        // Without a GPU, Firefox gives no WebGL2 unless told to, and on Linux
+        // only with a display: `xvfb-run` lends one.
         launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
       },
     },
