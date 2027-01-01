@@ -221,7 +221,7 @@ const rows = (label: string, count: number): Row => ({
   note: count.toLocaleString('en-US'),
 })
 
-/** A contrast of bidding-lab with its 95% interval, as its tables print it,
+/** A contrast with its 95% interval, as the project's tables print it,
  * and its value and label after the marks. */
 const contrast = (
   label: string,
@@ -721,53 +721,26 @@ export const FIGURES: Figure[] = [
     ],
   },
   {
-    file: 'recserve/ranker',
-    title: 'Ranker on 680 held-out users, before MMR',
-    gutter: 330,
+    file: 'recserve/new-items',
+    title: 'New items bought: recserve over the best simple method',
+    gutter: 560,
+    scale: {
+      min: -22,
+      max: 30,
+      ticks: [-20, -10, 0, 10, 20],
+      format: signedPercent,
+      label: 'of the new items shown, offline, 95% interval',
+      line: 0,
+    },
     panels: [
       {
-        title: 'recall@10',
-        scale: {
-          min: 0,
-          max: 0.1,
-          ticks: [0, 0.025, 0.05, 0.075, 0.1],
-          format: fixed(3),
-          label: '',
-        },
         rows: [
-          {
-            label: 'ranker',
-            marks: [{ bar: 0.091, color: 'blue' }],
-            note: '0.091',
-          },
-          {
-            label: 'retrieval order',
-            marks: [{ bar: 0.026, color: 'orange' }],
-            note: '0.026',
-          },
-        ],
-      },
-      {
-        title: 'mean per-user AUC',
-        scale: {
-          min: 0,
-          max: 1,
-          ticks: [0, 0.25, 0.5, 0.75, 1],
-          format: fixed(2),
-          label: '',
-          line: 0.5,
-        },
-        rows: [
-          {
-            label: 'ranker',
-            marks: [{ bar: 0.726, color: 'blue' }],
-            note: '0.726',
-          },
-          {
-            label: 'retrieval order',
-            marks: [{ bar: 0.388, color: 'orange' }],
-            note: '0.388',
-          },
+          contrast('Amazon health', 16, [13, 18], '+16%'),
+          contrast('Amazon groceries', 14, [11, 16], '+14%'),
+          contrast('Amazon pets', 8, [6, 10], '+8%'),
+          contrast('Amazon sports', -0.5, [-3.6, 2.7], '−0.5%'),
+          contrast('supermarket', -0.4, [-0.6, -0.1], '−0.4%'),
+          contrast('grocery, orders used before', -17, [-19, -14], '−17%'),
         ],
       },
     ],
