@@ -1,13 +1,22 @@
 // Entrances on load (D014), sampled every frame: whatever the viewport, the
 // blocks on the first screen fade in from the top down, the first one without
 // waiting for blocks out of view, and blocks below the fold wait for the
-// scroll. A link to a place in a page lands where following it does.
+// scroll. Before any scroll, no block on the screen rests partly faded. A link to a place in a page lands where following it does.
 import { expect, test, type Page } from '@playwright/test'
 import { BASE, pages } from './site'
 
 const viewports = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
+]
+
+/** Opened at the top, and not scrolled: Lighthouse's two screens, then a small phone, a tablet and a large desktop. */
+const atRest = [
+  { width: 412, height: 823 },
+  { width: 1350, height: 940 },
+  { width: 360, height: 740 },
+  { width: 768, height: 1024 },
+  { width: 1920, height: 1080 },
 ]
 
 interface Block {
@@ -44,6 +53,7 @@ async function sample(page: Page, path: string) {
     const paint = performance.getEntriesByName('first-contentful-paint')[0]
     return {
       height: innerHeight,
+      scrolled: scrollY,
       // The first frame after the first paint, counted from the first full one.
       painted:
         frames.findIndex((f) => f.t >= paint.startTime) -
@@ -65,7 +75,7 @@ async function sample(page: Page, path: string) {
 
 /** Judges by frames and not by the clock: a machine that pauses for a moment draws none meanwhile. */
 function check(result: Awaited<ReturnType<typeof sample>>) {
-  const { height, painted, blocks } = result
+  const { height, scrolled, painted, blocks } = result
   const at = (b: Block, test: (o: number) => boolean) => {
     const i = b.opacity.findIndex(test)
     return i < 0 ? Infinity : i
@@ -78,10 +88,10 @@ function check(result: Awaited<ReturnType<typeof sample>>) {
     expect(Math.min(...b.opacity), `block at ${b.top}`).toBeLessThan(1)
   const start = visible.map((b) => at(b, (o) => o > 0.02))
   const done = visible.map((b) => at(b, (o) => o > 0.98))
-  // Above the bottom strip, where a block may rest partly faded, every
-  // block finishes its entrance.
+  // Every block finishes its entrance, save in the bottom strip of a page
+  // opened further down, where a block may rest partly faded.
   visible.forEach((b, i) => {
-    if (b.top < height - 96)
+    if (!scrolled || b.top < height - 96)
       expect(done[i], `block at ${b.top} ends`).toBeLessThan(Infinity)
   })
   // The header paints first; the first block follows within a few frames. By
@@ -121,6 +131,33 @@ for (const viewport of viewports) {
     }
   })
 }
+
+test.describe('before any scroll', () => {
+  test.use({ viewport: atRest[0], reducedMotion: 'no-preference' })
+
+  for (const p of pages.filter((p) => p.name !== '404')) {
+    test(`${p.name} shows its first screen in full`, async ({ page }) => {
+      await page.goto(p.path)
+      await page.waitForFunction(() => performance.now() > 1600)
+      for (const size of atRest) {
+        await page.setViewportSize(size)
+        const faded = () =>
+          page.evaluate(() =>
+            [...document.querySelectorAll('.rise, .reveal')]
+              .map((b) => {
+                const { opacity, translate } = getComputedStyle(b)
+                const rise = parseFloat(translate.split(' ')[1]) || 0
+                return { top: b.getBoundingClientRect().top - rise, opacity }
+              })
+              .filter((b) => b.top < innerHeight && b.opacity !== '1'),
+          )
+        await expect
+          .poll(faded, { message: `partly faded at ${size.width}` })
+          .toEqual([])
+      }
+    })
+  }
+})
 
 test.describe('1440', () => {
   test.use({
