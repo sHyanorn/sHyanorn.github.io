@@ -212,7 +212,7 @@ export async function mountSearch(
     ) as Color
   }
 
-  /** Puts a canvas in the place of the one that shows. The first fades in; the same picture on another takes over at once. */
+  /** Puts a canvas in the place of the one that shows. The live field fades in when it comes first; a still picture, or the same picture on another canvas, shows at once. */
   function show(next: HTMLCanvasElement): void {
     next.className = canvas.className
     canvas.replaceWith(next)
