@@ -105,7 +105,8 @@ def main():
             if any(k in made for k in keys):
                 found = ["/".join(show(percent(made[k], side)) for side in SIDES) if k in made else "" for k in keys]
                 body.append([call] + found)
-        table(f"Made-up shops, change: {change}; % worse/better by users, share, sigma", head, body)
+        if body:
+            table(f"Made-up shops, change: {change}; % worse/better by users, share, sigma", head, body)
     head = ["Call"] + [f"{p} {side}" for p in ("2%", "10%", "50%") for side in SIDES]
     for change in dict.fromkeys(r["change"] for r in rows if r["shop"] != "made-up"):
         body = []

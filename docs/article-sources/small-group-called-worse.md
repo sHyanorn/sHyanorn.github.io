@@ -7,7 +7,7 @@ The programs and counts are in [small-group-called-worse](small-group-called-wor
 | Text | Source |
 |---|---|
 | Title, first paragraph: 22%, lowest 16%, highest 29%; almost never better; 2.5% is expected | RESULTS: `welch`, shop, share 0.02, change none: 22.35, 16.25 and 29.4; better at most 0.1. Computed: half of 5% |
-| Neither the cut nor the permutation test finds a 20% gain in so small a group | RESULTS: `trimmed` and `permutation`, shop, share 0.02, 20% more buyers: 4.0 and 3.5 |
+| Both miss a 20% gain in more than nine of ten draws when the group is so small | RESULTS: `trimmed` and `permutation_t`, shop, share 0.02, 20% more buyers: seen in 4.0 and 7.2, at most 5.3 and 9.3 |
 | British online gift shop, many wholesalers | [UCI, dataset 502](https://archive.ics.uci.edu/dataset/502/online+retail+ii), "Additional Information"; CC BY 4.0 there |
 | 4,314 to 5,739 customers, 12% to 25% order, 86 to 115 in the small group | SHOPS: `customers`, `buyers`; computed |
 | The top 1% of buyers bring 10% to 28% of the revenue | SHOPS: `top1`, 0.102 to 0.278 |
@@ -27,11 +27,16 @@ The programs and counts are in [small-group-called-worse](small-group-called-wor
 | The function | `check.py`, the same text |
 | It returns 22.9% and 0.0%, 2.1% and 2.2% | `check.txt`, 2011-01-07 |
 | Less than 3 s for 200,000 users | the made-up shop of 200,000 users with sigma 2, three runs on an idle machine: 0.1 s at 2%, 0.6 s at 10%, 2.1 to 2.3 s at 50% |
-| `scipy.stats.permutation_test` | scipy 1.18.1; the counts use `permutation` in `r_other.py`, 1,000 splits |
-| Table 2 | RESULTS: `welch`, `trimmed` and `permutation`; shop, and made up where the row says so; "same mean, other pattern" is the change "half the buyers, twice the amount" |
-| The permutation test is exact when the treatment changes nothing | the splits are then as likely as the draw itself; RESULTS: `permutation`, change none, 1.7 to 3.1 worse in the made-up cells |
-| 20% more buyers, made up, 20,000 users, sigma 1: 5%, 20%, 46% | RESULTS: `permutation`, 5.3, 20.0 and 45.9 |
-| 200,000 users, sigma 1, 10% treated: 74% and 94% | RESULTS: `trimmed` 74.4, `permutation` 94.3, 20% more buyers |
+| `scipy.stats.permutation_test` of Welch's t; 9,999 splits; 9.4 GB for 20,000 users without `batch`; a minute and 1 GB for 200,000 with it | scipy 1.18.1, whose default is 9,999 splits; made-up shops with sigma 2 and 2% treated, one run each on an idle machine, peak memory of the process: 5.8 s and 9.44 GB, 54.4 s and 1.03 GB. The counts use `permutation_t` in `r_other.py`, 1,000 splits; on 400 draws of 2011-01-07 both give the same verdict but for 3 with p between 0.043 and 0.056 |
+| Table 2 | RESULTS: `welch`, `trimmed` and `permutation_t`; shop, and made up where the row says so; "same mean, other pattern" is the change "1 in 2 buyers left, 2 times the amount" |
+| The permutation test is exact when the treatment changes nothing | Chung and Romano 2013, §1: the rejection probability is exactly α when P = Q; RESULTS: `permutation_t`, change none, 2% and 10% treated: 1.9 to 3.2 worse and 1.9 to 2.9 better in the made-up cells |
+| About 100 and about 10 buyers left; one to three | computed: half of 5% of 4,000 and of 400 users; a tenth of 2% of the buyers of a period (SHOPS), 1.0 to 2.8 |
+| It errs as much as the cut with 100 left; 8.9% against 3.6% with 10 left | Table 2, rows 4 and 3 |
+| Nine of ten buyers stop: 28% and 23% | RESULTS: `permutation_t` and `trimmed`, shop, share 0.02, "1 in 10 buyers left, 10 times the amount": medians 27.9 and 23.0, 18.3 to 37.4 and 16.6 to 28.3 |
+| Permuting the difference in means: 8.8% and 6.9% | RESULTS: `permutation`, the cell of Table 2, row 4 |
+| Chung and Romano: size and variance, however large the groups; with t the error shrinks | [Exact and asymptotically robust permutation tests](https://arxiv.org/abs/1304.5939), Annals of Statistics 41(2), 2013, §1, pages 3 and 4, and theorem 2.2 |
+| 20% more buyers, made up, 20,000 users, sigma 1: 9%, 25%, 46% | RESULTS: `permutation_t`, 8.9, 25.1 and 45.9 |
+| 200,000 users, sigma 1, 10% treated: 74% and 96% | RESULTS: `trimmed` 74.4, `permutation_t` 96.4, 20% more buyers |
 | Cap: 16% in the shop, 19.1% to 6.5%; bootstrap 21%; Gong et al. 17% | RESULTS: `capped`, `bootstrap`, `edgeworth`, share 0.02, change none; the corrected p-value is equations 1, 2 and 5 to 7 of arXiv 2510.23666 |
 | `XGBTRegressor`: the standard error comes from the rows the trees were fitted on | causalml 0.18.0 and 0.19.0, `inference/meta/tlearner.py`, `estimate_ate` |
 | It errs to both sides, with equal groups too: 35% in the shop | RESULTS: `causalml XGBTRegressor`, shop, share 0.5; worse and better added in each period, median 34.85, lowest 33.25, highest 37.95 |

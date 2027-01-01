@@ -117,7 +117,7 @@ RULES = dict(
 
 def call(cell, log):
     t, y = shop.ab(cell, log)
-    if cell["rule"] not in ("welch", "trimmed") and not y[t == 1].any():
+    if cell["rule"] in ("pooled", "capped", "bootstrap", "edgeworth") and not y[t == 1].any():
         return None
     return *RULES[cell["rule"]](y[t == 1], y[t == 0], np.random.default_rng([9, log])), 0
 

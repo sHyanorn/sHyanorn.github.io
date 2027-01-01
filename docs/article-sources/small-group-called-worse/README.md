@@ -25,7 +25,7 @@ uv run <this folder>/tables.py collect
 uv run <this folder>/tables.py
 ```
 
-A program that is stopped goes on from where it was. On four cores all of them take about five hours, half of that for causalml.
+A program that is stopped goes on from where it was. On four cores all of them take about six and a half hours, two and a half of them for causalml.
 
 ## Plan for the real amounts, written before the first run on them
 
@@ -54,6 +54,11 @@ Added on 2027-01-01 after a reader counted again, and pushed before the first ru
   If one fails, the other test stays in the table, and both are reported.
 - **Nine of ten buyers stop.** The tenth spends ten times as much, so the mean stays. Counted in the shop with 2% treated, beside half of the buyers who stop while the others spend twice as much, for Welch as it is, the cut and both permutation tests.
 
+After that run:
+
+- **All three hold,** so the permutation test of Welch's t has the other one's place in the article.
+- **A correction.** Both permutation tests counted a draw in which no treated user bought as no alarm. They give a p-value there, so such draws now count, and each of them turned out to be called worse. That moves the cells of 5,000 users with 2% treated by at most 0.8 points when nothing changed, and the shop's cells where nine of ten buyers stop by 5.7 to 36.5 points. The three conditions hold before and after.
+
 ## Made-up shops
 
 5,000, 20,000 and 200,000 users, of whom 5% buy; lognormal amounts with mean 1 and sigma 1 or 2; 2%, 10% and 50% treated; 2,000 logs a cell. Seeds are fixed.
@@ -61,5 +66,5 @@ Added on 2027-01-01 after a reader counted again, and pushed before the first ru
 ## Notes on the counts
 
 - A customer counts as known once they have an invoice that is not a cancellation.
-- econml, causalml, vw-estimators and the rules besides Welch and the cut count no interval when no treated user bought. That is at most 17 of 2,000 logs, all with 5,000 users and 2% treated; it is more, up to 186, only where half of the treated buyers are taken away.
+- econml, causalml, vw-estimators and the pooled, capped, bootstrap and corrected rules count no interval when no treated user bought. That is at most 17 of 2,000 logs, all with 5,000 users and 2% treated.
 - An earlier run of the same seeds counted some of the made-up cells. Every cell that both runs hold has the same counts.
