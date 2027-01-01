@@ -52,8 +52,8 @@ const tapeItem =
   data-loader={withBase('wasm/book.exec.js')}
   data-wasm={withBase('wasm/book.wasm.gz')}
 >
-  <figure class="book rise" style="--rise: 3">
-    <div class="panel">
+  <figure class="book">
+    <div class="panel rise" style="--rise: 3">
       <div class="top">
         <p class="simulated">{t.simulated}</p>
         <button type="button" class="run" data-state="off">
@@ -176,7 +176,7 @@ const tapeItem =
       </div>
       <p class="status sr" role="status"></p>
     </div>
-    <figcaption>
+    <figcaption class="rise" style="--rise: 4">
       <Text value={t.caption} />
     </figcaption>
   </figure>
@@ -232,61 +232,38 @@ const tapeItem =
 </script>
 
 <script>
-  // Starts the core after the first paint; on a phone, and where data is to
-  // be saved, at the first tap, which then does what it was meant to do.
-  const root = document.querySelector<HTMLElement>('.live[data-lang]')
+  import { start } from '../live/start'
+
+  const root = document.querySelector<HTMLElement>('.live')
   const html = document.documentElement
+  const film = document.querySelector('.film')
 
-  const load = (root: HTMLElement, first?: HTMLElement) =>
-    import('../live/book').then(({ mount }) =>
-      mount(
-        root,
-        {
-          worker: () =>
-            new Worker(new URL('../live/worker.ts', import.meta.url), {
-              type: 'module',
-            }),
-          loader: root.dataset.loader!,
-          wasm: root.dataset.wasm!,
-          failed: (reason) => {
-            console.warn('The live order book did not start:', reason)
-            html.classList.remove('has-wasm')
-            const film = document.querySelector('.film')!
-            film.innerHTML = film.querySelector('noscript')!.textContent!
-          },
-        },
-        first,
-      ),
-    )
-
-  if (root && html.classList.contains('has-wasm')) {
-    const connection = (navigator as { connection?: { saveData?: boolean } })
-      .connection
-    const waits =
-      matchMedia('(hover: none) and (pointer: coarse)').matches ||
-      connection?.saveData
-    if (waits) {
-      const begin = (event: Event) => {
-        const target = (event.target as HTMLElement).closest<HTMLElement>(
-          'button',
-        )
-        if (!target) return
-        root.removeEventListener('click', begin)
-        event.stopImmediatePropagation()
-        void load(root, target)
-      }
-      root.addEventListener('click', begin)
-    } else
-      requestAnimationFrame(() =>
-        setTimeout(() => {
-          new IntersectionObserver((entries, observer) => {
-            if (!entries.some((entry) => entry.isIntersecting)) return
-            observer.disconnect()
-            void load(root)
-          }).observe(root.querySelector('.book')!)
-        }),
-      )
+  function failed(reason: unknown) {
+    console.warn('The live order book did not start:', reason)
+    html.classList.remove('has-wasm')
+    film!.innerHTML = film!.querySelector('noscript')!.textContent!
   }
+
+  if (root && html.classList.contains('has-wasm'))
+    start(root, (pressed) =>
+      import('../live/book')
+        .then(({ mount }) =>
+          mount(
+            root,
+            {
+              worker: () =>
+                new Worker(new URL('../live/worker.ts', import.meta.url), {
+                  type: 'module',
+                }),
+              loader: root.dataset.loader!,
+              wasm: root.dataset.wasm!,
+              failed,
+            },
+            pressed,
+          ),
+        )
+        .catch(failed),
+    )
 </script>
 
 <style>
@@ -315,7 +292,7 @@ const tapeItem =
     white-space: nowrap;
   }
 
-  /* ---- the panel */
+  /* The panel */
 
   .book {
     --row: clamp(1.625rem, 3.3svh, 2.125rem);
@@ -383,7 +360,7 @@ const tapeItem =
     display: none;
   }
 
-  /* ---- the ticket */
+  /* The ticket */
 
   .ticket {
     display: flex;
@@ -451,7 +428,7 @@ const tapeItem =
     background: var(--color-surface);
   }
 
-  /* ---- the book */
+  /* The book */
 
   .ladder {
     display: grid;
@@ -575,7 +552,7 @@ const tapeItem =
     }
   }
 
-  /* ---- the trades */
+  /* The trades */
 
   .tape {
     height: 1.25rem;
@@ -602,15 +579,7 @@ const tapeItem =
     gap: 0.375rem;
     align-items: center;
     width: 7.25rem;
-    overflow: hidden;
     white-space: nowrap;
-    transition: width var(--move);
-  }
-
-  @starting-style {
-    .tape :global(li) {
-      width: 0;
-    }
   }
 
   .tape :global(svg) {
@@ -632,7 +601,7 @@ const tapeItem =
     font-weight: 600;
   }
 
-  /* ---- the open queue */
+  /* The open queue */
 
   .queue {
     padding: 0.75rem var(--space-2) 0.625rem;
@@ -733,7 +702,7 @@ const tapeItem =
     fill: currentColor;
   }
 
-  /* ---- the visitor's orders */
+  /* The visitor's orders */
 
   .mine {
     height: calc(3 * var(--target) + 0.75rem);
@@ -808,7 +777,7 @@ const tapeItem =
     font-size: var(--step--1);
   }
 
-  /* ---- the machine */
+  /* The machine */
 
   .machine {
     display: grid;
@@ -879,8 +848,7 @@ const tapeItem =
   }
 
   /* A replay changes the whole book at a time. */
-  .live:global(.down) :global(.row),
-  .live:global(.down) .tape :global(li) {
+  .live:global(.down) :global(.row) {
     transition: none;
   }
 
@@ -913,7 +881,7 @@ const tapeItem =
   .proof div {
     display: grid;
     grid-template-columns: 8rem 1fr;
-    align-items: baseline;
+    align-items: center;
   }
 
   .proof dt {
@@ -922,7 +890,7 @@ const tapeItem =
   }
 
   .proof dd {
-    min-height: 1.75rem;
+    height: 1.75rem;
   }
 
   .proof code {
@@ -963,7 +931,7 @@ const tapeItem =
     font-size: var(--step--1);
   }
 
-  /* ---- a phone */
+  /* A phone */
 
   @media (pointer: coarse), (max-width: 40rem) {
     .book {
@@ -1006,8 +974,40 @@ const tapeItem =
       margin-bottom: 0.5rem;
     }
 
+    /* The plug close under the prices, so that the book is in view when it
+       is thrown away: the caption comes last, and the visitor's orders take
+       no room before there are any. The hint stands by the queue. */
+    .live {
+      display: flex;
+      flex-direction: column;
+      margin-top: var(--space-5);
+    }
+
+    .book {
+      display: contents;
+    }
+
+    .machine {
+      margin-top: var(--space-4);
+    }
+
+    .verdict {
+      min-height: 2lh;
+    }
+
+    figcaption {
+      order: 1;
+      margin-top: var(--space-4);
+    }
+
     .mine {
+      height: auto;
+      max-height: calc(3 * var(--target) + 0.75rem);
       border-top: 1px solid var(--color-line);
+    }
+
+    .mine:has(.hint:not([hidden])) {
+      display: none;
     }
 
     .said {

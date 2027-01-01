@@ -44,7 +44,8 @@ function scale(most: number, first: number): number {
   return Math.round(full)
 }
 
-export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
+/** Starts the core; `pressed` is the button that asked for it, if one did. */
+export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
   const lang = root.dataset.lang as Lang
   const t = text[lang]
   const get = <T extends Element = HTMLElement>(selector: string) =>
@@ -53,6 +54,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
   const sides = { [BUY]: get('.rows.buy'), [SELL]: get('.rows.sell') }
   const tape = get('.tape ol')
   const queue = get('.queue ol')
+  const mineBox = get('.mine')
   const mine = get('.mine ol')
   const runButton = get<HTMLButtonElement>('.run')
   const plugButton = get<HTMLButtonElement>('.plug button')
@@ -66,7 +68,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
   const tell = (message: ToWorker, transfer: Transferable[] = []) =>
     worker.postMessage(message, transfer)
 
-  let wave = new Wave()
+  const wave = new Wave()
   let last: Frame | undefined
   let held: Frame | undefined
   let holding = false
@@ -80,7 +82,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
   /** The open queue, and the visitor's order it follows, if any. */
   let open = { side: BUY, price: 0, id: 0, until: 0 }
 
-  // ---- blocks: one per order, as wide as its quantity
+  // Blocks: one per order, as wide as its quantity.
 
   const drawn = new WeakMap<Element, Map<number, HTMLElement>>()
 
@@ -142,7 +144,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     }
   }
 
-  // ---- the two sides
+  // The two sides
 
   function drawRows(f: Frame, still: boolean): void {
     const traded = new Set(newTrades(f).map((trade) => trade.price))
@@ -156,16 +158,12 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     ladder.style.setProperty('--full', String(scale(most, 200)))
     for (const side of [BUY, SELL]) {
       const box = sides[side as 1 | 2]
-      const rows = [...box.children] as HTMLElement[]
-      const old = new Map(
-        rows
-          .filter((row) => !row.classList.contains('gone'))
-          .map((row) => [Number(row.dataset.price), row]),
-      )
+      const rows = [...box.querySelectorAll<HTMLElement>('.row:not(.gone)')]
+      const old = new Map(rows.map((row) => [Number(row.dataset.price), row]))
       const prices = rowPrices(side, f.centre)
+      // How many places down the rows move.
       const moved =
-        (prices[0] - Number(rows[0]?.dataset.price ?? 0)) *
-        (side === BUY ? 1 : -1)
+        (prices[0] - Number(rows[0].dataset.price)) * (side === BUY ? 1 : -1)
       const slide = !still && !reduce.matches && Math.abs(moved) < 4
       const sizes = new Map(
         f.levels.filter((l) => l.side === side).map((l) => [l.price, l.qty]),
@@ -179,10 +177,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
           row.querySelector('.price')!.textContent = number(price)
           row.querySelector('.bar')!.textContent = ''
           if (slide) {
-            row.style.setProperty(
-              '--i',
-              String(moved > 0 ? i - moved : i - moved),
-            )
+            row.style.setProperty('--i', String(i - moved))
             box.append(row)
             void row.offsetWidth
           }
@@ -225,7 +220,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     return f.trades.filter((trade) => trade.seq > seen)
   }
 
-  // ---- the trades
+  // The trades
 
   let drawnTrades = Number(
     tape.firstElementChild?.getAttribute('data-seq') ?? 0,
@@ -233,7 +228,8 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
 
   function drawTape(f: Frame): void {
     if (!f.trades.length) tape.textContent = ''
-    for (const trade of newTrades(f)) {
+    const fresh = newTrades(f)
+    for (const trade of fresh) {
       const item = tape.dataset.item!
       const li = document.createElement('li')
       li.dataset.seq = String(trade.seq)
@@ -247,10 +243,15 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
       tape.prepend(li)
       if (tape.children.length > TAPE) tape.lastElementChild!.remove()
     }
+    if (fresh.length && !down && !reduce.matches)
+      tape.animate(
+        { translate: [`${-7.25 * fresh.length}rem`, '0'] },
+        { duration: LEAVE, easing: 'cubic-bezier(0, 0, 0.2, 1)' },
+      )
     drawnTrades = f.trades.at(-1)?.seq ?? 0
   }
 
-  // ---- the open queue
+  // The open queue
 
   function choose(f: Frame, now: number): void {
     const own = f.mine.find((o) => o.id === open.id)
@@ -259,7 +260,8 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     if (open.until > now) return
     const waiting = f.mine.filter((o) => o.state === RESTING).at(-1)
     if (waiting) return follow(waiting)
-    // No order to follow: stay near the best price of the side last used.
+    // No order to follow: stay near the best price of the side picked.
+    open.side = picked('side')
     const best = f.levels.find((l) => l.side === open.side)
     const here = f.levels.find(
       (l) => l.side === open.side && l.price === open.price,
@@ -305,7 +307,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     get('.queue .count').textContent = t.orders(level?.orders ?? 0)
   }
 
-  // ---- the visitor's orders
+  // The visitor's orders
 
   const told = new Map<number, string>()
   const status = get('.status')
@@ -347,7 +349,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     }
   }
 
-  // ---- frames
+  // Frames
 
   function draw(f: Frame, still = false): void {
     const now = performance.now()
@@ -393,7 +395,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
         module = m.module
         root.classList.add('ready')
         update()
-        if (first) act(first)
+        if (pressed) act(pressed)
         return
       case 'frame':
         return receive(m.data, m.rebuilding)
@@ -403,6 +405,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
       case 'recovered':
         down = false
         root.classList.remove('down')
+        mineBox.style.cssText = ''
         veil.style.setProperty('--reach', '1')
         after.textContent = m.same ? spaced(last!.hash) : '?'
         verdict.textContent = m.same
@@ -418,7 +421,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     parts.failed(event.message)
   }
 
-  // ---- what the visitor does
+  // What the visitor does
 
   const ticket = get<HTMLFormElement>('.ticket')
   const picked = (name: string) => Number(new FormData(ticket).get(name))
@@ -463,6 +466,10 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     plugButton.setAttribute('aria-disabled', 'true')
     after.textContent = ''
     verdict.textContent = t.gone
+    // The room of the visitor's orders stays until they are back.
+    const { display } = getComputedStyle(mineBox)
+    mineBox.style.cssText = `display: ${display}; height: ${mineBox.offsetHeight}px`
+    get('.plug').scrollIntoView({ block: 'nearest' })
     tell({ type: 'crash' })
     const slow = !reduce.matches
     setTimeout(
@@ -518,9 +525,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
   })
   ticket.addEventListener('submit', (event) => event.preventDefault())
   ticket.addEventListener('change', () => {
-    if (open.id || !last) return
-    open = { side: picked('side'), price: 0, id: 0, until: 0 }
-    draw(last)
+    if (last) draw(last)
   })
 
   // The rows stand still under a finger or a pressed button, so that the
@@ -535,7 +540,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
       }, 60),
     )
 
-  // ---- when it runs
+  // When it runs
 
   function update(): void {
     const still = reduce.matches
@@ -558,7 +563,8 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     inView = seen.size > 0
     if (module) update()
   })
-  for (const part of root.children) observer.observe(part)
+  for (const part of root.querySelectorAll('.panel, .machine'))
+    observer.observe(part)
   seen.clear()
   document.addEventListener('visibilitychange', () => module && update())
   reduce.addEventListener('change', () => module && update())

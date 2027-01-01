@@ -53,7 +53,7 @@ const en = {
   cancel: 'Cancel',
   plug: 'Pull the plug',
   plugLine:
-    'Throws the book away and rebuilds it from the log, as the engine does after a crash.',
+    'Throws the book away and replays the log into a new one. The real engine does this after a crash, from its last snapshot on.',
   log: 'The log: every command so far',
   commands: (n: string) => `${n} commands in the log`,
   replayed: (n: string, of: string) => `${n} of ${of} commands replayed`,
@@ -91,15 +91,16 @@ const zh: typeof en = {
   trades: '成交',
   bought: '买方主动',
   sold: '卖方主动',
-  queue: '排队价位',
-  orders: (n: number) => `${number(n)} 笔订单`,
+  queue: '价位',
+  orders: (n: number) => `${number(n)} 笔订单在排队`,
   next: '最先成交',
   you: '你',
   mine: '你的订单',
   hint: '点一个价格，排进它的队伍。',
   cancel: '撤单',
   plug: '拔掉电源',
-  plugLine: '扔掉订单簿，再用日志从头重建，引擎崩溃后也这样恢复。',
+  plugLine:
+    '扔掉订单簿，把日志重放一遍，重建出来。真实引擎崩溃后也这样恢复，从最近一份快照开始重放。',
   log: '日志：到现在为止的每一条命令',
   commands: (n: string) => `日志里有 ${n} 条命令`,
   replayed: (n: string, of: string) => `已重放 ${of} 条命令中的 ${n} 条`,
@@ -113,7 +114,7 @@ const zh: typeof en = {
   million: '发一百万笔订单',
   sending: (n: string) => `${n} 笔`,
   sent: (trades: string) =>
-    `处理完 1,000,000 笔虚构订单，成交 ${trades} 次，用的是另一本订单簿，就在这台机器上`,
+    `这台机器上的另一本订单簿处理 1,000,000 笔虚构订单，成交 ${trades} 次。`,
   seconds: (s: string) => `${s} 秒`,
   caption:
     '`v0.4.0` 的撮合核心就在这个标签页里运行，日志放在内存里，交易者是虚构的。真实引擎的网络、磁盘和账户不在这里。',
@@ -160,7 +161,7 @@ export function answered(lang: Lang, o: Order): string {
         : o.type === MARKET
           ? en
             ? ', as nobody was left'
-            : '，因为没有对手了'
+            : '，因为对面没有订单了'
           : ''
     parts.push(en ? `${left} canceled${why}` : `撤掉 ${left}${why}`)
   } else if (o.state !== TRADED) parts.push(en ? 'rejected' : '被拒绝')
