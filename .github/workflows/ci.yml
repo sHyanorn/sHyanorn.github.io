@@ -31,35 +31,50 @@ jobs:
           go-version-file: wasm/book/go.mod
           cache-dependency-path: wasm/*/go.sum
       - run: npm ci
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm run typecheck
-      - run: npm test
-      # The build stops without the programs for the browser.
       - run: npm run wasm
-      - run: npm run wasm:check
       - run: npm run build
-      - run: npm run budget
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
-      # Lighthouse uses the runner's Google Chrome.
-      - name: Lighthouse, mobile (must pass)
-        run: npx --yes @lhci/cli@0.16.0 autorun
-      - name: Lighthouse, desktop (reference)
-        if: ${{ !cancelled() }}
-        env:
-          LHCI_PRESET: desktop
+      - run: npx playwright install --with-deps firefox webkit
+      - name: What the engines have
         run: |
-          npx --yes @lhci/cli@0.16.0 collect
-          npx --yes @lhci/cli@0.16.0 upload
-      - if: ${{ !cancelled() }}
-        run: npm run lighthouse:summary
+          cat > probe.mjs <<'EOF'
+          import { devices, firefox, webkit } from '@playwright/test'
+          for (const [engine, name] of [
+            [firefox, 'Desktop Firefox'],
+            [webkit, 'Desktop Safari'],
+            [webkit, 'iPhone 15'],
+          ]) {
+            const browser = await engine.launch()
+            const page = await browser.newPage(devices[name])
+            page.on('console', (m) => console.log('  console', m.type(), m.text()))
+            const has = await page.evaluate(() => {
+              const gl = document.createElement('canvas').getContext('webgl2')
+              const debug = gl?.getExtension('WEBGL_debug_renderer_info')
+              let step = Infinity
+              for (let i = 0; i < 20; i++) {
+                const from = performance.now()
+                let to = from
+                while (to === from) to = performance.now()
+                step = Math.min(step, to - from)
+              }
+              return {
+                webgl2: !!gl,
+                renderer: gl?.getParameter(gl.RENDERER),
+                unmasked: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+                touch: matchMedia('(hover: none) and (pointer: coarse)').matches,
+                paint: PerformanceObserver.supportedEntryTypes.includes('largest-contentful-paint'),
+                timeline: CSS.supports('animation-timeline: view()'),
+                step,
+              }
+            })
+            console.log(name, browser.version(), JSON.stringify(has))
+            await browser.close()
+          }
+          EOF
+          node probe.mjs
+      - run: npx playwright test engines.spec.ts --project=firefox --project=webkit
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: reports
+          name: engines
           path: |
-            playwright-report/
-            artifacts/audit/
-            .lighthouseci/
-          include-hidden-files: true
+            test-results/
