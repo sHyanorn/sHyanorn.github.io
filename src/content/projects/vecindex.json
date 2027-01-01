@@ -76,7 +76,7 @@
         }
       },
       {
-        "value": { "en": "1.0000", "zh": "1.0000" },
+        "value": { "en": "8", "zh": "8" },
         "label": {
           "en": "SHA-256 values hold a graph, its file and the hits of 100 queries to the bit. CI checks them on amd64, with and without AVX2, and on arm64",
           "zh": "个 SHA-256 值把一张图、它的文件和 100 个查询的结果逐位固定下来。CI 在开和关 AVX2 的 amd64 上以及 arm64 上检查它们"
