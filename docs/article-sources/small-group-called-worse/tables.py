@@ -12,6 +12,7 @@ import csv
 import json
 import sys
 from collections import defaultdict
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from statistics import median
 
@@ -64,8 +65,9 @@ def collect():
         wide.append(dict(shop=shop, users=users, share=share, sigma=sigma, **row))
     write("widths.tsv", wide[0], wide)
     # The figure of the article: 100 draws from the period whose count is the median of the 13.
-    real = [(v[1], k[1]) for k, v in total.items() if k[0] == "welch" and k[1] != "made-up" and k[3] == 0.02]
-    start = sorted((worse, shop) for worse, shop in real)[len(real) // 2][1]
+    null = [(v[1], k[1]) for k, v in total.items() if k[0] == "welch" and k[3] == 0.02 and k[5] == "none"]
+    real = sorted((worse, shop) for worse, shop in null if shop != "made-up")
+    start = real[len(real) // 2][1]
     draws = [[round(x, 2) for x in d[:3]] for d in sorted(first[start, 0.02], key=lambda d: d[1])]
     rows = ",\n".join(f"    {json.dumps(d)}" for d in draws)
     (HERE / "draws.json").write_text(f'{{\n  "start": "{start}",\n  "draws": [\n{rows}\n  ]\n}}\n')
@@ -76,7 +78,11 @@ def read(name):
 
 
 def percent(row, side):
-    return 100 * int(row[side]) / int(row["logs"])
+    return Decimal(100 * int(row[side])) / int(row["logs"])
+
+
+def show(value):
+    return str(value.quantize(Decimal("0.1"), ROUND_HALF_UP))
 
 
 def table(title, head, rows):
@@ -92,24 +98,26 @@ def main():
     cells = [(n, p, s) for n in ("5000", "20000", "200000") for p in ("0.02", "0.1", "0.5") for s in ("1.0", "2.0")]
     head = ["Call"] + [f"{int(n) // 1000}k, {float(p):.0%}, {float(s):.0f}" for n, p, s in cells]
     for change in dict.fromkeys(r["change"] for r in rows):
-        body = [
-            [call] + ["/".join(f"{percent(made[k], side):.1f}" for side in SIDES) if k in made else "" for k in keys]
-            for call in calls
-            if any(k in made for k in (keys := [(call, change, *cell) for cell in cells]))
-        ]
+        body = []
+        for call in calls:
+            keys = [(call, change, *cell) for cell in cells]
+            if any(k in made for k in keys):
+                found = ["/".join(show(percent(made[k], side)) for side in SIDES) if k in made else "" for k in keys]
+                body.append([call] + found)
         table(f"Made-up shops, change: {change}; % worse/better by users, share, sigma", head, body)
-    body = []
-    for call in calls:
-        row = [call]
-        for share in ("0.02", "0.1", "0.5"):
-            real = [r for r in rows if r["call"] == call and r["shop"] != "made-up" and r["share"] == share]
-            for side in SIDES if real else ():
-                values = [percent(r, side) for r in real]
-                row.append(f"{median(values):.1f} ({min(values):.1f} to {max(values):.1f})")
-        if len(row) > 1:
-            body.append(row)
     head = ["Call"] + [f"{p} {side}" for p in ("2%", "10%", "50%") for side in SIDES]
-    table("Online Retail II, 13 periods; %, median (lowest to highest)", head, body)
+    for change in ("none", "20% more buyers"):
+        body = []
+        for call in calls:
+            row = [call]
+            for share in ("0.02", "0.1", "0.5"):
+                real = [r for r in rows if r["shop"] != "made-up" and (r["call"], r["change"], r["share"]) == (call, change, share)]
+                for side in SIDES:
+                    values = [percent(r, side) for r in real]
+                    row.append(f"{show(median(values))} ({show(min(values))} to {show(max(values))})" if real else "")
+            if any(row[1:]):
+                body.append(row)
+        table(f"Online Retail II, 13 periods, change: {change}; %, median (lowest to highest)", head, body)
     for name in ("shops.tsv", "widths.tsv"):
         found = read(name)
         table(name, list(found[0]), [list(r.values()) for r in found])
