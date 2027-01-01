@@ -221,7 +221,7 @@ const rows = (label: string, count: number): Row => ({
   note: count.toLocaleString('en-US'),
 })
 
-/** A contrast of bidding-lab with its 95% interval, as its tables print it,
+/** A contrast with its 95% interval, as the project's tables print it,
  * and its value and label after the marks. */
 const contrast = (
   label: string,
@@ -721,53 +721,26 @@ export const FIGURES: Figure[] = [
     ],
   },
   {
-    file: 'recserve/ranker',
-    title: 'Ranker on 680 held-out users, before MMR',
-    gutter: 330,
+    file: 'recserve/new-items',
+    title: 'New items bought: recserve over the best simple method',
+    gutter: 560,
+    scale: {
+      min: -22,
+      max: 30,
+      ticks: [-20, -10, 0, 10, 20],
+      format: signedPercent,
+      label: 'of the new items shown, offline, 95% interval',
+      line: 0,
+    },
     panels: [
       {
-        title: 'recall@10',
-        scale: {
-          min: 0,
-          max: 0.1,
-          ticks: [0, 0.025, 0.05, 0.075, 0.1],
-          format: fixed(3),
-          label: '',
-        },
         rows: [
-          {
-            label: 'ranker',
-            marks: [{ bar: 0.091, color: 'blue' }],
-            note: '0.091',
-          },
-          {
-            label: 'retrieval order',
-            marks: [{ bar: 0.026, color: 'orange' }],
-            note: '0.026',
-          },
-        ],
-      },
-      {
-        title: 'mean per-user AUC',
-        scale: {
-          min: 0,
-          max: 1,
-          ticks: [0, 0.25, 0.5, 0.75, 1],
-          format: fixed(2),
-          label: '',
-          line: 0.5,
-        },
-        rows: [
-          {
-            label: 'ranker',
-            marks: [{ bar: 0.726, color: 'blue' }],
-            note: '0.726',
-          },
-          {
-            label: 'retrieval order',
-            marks: [{ bar: 0.388, color: 'orange' }],
-            note: '0.388',
-          },
+          contrast('Amazon health', 16, [13, 18], '+16%'),
+          contrast('Amazon groceries', 14, [11, 16], '+14%'),
+          contrast('Amazon pets', 8, [6, 10], '+8%'),
+          contrast('Amazon sports', -0.5, [-3.6, 2.7], '−0.5%'),
+          contrast('supermarket', -0.4, [-0.6, -0.1], '−0.4%'),
+          contrast('grocery, orders used before', -17, [-19, -14], '−17%'),
         ],
       },
     ],
@@ -1048,47 +1021,34 @@ export const FIGURES: Figure[] = [
     ],
   },
   {
-    file: 'vecindex/example',
-    title: 'README example: search for (1, 0), k 2, ef 100, node 0 skipped',
-    legend: [
-      { label: 'returned', color: 'blue' },
-      { label: 'skipped', color: 'orange', ring: true },
-      { label: 'not returned', color: 'ink', ring: true },
-    ],
-    gutter: 400,
-    font: 40,
-    row: 120,
+    file: 'vecindex/speed',
+    title: "Queries per second over hnswlib's, one thread, v0.11.0",
+    gutter: 330,
     scale: {
-      min: -1,
-      max: 1.6,
-      ticks: [-1, -0.5, 0, 0.5, 1],
+      min: 0.6,
+      max: 1.9,
+      ticks: [0.6, 0.8, 1, 1.2, 1.4, 1.6],
       format: fixed(1),
-      label: 'inner product with the query',
-      line: 0,
+      label: 'times hnswlib v0.9.0, range over the passes',
+      line: 1,
     },
     panels: [
       {
+        title: 'recall@10 of 0.90',
         rows: [
-          {
-            label: 'node 0, (1, 0)',
-            marks: [{ dot: 1, color: 'orange', ring: true }],
-            note: 'skipped',
-          },
-          {
-            label: 'node 1, (0.8, 0.6)',
-            marks: [{ dot: 0.8, color: 'blue' }],
-            note: 'first hit, 0.8',
-          },
-          {
-            label: 'node 2, (0, 1)',
-            marks: [{ dot: 0, color: 'blue' }],
-            note: 'second hit, 0.0',
-          },
-          {
-            label: 'node 3, (−1, 0)',
-            marks: [{ dot: -1, color: 'ink', ring: true }],
-            note: 'not returned',
-          },
+          contrast('sift', 1.01, [0.96, 1.11], '1.01'),
+          { label: 'glove', note: 'void, passes too far apart' },
+          contrast('yandex', 1.02, [0.97, 1.07], '1.02'),
+          contrast('nytimes', 1.61, [1.47, 1.66], '1.61'),
+        ],
+      },
+      {
+        title: 'recall@10 of 0.95',
+        rows: [
+          contrast('sift', 1.06, [0.98, 1.13], '1.06'),
+          contrast('glove', 1.02, [1.0, 1.08], '1.02'),
+          contrast('yandex', 0.8, [0.7, 0.85], '0.80'),
+          contrast('nytimes', 1.06, [0.99, 1.09], '1.06'),
         ],
       },
     ],

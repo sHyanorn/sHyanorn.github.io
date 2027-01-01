@@ -2,8 +2,8 @@
   "title": "itch-l3",
   "order": 8,
   "summary": {
-    "en": "A C++20 library and program that rebuilds the order-by-order book of every symbol from a day of Nasdaq TotalView-ITCH 5.0, and checks that book against the exchange's own executions and four open-source implementations.",
-    "zh": "用 C++20 写的库和命令行程序：从一天的 Nasdaq TotalView-ITCH 5.0 行情重建每个股票的逐笔订单簿，再用交易所自己的成交回报和四个开源实现核对这本订单簿。"
+    "en": "A Python package, C++20 library and program that rebuilds the order book of every symbol, order by order, from a day of Nasdaq TotalView-ITCH 5.0, for anyone who studies or tests trading on Nasdaq's daily files. In 1.1 billion messages from four day files, all but 23 of 23.3 million executions fall at the best price of its book.",
+    "zh": "一个 Python 包、C++20 库和命令行程序：从一天的 Nasdaq TotalView-ITCH 5.0 行情逐笔重建每个股票的订单簿，给用 Nasdaq 每日文件研究或测试交易的人用。在四个日文件的 11 亿条消息里，2,330 万笔成交除 23 笔外都落在它重建的订单簿的最优价上。"
   },
   "tags": [
     {
@@ -19,8 +19,8 @@
       "zh": "订单簿"
     },
     {
-      "en": "zlib-ng",
-      "zh": "zlib-ng"
+      "en": "Python",
+      "zh": "Python"
     },
     {
       "en": "Benchmarking",
@@ -71,73 +71,69 @@
     "items": [
       {
         "value": {
-          "en": "423,285,709",
-          "zh": "423,285,709"
+          "en": "23 of 23.3M",
+          "zh": "23 / 2,330 万"
         },
         "label": {
-          "en": "messages of the main-market file of Nasdaq's held-out day, 2020-01-30, decoded with completeness met; all 8,415,610 Order Executed messages named a live order at the best price of its side",
-          "zh": "Nasdaq 留出日 2020-01-30 主市场文件解码的消息数，完整性标准满足；8,415,610 条 Order Executed 消息全部指向簿上仍有的订单，且都在本方最优价成交"
+          "en": "executions in four day files, 1.1 billion messages, are not at the best price of the rebuilt book. All 23 are in one symbol, SMX, on 2025-11-28",
+          "zh": "四个日文件、11 亿条消息里，不在重建订单簿最优价上的成交。23 笔都出在 2025-11-28 的同一个股票 SMX 上"
         }
       },
       {
         "value": {
-          "en": "10 of 10",
-          "zh": "10 / 10"
+          "en": "343,399,559",
+          "zh": "343,399,559"
         },
         "label": {
-          "en": "symbols whose top five levels agreed with martinobdl/ITCH and MeatPy after every order message, 18,908,365 rows; the ten sit at ranks 1, 2, 3, 5, 10, 30, 100, 300, 1000 and 3000 by number of order messages",
-          "zh": "在每条订单消息之后，前五档都与 martinobdl/ITCH 和 MeatPy 一致的股票数，共 18,908,365 行；这十个股票按订单消息数分别排第 1、2、3、5、10、30、100、300、1000 和 3000 名"
+          "en": "rows of the top five levels, one after each order message of every symbol on 2025-11-28, all agree with groovg/itch-book and bbalouki/itchcpp",
+          "zh": "2025-11-28 每个股票每条订单消息之后的前五档，逐行与 groovg/itch-book 和 bbalouki/itchcpp 比较，全部一致的行数"
         }
       },
       {
         "value": {
-          "en": "7.30M",
-          "zh": "730 万"
+          "en": "3.8M–6.7M",
+          "zh": "380 万–670 万"
         },
         "label": {
-          "en": "messages per second on the held-out main file through framing, decoding and the book, on one vCPU of a laptop, `native` build, median of 10 rounds; decompression, about 18.8M per second, is timed apart",
-          "zh": "留出主市场文件上，分帧、解码加订单簿每秒处理的消息数，在一台笔记本的单个 vCPU 上，`native` 构建，10 轮的中位数；解压单独计时，约每秒 1880 万条"
+          "en": "messages a second through decoding and the book on the day of 2025-11-28, on one vCPU at each of three rented machines, with either of two order indexes. Unpacking the file comes on top",
+          "zh": "解码加订单簿每秒处理的消息数，文件是 2025-11-28，在三台租用机器上各用一个 vCPU，两种订单索引。解压另计"
         }
       },
       {
         "value": {
-          "en": "564 ns",
-          "zh": "564 ns"
+          "en": "2.6 s",
+          "zh": "2.6 秒"
         },
         "label": {
-          "en": "p99 time per message over all messages of the held-out main file in `latency` mode, `native` build, which times every message and runs at 4.57M messages per second; the cost of the timing, 15 ns at p99, is not subtracted",
-          "zh": "留出主市场文件上，`latency` 模式下全部消息每条处理时间的 p99，`native` 构建；这个模式给每条消息单独计时，每秒处理 457 万条；计时本身的开销在 p99 为 15 ns，没有扣除"
+          "en": "in Python for one day of Nasdaq BX, 29 million messages, with the book of every symbol, at a peak of 61 MiB, on a 4-vCPU cloud machine",
+          "zh": "在 Python 里读完 Nasdaq BX 的一天、2,900 万条消息并维护每个股票的订单簿所用的时间，峰值内存 61 MiB，4 vCPU 云主机"
         }
       }
     ],
     "note": {
-      "en": "The laptop is an Intel Core Ultra 7 256V under WSL2 with GCC 13.3.0, and each run used one vCPU whose physical core, performance or low-power, Windows chose; work on the Windows side was not stopped during the slots. The held-out BX file of the same day, 53,268,643 messages, also met every criterion. On the later held-out day 2025-11-28, 23 of 8,342,301 Order Executed messages were not at the best price of their side, so R-a was not met. The comparison's figures come from a rented container and are not compared with the laptop's. The results were measured at the tag `protocol-v2`, commit 99fd1f9, and the comparison at commit 71f3b23; release 1.0.0 adds packaging after them and leaves every compile and link command of the measured code unchanged.",
-      "zh": "笔记本的处理器是 Intel Core Ultra 7 256V，系统是 WSL2，编译器是 GCC 13.3.0；每次运行用一个 vCPU，它落在性能核还是低功耗核由 Windows 决定；测试期间 Windows 一侧的工作没有停止。同一天的留出 BX 文件有 53,268,643 条消息，也满足了全部标准。在更晚的留出日 2025-11-28，8,342,301 条 Order Executed 消息里有 23 条不在本方最优价，R-a 没有满足。对比测试的数字来自一台租用容器，不与笔记本的数字相比。结果在标签 `protocol-v2`（提交 99fd1f9）上测得，对比测试在提交 71f3b23 上测得；1.0.0 版在这之后加入打包，被测代码的每条编译和链接命令都没有改变。"
+      "en": "The criteria were tagged before the files they judge were read. By them the day of 2025-11-28 fails, for its 23 executions. A later reading found that two other implementations also show SMX's book crossed or locked before each of them. The figures above and the charts come from different machines and versions and are not compared.",
+      "zh": "标准在读取它所判定的文件之前就打了标签。按这些标准，2025-11-28 这一天因为那 23 笔成交没有通过。后来的一次核对发现，另外两个实现里，SMX 的订单簿在每一笔之前也是交叉或锁定的。上面的数字和几张图来自不同的机器和版本，不互相比较。"
     },
     "source": {
       "label": {
-        "en": "Benchmarks and results",
-        "zh": "基准测试与结果"
+        "en": "Results",
+        "zh": "结果"
       },
-      "url": "https://github.com/sHyanorn/itch-l3/blob/d7506ce9d1963fde8597e37784acd10e9a316382/docs/BENCHMARKS.md"
+      "url": "https://github.com/sHyanorn/itch-l3/blob/f55e5af67821932b6e04b8e1257c687401c568ea/docs/RESULTS.md"
     }
   },
   "problem": [
     {
-      "en": "TotalView-ITCH 5.0 is Nasdaq's binary feed of every displayed order: each add, execution, cancel, delete and replace, for every symbol. itch-l3 reads a day of it from Nasdaq's public sample files as a gzip stream, decodes all 23 message types of the specification's revision of April 28, 2023, and keeps every displayed order in its place in the queue of its price level. Decoding and the books run on one thread, and by default the library allocates nothing after start. Release 3.0.0 installs as a CMake package: `find_package(itchl3 3.0 CONFIG REQUIRED)` gives `itchl3::book`, the decoder and the book, and `itchl3::study`, which adds the checks.",
-      "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-l3 以 gzip 流的方式读取 Nasdaq 公开样本文件中的一整天，解码规范 2023 年 4 月 28 日修订版的全部 23 种消息，并把每笔显示订单放在它所在价位队列中的位置上。解码和订单簿在一个线程上运行，库默认在启动之后不再分配内存。3.0.0 版可以作为 CMake 包安装：`find_package(itchl3 3.0 CONFIG REQUIRED)` 提供 `itchl3::book` 和 `itchl3::study`，前者含解码和订单簿，后者再加上各项检查。"
+      "en": "TotalView-ITCH 5.0 is Nasdaq's binary feed of every displayed order: each add, execution, cancel, delete and replace, for every symbol. itch-l3 reads a day of it from a gzip or plain file, decodes all 23 message types of the specification's revision of April 28, 2023, and keeps every displayed order in its place in the queue of its price level. In Python (`pip install itchl3`) a day comes as numpy columns, with each symbol's best levels after every order message or at regular times, and each trade with the quote before it.",
+      "zh": "TotalView-ITCH 5.0 是 Nasdaq 的二进制行情，包含每个股票每一笔显示订单的新增、成交、撤单、删除和改单。itch-l3 从 gzip 或未压缩的文件读取一整天，解码规范 2023 年 4 月 28 日修订版的全部 23 种消息，并把每笔显示订单放在它所在价位队列中的位置上。在 Python 里（`pip install itchl3`），一天的数据以 numpy 列给出，包括每个股票在每条订单消息之后或固定时刻的最优几档，以及每笔成交和它之前的报价。"
     },
     {
       "en": "The rebuilt book is checked three ways. R-a uses the exchange's own reports: every execution, cancel, delete and replace must name a live order of its symbol, and every Order Executed message must hit the best price of its side. R-b compares the top five levels after every order message of ten symbols with two open-source implementations run unchanged on the same file, martinobdl/ITCH in C++ and MeatPy in Python. R-c compares the same levels of every symbol, by hash, with two more, groovg/itch-book and bbalouki/itchcpp, on 2019-12-30 and 2025-11-28.",
       "zh": "重建的订单簿用三种方法核对。R-a 依据交易所自己的回报：每条成交、撤单、删除和改单消息都必须指向该股票一笔仍在簿上的订单，每条 Order Executed 消息都必须成交在本方的最优价。R-b 对十个股票，在每条订单消息之后比较前五档，对照的是在同一个文件上原样运行的两个开源实现：C++ 的 martinobdl/ITCH 和 Python 的 MeatPy。R-c 在 2019-12-30 和 2025-11-28 两天，按哈希把每个股票同样的前五档与另外两个实现 groovg/itch-book 和 bbalouki/itchcpp 比较。"
     },
     {
-      "en": "The code and the checks were developed on the two files of 2019-12-30. Version 2 of the protocol holds out both files of 2020-01-30: it was tagged as `protocol-v2` and pushed before either was decoded, and until the study closed `itchl3` refused them unless built from a clean tree that contains the tag. Any other build now reads them off the record. Every run of record is logged and committed. One deviation stands beside the main file's results: before the tag, a test of that guard decoded a 2,000,000-byte copy of the file's start, and its outputs were deleted unread. On the held-out main file, 423,285,709 messages, every criterion was met.",
-      "zh": "代码和各项检查都在 2019-12-30 的两个文件上开发。协议第 2 版把 2020-01-30 的两个文件留出：先打上标签 `protocol-v2` 并推送，之后才解码这两个文件；研究结束之前，`itchl3` 只有从包含这个标签的干净代码树构建时才会处理它们；现在其他构建也能读取，但不作正式记录。每次正式运行都记入日志并提交。主市场文件的结果旁边注明了一处偏离：打标签之前，一次防护检查的测试解码了这个文件开头 2,000,000 字节的副本，其输出未经读取就删除了。留出的主市场文件有 423,285,709 条消息，所有标准都满足。"
-    },
-    {
-      "en": "The speed comparison follows a method tagged before its rented container started. itch-l3 and four other published implementations, each built as its repository publishes it, read the same file decompressed into memory, and a run counts only if it reports the file's message count. charles-cooper/itch-order-book, which keeps a price and a total per level and no queue of orders, was the fastest on all three files, the two BX files and the main-market file of 2019-12-30, and on the last ran 2.9 times as fast as itch-l3. On that file the ranges of itch-l3 and groovg/itch-book overlap, so no difference is shown between them; both are faster than bbalouki/itchcpp and CppTrader's market manager.",
-      "zh": "速度对比按一份在租用容器启动之前就打了标签的方法进行。itch-l3 和另外四个公开实现都按各自仓库发布的方式构建，读取同一个已解压到内存的文件；一次运行只有报出文件的消息数才算数。charles-cooper/itch-order-book 每个价位只记价格和总量，不保留订单队列，它在全部三个文件上都最快，即两个 BX 文件和 2019-12-30 的主市场文件；在最后这个文件上，它的速度是 itch-l3 的 2.9 倍。在这个文件上，itch-l3 和 groovg/itch-book 的区间重叠，因此两者之间没有显示出差别；两者都比 bbalouki/itchcpp 和 CppTrader 的 market manager 快。"
+      "en": "The speed comparison follows a method tagged before its rented container started. itch-l3 and four other published implementations read the same file decompressed into memory, and a run counts only if it reports the file's message count. charles-cooper/itch-order-book, which keeps a total per level and no queue of orders, was the fastest on all three files: take it if totals are enough for you. On the main-market file it ran 2.9 times as fast as itch-l3. There the ranges of itch-l3 and groovg/itch-book overlap, and both are faster than bbalouki/itchcpp and CppTrader's market manager.",
+      "zh": "速度对比按一份在租用容器启动之前就打了标签的方法进行。itch-l3 和另外四个公开实现读取同一个已解压到内存的文件，一次运行只有报出文件的消息数才算数。charles-cooper/itch-order-book 每个价位只记总量，不保留订单队列，它在全部三个文件上都最快：如果只需要总量，就用它。在主市场文件上，它的速度是 itch-l3 的 2.9 倍。在这个文件上，itch-l3 和 groovg/itch-book 的区间重叠，两者都比 bbalouki/itchcpp 和 CppTrader 的 market manager 快。"
     }
   ],
   "architecture": {
@@ -216,8 +212,8 @@
       }
     },
     "description": {
-      "en": "The `.gz` file is read as a stream through zlib's API, linked against zlib-ng, in 1 MiB blocks; a frame cut by a block boundary is carried into the next. Each message's length is checked against a table of the types' lengths, and the decoder reads fields at fixed offsets. `Book` routes each message by its stock locate code to that symbol's book, whose two sides are sorted arrays of price levels, and finds orders through an open-addressing index into a pool. These parts make up the library `itchl3::book`. `itchl3::study` adds the checks: counts of what the protocol defines, state digests that check every timed run against the correctness run, and dumps of the top levels of chosen symbols, which `tools/compare.py` compares row by row with the rows of martinobdl/ITCH and MeatPy. One thread runs the reader, the decoder, the book and the checks.",
-      "zh": "`.gz` 文件通过 zlib 的流式接口读取，链接的是 zlib-ng，每次读 1 MiB；被块边界切断的帧带到下一块。每条消息的长度都按各类消息的长度表检查，解码器按固定偏移读取字段。`Book` 按股票定位码把每条消息送到对应股票的订单簿：订单簿两边各是一个按价格排序的价位数组，订单则经开放寻址索引在对象池里找到。这些部分组成库 `itchl3::book`。`itchl3::study` 加上各项检查：统计协议规定的各项数字；用状态摘要把每次计时运行与正确性运行核对；导出选定股票的前几档，由 `tools/compare.py` 与 martinobdl/ITCH 和 MeatPy 的输出逐行比较。读取、解码、订单簿和各项检查都由一个线程完成。"
+      "en": "The `.gz` file is read as a stream through zlib's API, linked against zlib-ng, in 1 MiB blocks; a frame cut by a block boundary is carried into the next. Each message's length is checked against a table of the types' lengths, and the decoder reads fields at fixed offsets. `Book` routes each message by its stock locate code to that symbol's book, whose two sides are sorted arrays of price levels, and finds orders through an open-addressing index into a pool. These parts make up the library `itchl3::book`. `itchl3::study` adds the checks: counts of what the protocol defines, state digests that check every timed run against the correctness run, and dumps of the top levels of chosen symbols, which `tools/compare.py` compares row by row with the rows of martinobdl/ITCH and MeatPy. One thread runs the decoder, the book and the checks; the Python package, `check` and `dump` unpack a gzip file on a second one.",
+      "zh": "`.gz` 文件通过 zlib 的流式接口读取，链接的是 zlib-ng，每次读 1 MiB；被块边界切断的帧带到下一块。每条消息的长度都按各类消息的长度表检查，解码器按固定偏移读取字段。`Book` 按股票定位码把每条消息送到对应股票的订单簿：订单簿两边各是一个按价格排序的价位数组，订单则经开放寻址索引在对象池里找到。这些部分组成库 `itchl3::book`。`itchl3::study` 加上各项检查：统计协议规定的各项数字；用状态摘要把每次计时运行与正确性运行核对；导出选定股票的前几档，由 `tools/compare.py` 与 martinobdl/ITCH 和 MeatPy 的输出逐行比较。解码、订单簿和各项检查由一个线程完成；Python 包、`check` 和 `dump` 在另一个线程上解压 gzip 文件。"
     }
   },
   "decisions": {
@@ -267,7 +263,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/itch-l3/blob/c3273614a5c5ce8cc993adcd344c5b66f4eb2b24/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/itch-l3/blob/f55e5af67821932b6e04b8e1257c687401c568ea/docs/DECISIONS.md"
   },
   "challenges": [
     {
@@ -296,8 +292,8 @@
         "zh": "主市场文件上更慢"
       },
       "body": {
-        "en": "In `handler` mode, `native` build, the laptop processed the held-out BX file 3.3 times as fast as the held-out main file, 23,830,360 against 7,302,258 messages per second. For this code no run isolates the cause. In development runs for version 3, a paged direct index (`--index paged`) took the 2019-12-30 main file's `handler` rate from 7.51 to 9.84 million messages per second and its median time per message in `latency` mode from 161 to 74 ns, but raised its p99 from 554 to 610 ns and its peak resident memory from 205 to 691 MiB; by the rule set before those runs, the open-addressing index stays the default.",
-        "zh": "在笔记本上，`handler` 模式，`native` 构建，处理留出 BX 文件的速度是留出主市场文件的 3.3 倍，每秒 23,830,360 条对 7,302,258 条。对这版代码，没有哪次运行单独确定了原因。在第 3 版的开发运行中，分页的直接索引（`--index paged`）把 2019-12-30 主市场文件 `handler` 模式的速度从每秒 751 万条提到 984 万条，`latency` 模式下每条消息耗时的中位数从 161 ns 降到 74 ns，但 p99 从 554 ns 升到 610 ns，峰值常驻内存从 205 MiB 升到 691 MiB；按运行之前定下的规则，默认仍是开放寻址索引。"
+        "en": "In `handler` mode, `native` build, the laptop processed the held-out BX file 3.3 times as fast as the held-out main file, 23,830,360 against 7,302,258 messages per second. No run isolates the cause. A paged direct index (`--index paged`) was faster in development runs, 9.84 against 7.51 million messages per second, but raised the p99 time per message from 554 to 610 ns and peak memory from 205 to 691 MiB; by the rule set before those runs, the open-addressing index stays the default.",
+        "zh": "在笔记本上，`handler` 模式，`native` 构建，处理留出 BX 文件的速度是留出主市场文件的 3.3 倍，每秒 23,830,360 条对 7,302,258 条。没有哪次运行单独确定了原因。分页的直接索引（`--index paged`）在开发运行中更快，每秒 984 万条对 751 万条，但每条消息耗时的 p99 从 554 ns 升到 610 ns，峰值内存从 205 MiB 升到 691 MiB；按运行之前定下的规则，默认仍是开放寻址索引。"
       }
     },
     {

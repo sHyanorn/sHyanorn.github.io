@@ -20,6 +20,9 @@ for (const p of pages)
     expect(await meta(page, 'og:image:width')).toBe('1200')
     expect(await meta(page, 'og:image:height')).toBe('630')
     expect(await meta(page, 'twitter:card')).toBe('summary_large_image')
+    // Inline code in a summary leaves no backticks in the head.
+    expect(await meta(page, 'description')).not.toContain('`')
+    expect(await meta(page, 'og:description')).not.toContain('`')
 
     const res = await request.get(new URL(image).pathname)
     expect(res.status(), image).toBe(200)

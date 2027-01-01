@@ -28,21 +28,18 @@ Items 1 to 4. All paths are in push-lab.
 
 | Number or claim | Source |
 |---|---|
+| `push-lab-ope`, a Python package for off-policy evaluation (IPS, DR); what it says from a push log | at c2a697c: README.md:5, 8; USAGE.md:3 |
+| No estimator passed the registered check on the full Men's campaign, so no result rests on one (no Tier B result) | at c2a697c: README.md:59, 70, 73 |
+| 12.95% to 13.12% on 114,486,159 logged reminders, a session within two hours; 0.00174 (0.00126 to 0.00221), Tier A, the logged text drawn at random | at c2a697c: README.md:24, 54 |
 | Push notification pipeline built on public data | README.md:3; docs/SPEC.md:5 |
 | Two-tower recall with a faiss (HNSW) index | docs/SPEC.md:38, 148; docs/DECISIONS.md:102-104 (D007) |
 | Coarse ranking by the two-tower score | docs/SPEC.md:41; docs/DECISIONS.md:106-108 (D008) |
 | LightGBM fine ranking | docs/SPEC.md:42; docs/DECISIONS.md:106-108 (D008) |
 | Uplift models | docs/SPEC.md:45-46, 55 |
 | The delivery policy decides whether to send, the slot and the copy | docs/SPEC.md:35, 53-62, 159-160 |
-| Off-policy estimators include IPS and DR | docs/SPEC.md:64; docs/DECISIONS.md:400 (D042: IPS and DR are primary) |
-| Checked against a known answer on the Open Bandit Dataset | docs/SPEC.md:65; docs/DECISIONS.md:391 (D041), 400 (D042) |
 | On the full campaign no estimator passed with the registered intervals over impressions (IPS 0.891, DR 0.897 of the on-policy value) | docs/DECISIONS.md:458, 460 (D046); README.md:55 |
-| No Tier B result; 0 Tier B claims | README.md:15, 18; docs/SPEC.md:95; docs/DECISIONS.md:460 (D046) |
-| Post hoc, over ten-minute blocks, the intervals of IPS (0.789 to 1.004) and DR (0.796 to 1.006) contain the known value | README.md:55; docs/DECISIONS.md:620-621 (D063) |
-| The registered verdict stands | README.md:55; docs/DECISIONS.md:617, 625 (D063) |
 | Simulator response model fitted on KuaiRand random exposures | docs/SPEC.md:50, 182 |
 | Tiers: A randomized real data, B validated off-policy estimate, C simulator with a sweep | README.md:12-16; docs/SPEC.md:89-93; docs/DECISIONS.md:77 (D002) |
-| On Duolingo's randomized notification logs the template bandit beats uniform choice by 0.00174 (0.00126 to 0.00221), Tier A, resting on uniform logged template choice | push-lab at bc55dc0: README.md:6, 18, 29, 63; docs/DECISIONS.md:779 (D080); docs/METHODS.md:790 |
 | Comparisons are pre-registered before the simulations run and reported as they come out | docs/SPEC.md:18; docs/DECISIONS.md:199 (D020), 408 (D043) |
 | A pre-registered ranking result went the other way: fine ranker click GAUC 0.545 against the two-tower score's 0.598 (C2) | docs/DECISIONS.md:201 (D020); README.md:55 |
 
@@ -50,53 +47,43 @@ Items 5 to 7. All paths are in ope-checks.
 
 | Number or claim | Source |
 |---|---|
-| A pre-registered recheck of the Open Bandit benchmark | README.md:3, 7 |
-| Propositions, statistics and decision rules committed before any outcome of the confirmatory campaigns was computed | README.md:9; obd/PREREGISTRATION.md:58 |
-| One campaign to develop on (Men's) and two for the verdicts (All, Women's) | README.md:13; obd/PREREGISTRATION.md:62-63 |
-| On the two confirmatory campaigns the published prior is not the distribution the BTS log shows: H1 is `inconsistent` | README.md:24, 68; obd/PREREGISTRATION.md:85; obd/results/all.json and women.json (`h1.label`) |
-| Distance 0.53 (0.526 on All, 0.527 on Women's) against a noise floor of 0.11 to 0.14 (0.136, 0.115) | README.md:23; obd/results/all.json and women.json (`h1.d`, `h1.d0`) |
+| `ope_checks`: a 95% interval around an off-policy estimate and a test of how often such intervals hold the true value; grown from four studies | at 4cca416: README.md:5, 147 |
+| The papers' numbers that were rerun reproduce; of four published comparisons three do not hold by the registered primary labels, MIPS over IPS and CHIPS ML over MIPS with the own-pair target, "BLUE remains unbiased" on Men's alone | at 4cca416: README.md:152, 153; obd_rescore/README.md:8, 29, 30, 62-64; obd_rescore2/README.md:8, 34, 35 |
 | The IPS estimate pooled over them is 0.974 of the on-policy click rate (0.915 to 1.036 over ten-minute blocks) | README.md:17, 28; obd/results/pooled.json (`quantities["h3.ips"]`) |
 | No shortfall is shown | README.md:29, 70; obd/results/pooled.json (`h3.ips.label`) |
 | One of up to 8.5% is not excluded: 1 minus the lower end of the interval, 0.915 | README.md:28; obd/results/pooled.json (`quantities["h3.ips"].interval`, lower end 0.9146) |
-| Post hoc, on all three campaigns: the standard deviation of the ratio with ten-minute blocks is 1.31 to 1.47 times the one with rows or impressions | README.md:83; obd/posthoc/README.md:34-41; obd/posthoc/results/units.json (`all`, `men`, `women`: `h3.sd_of_blocks_over`) |
 
 Items 8 and 9. All paths are in uplift-checks; RES and PRE are `ranking/RESULTS.md` and `ranking/PREREGISTRATION.md`.
 
 | Number or claim | Source |
 |---|---|
+| `uplift-compare`: what it says from one randomised test | at c94c9ba: README.md:3, 5 |
+| No deep model shown to beat the best simpler one; 84 of 85 differences from two papers on Lazada missed more than one time in five | at c94c9ba: README.md:40, 43, 44 |
 | A pre-registered study of how uplift models are compared, on the randomised test sets of Criteo, Lazada and Hillstrom | README.md:3; PRE:1, 5 |
-| Nine models tuned by validation R-loss | README.md:39; PRE:8 |
-| Fourteen versions of the Qini, uplift and RATE statistics | README.md:40 |
-| For eight of those versions, simultaneous intervals over half-samples | README.md:41; PRE:141-143, 171 |
 | On Criteo's 4,195,534 test rows the intervals separate 10 of 36 model pairs, on Lazada and Hillstrom none | README.md:25, 28; RES:10, 64 |
 | Each deep model, as implemented here, undecided against the best non-deep one on all three | README.md:29; RES:125 |
-| 78 of 78 gaps in Table 4 of Liu et al. (2024) on Lazada are smaller than the difference a test set of that size detects with 80% power, the detectable difference taken from our nine models' pairs | README.md:31; RES:159, 162; PRE:217-228 |
 
 Items 10 and 11. All paths are in retrieval-lab.
 
 | Number or claim | Source |
 |---|---|
+| `gate`, in Go: what it decides; it blocks 1 of 180 candidates that are significantly better on average | at 5b62fa5: README.md:5, 7 |
+| A hybrid of BM25 and BGE-base did not beat BGE-base alone on any of seven public datasets | at 5b62fa5: README.md:87 |
 | BM25 retrieval in Go | README.md:3, 5 |
 | Lucene's scoring computed from a Bleve index | README.md:5; docs/DECISIONS.md:31-33 (D005); docs/BENCHMARKS.md:33 |
 | Six BEIR test sets | README.md:3; docs/BENCHMARKS.md:11-16 |
 | nDCG@10 and Recall@100 equal Pyserini's published BM25 numbers to all four decimals | README.md:5; docs/BENCHMARKS.md:7-16, 46-51 |
-| The run files reproduce byte for byte from committed checksums | README.md:5, 15; results/bm25-flat.sha256:1-6 |
 | Dense retrieval with BGE-base-en-v1.5 on ONNX Runtime | README.md:5; docs/DECISIONS.md:65 (D009); docs/BENCHMARKS.md:86 |
 | Exact search | README.md:5; docs/DECISIONS.md:78 (D011); docs/BENCHMARKS.md:86 |
 | On six BEIR test sets its nDCG@10 is within 0.0006 of Pyserini's | README.md:5; docs/BENCHMARKS.md:95-100 |
-| Within 0.0004 on all but TREC-COVID | README.md:5; docs/BENCHMARKS.md:95-100 (TREC-COVID −0.0006, the others 0.0000 to −0.0004) |
-| Comparing every document vector of SciFact and ArguAna with Pyserini's found 28 documents below a cosine of 0.9999 | docs/DECISIONS.md:73 (D010); docs/BENCHMARKS.md:105 |
-| Each held Unicode format characters that Pyserini's tokenizer removes and the Go library kept | docs/DECISIONS.md:73 (D010) |
 
 Item 12. All paths are in vecindex.
 
 | Number or claim | Source |
 |---|---|
+| v0.11.0 on one thread, 0.80 to 1.61 times hnswlib's queries per second at recall 0.90 and 0.95, four public datasets, a server without AVX-512 | at d0906cf: README.md:6, 152-161 |
+| A build on one goroutine gives the same graph, file and hits to the bit on amd64 and arm64 | at d0906cf: README.md:17 |
 | An HNSW library in Go | README.md:5 |
-| Split out of recserve into a module that retrieval-lab imports; recserve has its own packages | docs/DECISIONS.md:7-8 (D001); retrieval-lab at 164ac3a: go.mod:9; recserve at 0344676: go.mod (no vecindex), internal/hnsw, internal/vec |
-| The float32 search and the `WriteTo` format kept bit for bit since the first version, over rows that all differ | README.md:7; equal rows get another graph since v0.10.0, at d0906cf: docs/DECISIONS.md:313 (D036) |
-| Checked in CI on one configuration by eight SHA-256 values | README.md:7, 68; docs/DECISIONS.md:51 (D006) |
-| Recall@10 of 0.9921 at ef 200 on FiQA's 57,638 documents, also with int8 codes steering the search and every candidate rescored exactly | README.md:9 |
 
 ### Server-side systems
 
@@ -104,6 +91,9 @@ All paths are in recserve.
 
 | Number or claim | Source |
 |---|---|
+| A ranker of 300 small trees, or a linear score for a shop with few customers | at 267612f: docs/DECISIONS.md:1730, 1734 (D160) |
+| New items bought over the best of three simple methods, offline: 8% to 16% at three Amazon categories, reviews counted as orders, level at a fourth; BM25 0.4% ahead at a supermarket and 20% at a grocery on orders used before | at 267612f: README.md:7, 12-18 |
+| 1,100 requests a second on one 4-vCPU VM for 25,612 items, cache off, without a stream window; 550 with one of 14 days and an event after each request | at 267612f: README.md:105; docs/BENCHMARKS.md:25, 146-148 |
 | A recommendation serving system in Go: retrieval, features and ranking behind one HTTP API | at 0344676: README.md:5; docs/SPEC.md:5, 61 |
 | The user encoder run through ONNX Runtime, the ranker's trees in Go | docs/DECISIONS.md:173 (D026); at 0344676: docs/DECISIONS.md:2414 (D210) |
 | Item vectors split into shards on replicas over gRPC | README.md:5, 61; docs/DECISIONS.md:372 (D040) |
@@ -133,15 +123,7 @@ All paths are in recserve.
 | With an exposure log | README.md:29, 68; docs/DECISIONS.md:517 (D049) |
 | Rate and in-flight limits that answer 503 at once | README.md:29, 69; docs/DECISIONS.md:526 (D050) |
 | OpenTelemetry traces from the gateway's API through each stage to the replicas' searches | README.md:70; docs/DECISIONS.md:540 (D051) |
-| The first ranker, a logistic regression over six features | README.md:67; docs/DECISIONS.md:185, 191 (D027); at 0344676: docs/DECISIONS.md:1728 (D160, trees since) |
 | Its bundle carries golden features that the gateway recomputes at load | README.md:67; docs/DECISIONS.md:192 (D027) |
-| On 680 held-out users its recall@10 is 0.091 against 0.026 for retrieval order, measured before the rerank (MMR) of that time | README.md:120; docs/DECISIONS.md:191 (D027); at 0344676: docs/DECISIONS.md:1480 (D140, no rerank) |
-| Its weight on the vector score is negative | docs/DECISIONS.md:191 (D027) |
-| A CPU profile at 400 requests/s put 54% of a replica's CPU in the inner product of exact search | docs/BENCHMARKS.md:501 (54.2%); docs/DECISIONS.md:566-567 (D053) |
-| Rewritten in AVX2 with a fixed order of additions | docs/DECISIONS.md:566 (D053); docs/BENCHMARKS.md:503 |
-| It takes 4.2 to 5.4 times less time | docs/BENCHMARKS.md:509-510, 518; bench-results/m6/report.md:25 |
-| p99 at 400 requests/s fell from 6.90–7.79 ms to 4.27–4.64 ms | docs/BENCHMARKS.md:505, 514 |
-| At that rate the gateway's CPU per request is not resolved on this machine | docs/BENCHMARKS.md:516 |
 
 ### Backend systems
 
@@ -149,15 +131,17 @@ Paths are in matching-engine, except in the itch-l3 rows at the end, which are i
 
 | Number or claim | Source |
 |---|---|
+| 25,000 requests a second for one symbol with the median p99 of five runs under 5 ms, engine and load generator on one rented machine with 8 vCPUs | at 305f0d2: README.md:9, 94, 99; docs/BENCHMARKS.md:13, 26, 34, 41 |
+| A crash of the engine loses nothing that it answered, which `TestKillUnderLoad` checks; a power cut can cost the last 10 ms or more | at 305f0d2: README.md:7, 82, 84; cmd/engine/kill_test.go:155-164 |
+| itch-l3: a Python package, a C++20 library and a program | itch-l3 at f55e5af: README.md:3 |
+| itch-l3: 23 of 23.3 million executions in 1.1 billion messages of four day files not at the best price, all on 2025-11-28, which fails by the criteria fixed before it was read | itch-l3 at f55e5af: README.md:5, 167-170, 172 |
+| itch-l3: the top five levels agree with martinobdl/ITCH and MeatPy for ten symbols a day, and with groovg/itch-book and bbalouki/itchcpp for every symbol on two days | itch-l3 at f55e5af: README.md:165-170, 174 |
+| itch-l3: 3.8 to 6.7 million messages a second on one vCPU at each of three rented machines, two order indexes, unpacking on top; charles-cooper/itch-order-book the fastest of five on every file | itch-l3 at f55e5af: README.md:176; docs/RESULTS.md:37-42 |
 | Limit order book matching engine in Go | README.md:3; docs/DECISIONS.md:5-8 (D001) |
 | Price-time priority | README.md:3; docs/SPEC.md:5 |
 | REST and WebSocket APIs | README.md:3, 24 |
-| One bounded queue per symbol | README.md:25-26, 40 |
-| When the queue is full, new orders and cancels get 503; queries and subscriptions wait for room | README.md:40; docs/DECISIONS.md:121 (D020), 145 (D024) |
 | Each batch goes to the command log before it is applied | docs/DECISIONS.md:103 (D017); README.md:42 |
 | fsync every 10 ms | docs/DECISIONS.md:103 (D017); README.md:42 |
-| A helper goroutine runs the fsync beside the matching goroutine | docs/DECISIONS.md:187 (D031); docs/BENCHMARKS.md:103 |
-| A crash test kills the engine under load and checks each acknowledged command after restart. There is one such test, `TestKillUnderLoad` | docs/DECISIONS.md:104 (D017); README.md:42; cmd/engine/kill_test.go:190-197 |
 | Price levels kept in a red-black tree | docs/DECISIONS.md:25 (D004); README.md:41 |
 | Chosen by benchmark over a skip list and a sorted slice | docs/DECISIONS.md:26-27 (D004); bench-results/d004/README.md:30-34 |
 | 250 ns against 405 ns at 10,000 levels: red-black tree against skip list, removing one level and adding one near the top | docs/DECISIONS.md:26 (D004); bench-results/d004/README.md:33 (249.5 / 404.7 ns) |
@@ -167,14 +151,6 @@ Paths are in matching-engine, except in the itch-l3 rows at the end, which are i
 | Checked by gap-free `seq` and by summing a 64-bit hash of each trade | docs/DECISIONS.md:217 (D036) |
 | CPU profile: HTTP and decoding take most of the time; the matching goroutine, book included, takes about 10% | docs/BENCHMARKS.md:76, 80 |
 | JSON key check: 5.79 µs and 79 allocations before, 0.51 µs and 0 after | docs/BENCHMARKS.md:97, 99 |
-| itch-l3: C++20 library and program for Nasdaq TotalView-ITCH 5.0; a full trading day decoded as a gzip stream; the order-by-order book of every symbol rebuilt | README.md:3; docs/SPEC.md:22 |
-| itch-l3: decoding and the books on one thread; by default the library allocates nothing after start | itch-l3 at 0562b81: docs/DECISIONS.md:74-79 (D011), 352-354 (D053); at c327361: docs/SPEC.md:87; docs/API.md:53; docs/DECISIONS.md:73 (D011), 79, 85 (D012) |
-| itch-l3: criteria tagged before the held-out day's files were decoded, apart from one recorded test on a 2,000,000-byte copy of the main file's start | README.md:3, 49; docs/BENCHMARKS.md:335, 337 |
-| itch-l3: 423,285,709 messages of the main market; every execution, cancel, delete and replace named a live order; all 8,415,610 Order Executed messages at the best price of their side | README.md:11, 16; docs/BENCHMARKS.md:341, 345-347 |
-| itch-l3: for ten symbols, the top five levels agreed with martinobdl/ITCH and MeatPy after every order message | README.md:11, 17; docs/BENCHMARKS.md:349-353 |
-| itch-l3: 7,302,258 messages per second through decoding and the book on the held-out main file, one vCPU of a laptop, `native`, decompression not counted | README.md:3, 19, 25; docs/BENCHMARKS.md:364 |
-| itch-l3: p99 of 564 ns per message with every message timed | README.md:3, 28; docs/BENCHMARKS.md:373 |
-| itch-l3: on one rented container, charles-cooper/itch-order-book, which keeps no queue of orders, 2.9 times as fast on the 2019-12-30 main file; no difference shown between itch-l3 and groovg/itch-book | README.md:3, 39, 43; docs/BENCHMARKS.md:443, 445 |
 
 ### Earlier projects
 

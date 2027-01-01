@@ -258,3 +258,13 @@
 - Date: 2027-01-01
 - Decision: a number on the live book is the core's or was measured in this tab. `Pull the plug` replaces the book with an empty one and applies the log again. While the book is down, the open queue stays the one that was open. The hash is FNV-1a over every field of every resting order and the last event's number, before and after. Replays are timed over at least 60 ms and divided, as browsers round their clocks; the replay that is seen is slower, in steps of 170 ms so that no bar turns more than three times a second, and says so. The million orders go through a second book in a second worker, which then ends and gives its memory back. Everything else around the book, the visitor's orders included, follows from the log too, so it comes back with it. The log ends at 65,536 commands, after 2.8 hours at the traders' pace, in 3.1 MB reserved at the start; the visitor can then start over. An e2e test plays 220 random turns, pulls the plug, and replays the tab's log with Go outside the browser: every price, size and order on the screen must be the same
 - Rationale: the page stands for an engine whose claim is that replaying its log gives the same book
+
+## D031 Project pages follow the published version
+- Date: 2027-01-01
+- Decision:
+  1. A page's four key figures are those the README of the project's newest published version leads with, each with its commit and line in `docs/project-sources`. A sentence that only tells the history of versions goes, and limits stay in one place
+  2. Figures are compared like with like: the same machine, the same way of calling, and offline results named as offline
+  3. A figure that shows a part the project has since replaced is drawn again from today's tables (D024). recserve's third figure showed its first ranker and now shows the new items bought over the best of three simple methods, from its README at 267612f. vecindex's third figure showed an example that its README no longer has, and now shows its speed beside hnswlib's, from its `docs/BENCHMARKS.md` at d0906cf
+  4. Where a repository's README opens with a tool that grew out of its study or lab, the page opens with the tool too and keeps the study's figures, rules and limits: `gate` in retrieval-lab, `uplift-compare`, `ope_checks`, `push-lab-ope` and `seqrec compare`. ope-checks' first key figure is that three of four published comparisons do not hold, by the registered primary labels of its two re-scoring studies
+- Rationale: a visitor has a few minutes, and a number from an older version stands for work the project no longer is
+- Alternatives: dating every old number (longer pages, and the reader sorts them)

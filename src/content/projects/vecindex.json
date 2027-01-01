@@ -2,8 +2,8 @@
   "title": "vecindex",
   "order": 4,
   "summary": {
-    "en": "Approximate nearest neighbour search in Go: an HNSW graph searched by cosine, inner product or Euclidean distance over float32 vectors, or by a distance the caller gives, such as one over int8 or binary codes of the rows. On the vectors of FiQA's 57,638 documents its Recall@10 against exact search is 0.9265 at ef 40 and 0.9921 at ef 200 (ef is the size of the search's result list: larger is slower and finds more), and 0.9259 and 0.9921 with int8 codes steering the search and every candidate rescored exactly. On one thread of an x86 laptop, v0.4.0 answered 0.76 to 1.11 times as many queries per second as hnswlib called from Python, at Recall@10 of 0.90 and 0.95, on three datasets.",
-    "zh": "用 Go 实现的近似近邻搜索：一张 HNSW 图，按 float32 向量的余弦、内积或欧氏距离搜索，也可以按调用方给的距离搜索，例如在行的 int8 或二值编码上算的距离。在 FiQA 57,638 篇文档的向量上，它相对精确搜索的 Recall@10 在 ef 为 40 时是 0.9265，为 200 时是 0.9921（ef 是搜索结果列表的大小，越大越慢，找到的越多）；用 int8 编码引导搜索、每个候选再按精确值重新打分时，是 0.9259 和 0.9921。在一台 x86 笔记本的单线程上，Recall@10 为 0.90 和 0.95 时，v0.4.0 在三个数据集上每秒回答的查询数是从 Python 调用的 hnswlib 的 0.76 到 1.11 倍。"
+    "en": "A Go library that finds the vectors nearest to a query inside your program, without a server. It builds an HNSW graph and searches by cosine, inner product, Euclidean distance or a distance you compute. On four public datasets one thread of v0.11.0 answered 0.80 to 1.61 times as many queries per second as the C++ library hnswlib, at recall 0.90 and 0.95, on a server without AVX-512.",
+    "zh": "一个 Go 库，在你的程序里找出与查询最近的向量，不需要服务器。它建一张 HNSW 图，按余弦、内积、欧氏距离或你自己算的距离搜索。在四个公开数据集上，召回率 0.90 和 0.95 时，v0.11.0 单线程每秒回答的查询数是 C++ 库 hnswlib 的 0.80 到 1.61 倍，在一台没有 AVX-512 的服务器上测得。"
   },
   "tags": [
     { "en": "Go", "zh": "Go" },
@@ -22,8 +22,8 @@
           "zh": "点图，FiQA 上相对精确搜索的 Recall@10，两个 ef 取值。ef 为 40 时：float32 搜索 0.9265，int8 编码引导搜索加精确重打分 0.9259。ef 为 200 时：两者都是 0.9921。"
         },
         "caption": {
-          "en": "Recall@10 against exact search on the vectors of FiQA's 57,638 documents, Pyserini's BGE-base-en-v1.5 vectors, one graph, searched by vecindex v0.3.0. With int8 codes steering the search and every candidate rescored exactly, it loses 0.0006 at ef 40 and nothing at ef 200. The figures are those of vecindex's README.md at acea6eb, measured by retrieval-lab (its D038 and D040); the README does not name the machine.",
-          "zh": "在 FiQA 57,638 篇文档的向量（Pyserini 的 BGE-base-en-v1.5 向量）上，用 vecindex v0.3.0 搜索一张图，相对精确搜索的 Recall@10。用 int8 编码引导搜索、每个候选按精确值重新打分时，ef 为 40 少 0.0006，ef 为 200 不少。数字取自 vecindex 在 acea6eb 的 README.md，由 retrieval-lab 测得（它的 D038 和 D040）；README 没有写是哪台机器。"
+          "en": "Recall@10 against exact search on the vectors of FiQA's 57,638 documents, one graph, measured by retrieval-lab with v0.3.0. With int8 codes steering the search and every candidate rescored exactly, it loses 0.0006 at ef 40 and nothing at ef 200. ef is the number of candidates a search keeps: a larger one finds more and is slower.",
+          "zh": "在 FiQA 57,638 篇文档的向量上，一张图相对精确搜索的 Recall@10，由 retrieval-lab 用 v0.3.0 测得。用 int8 编码引导搜索、每个候选按精确值重新打分时，ef 为 40 少 0.0006，ef 为 200 不少。ef 是一次搜索保留的候选数，越大找到的越多，也越慢。"
         }
       },
       {
@@ -34,20 +34,20 @@
           "zh": "点图，CI 合成数据集上 Recall@10 随 ef 的变化，M 为 16 和 32。M 16：ef 10 为 0.6235，20 为 0.7940，40 为 0.9270，80 为 0.9845，120 为 0.9955，200 为 0.9990，400、600、800 都是 1.0000。M 32：ef 10 为 0.7625，20 为 0.9085，40 为 0.9830，80 为 0.9990，120、200、400、600、800 都是 1.0000。"
         },
         "caption": {
-          "en": "Recall@10 on the synthetic set of CI's bench job: 10,000 rows and 200 queries of 32 values, M 16 or 32 links per node (twice that on layer 0), efConstruction 500, the size of the result list while a node is inserted, seed 1, one goroutine, from `bench-results/ann/ci-recall.tsv` at acea6eb. On every push CI writes the file again on GitHub's ubuntu-latest runner and fails if it differs, the SHA-256 of the returned IDs included. A returned row counts when its distance is within 0.001 of the 10th true distance, ann-benchmarks' rule.",
-          "zh": "CI 的 bench 任务所用合成数据集上的 Recall@10：10,000 行、200 个查询，每个 32 维，M 为 16 或 32，即每个节点的链接数（第 0 层加倍），efConstruction 500，即插入节点时搜索结果列表的大小，种子 1，单个 goroutine，取自 acea6eb 的 `bench-results/ann/ci-recall.tsv`。每次推送，CI 在 GitHub 的 ubuntu-latest 运行器上重新写出这个文件，只要有不同就失败，返回 ID 的 SHA-256 也在比较之列。返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中，这是 ann-benchmarks 的规则。"
+          "en": "Recall@10 on the synthetic set of CI's bench job: 10,000 rows and 200 queries of 32 values, M 16 or 32 links per node, efConstruction 500, seed 1, one goroutine. On every push CI writes the file again and fails if any recall or returned ID differs.",
+          "zh": "CI 的 bench 任务所用合成数据集上的 Recall@10：10,000 行、200 个查询，每个 32 维，每个节点 16 或 32 条链接（M），efConstruction 500，种子 1，单个 goroutine。每次推送，CI 都重新写出这个文件，任何召回率或返回的 ID 有变化就失败。"
         }
       },
       {
-        "src": "./vecindex/example-light.png",
-        "dark": "./vecindex/example-dark.png",
+        "src": "./vecindex/speed-light.png",
+        "dark": "./vecindex/speed-dark.png",
         "alt": {
-          "en": "Dot chart of the README's example at acea6eb: four rows and their inner product with the query (1, 0). Node 0 at 1 is skipped; node 1 at 0.8 and node 2 at 0 are returned, in that order; node 3 at −1 is not returned, since k is 2.",
-          "zh": "点图，README 在 acea6eb 的示例：四行与查询 (1, 0) 的内积。节点 0 为 1，被跳过；节点 1 为 0.8、节点 2 为 0，按这个顺序返回；节点 3 为 −1，因为 k 是 2，没有返回。"
+          "en": "Interval chart of vecindex's queries per second over hnswlib's on one thread, with the range over the passes. At recall 0.90: sift 1.01 (0.96 to 1.11), yandex 1.02 (0.97 to 1.07), nytimes 1.61 (1.47 to 1.66), glove void. At recall 0.95: sift 1.06 (0.98 to 1.13), glove 1.02 (1.00 to 1.08), yandex 0.80 (0.70 to 0.85), nytimes 1.06 (0.99 to 1.09).",
+          "zh": "区间图，单线程上 vecindex 每秒查询数与 hnswlib 之比，线段是各次计时的范围。召回率 0.90：sift 1.01（0.96 到 1.11），yandex 1.02（0.97 到 1.07），nytimes 1.61（1.47 到 1.66），glove 无效。召回率 0.95：sift 1.06（0.98 到 1.13），glove 1.02（1.00 到 1.08），yandex 0.80（0.70 到 0.85），nytimes 1.06（0.99 到 1.09）。"
         },
         "caption": {
-          "en": "The example in vecindex's README at acea6eb, checked by `go test`: `hnsw/example_test.go`, a graph over four rows, built with seed 1 on one goroutine, written by `WriteTo`, read back and searched for (1, 0) with k 2, ef 100 and node 0 skipped. It prints node 1 at 0.8 and node 2 at 0.0, and `go test` fails unless it prints exactly that, on CI's amd64 and arm64 runners. A skipped node stays in the traversal and out of the results.",
-          "zh": "vecindex 在 acea6eb 的 README 里的示例，由 `go test` 检查：`hnsw/example_test.go`，在四行上用种子 1、单个 goroutine 建图，用 `WriteTo` 写出，再读回，搜索 (1, 0)，k 为 2，ef 为 100，跳过节点 0。它打印节点 1 为 0.8、节点 2 为 0.0；在 CI 的 amd64 和 arm64 运行器上，打印的不是这两行，`go test` 就失败。被跳过的节点仍参与图的遍历，只是不进入结果。"
+          "en": "v0.11.0 over hnswlib v0.9.0, one thread of a rented server with an AMD EPYC 7713, 289,761 to 1,183,514 rows. Each figure is the fastest measured setting that reaches the recall, so a library that just misses it is read at a slower one: the 0.80 and the 1.61 come from that. At the same settings the medians of the four datasets are 1.05 to 1.12. glove at 0.90 is void, since its passes lay too far apart.",
+          "zh": "v0.11.0 对 hnswlib v0.9.0，在一台 AMD EPYC 7713 租用服务器的单线程上，289,761 到 1,183,514 行。每个数取达到该召回率的最快一组测过的设置，差一点没达到的库就要按更慢的一组计，0.80 和 1.61 就是这样来的。设置相同时，四个数据集的中位数是 1.05 到 1.12。glove 在 0.90 处的各次计时相差太大，判为无效。"
         }
       }
     ]
@@ -55,55 +55,51 @@
   "metrics": {
     "items": [
       {
+        "value": { "en": "0.80 to 1.61", "zh": "0.80 到 1.61" },
+        "label": {
+          "en": "times hnswlib's queries per second, on one thread at recall 0.90 and 0.95, over four datasets. v0.11.0 on a server without AVX-512",
+          "zh": "倍于 hnswlib 的每秒查询数，单线程，召回率 0.90 和 0.95，四个数据集。v0.11.0，在没有 AVX-512 的服务器上"
+        }
+      },
+      {
+        "value": { "en": "1.2 to 1.5 ms", "zh": "1.2 到 1.5 ms" },
+        "label": {
+          "en": "for a search among 100,000 documents of 384 values in package `store`, which finds 0.9955 of the ten nearest",
+          "zh": "在 `store` 包里的 100,000 篇 384 维文档中搜索一次的时间，找到最近十个中的 0.9955"
+        }
+      },
+      {
         "value": { "en": "0.9921", "zh": "0.9921" },
         "label": {
-          "en": "Recall@10 against exact search at ef 200 on FiQA's 57,638 documents, with the float32 search and with int8 codes steering the search and every candidate rescored exactly. At ef 40 they are 0.9265 and 0.9259",
-          "zh": "在 FiQA 的 57,638 篇文档上 ef 为 200 时相对精确搜索的 Recall@10，float32 搜索和 int8 编码引导搜索、每个候选按精确值重打分，两种都是这个数。ef 为 40 时分别是 0.9265 和 0.9259"
+          "en": "Recall@10 against exact search at ef 200 on FiQA's 57,638 documents, with float32 and with int8 codes, measured with v0.3.0. At ef 40 it is 0.9265 and 0.9259",
+          "zh": "在 FiQA 的 57,638 篇文档上 ef 为 200 时相对精确搜索的 Recall@10，用 v0.3.0 测得，float32 和 int8 编码都是这个数。ef 为 40 时分别是 0.9265 和 0.9259"
         }
       },
       {
-        "value": { "en": "8", "zh": "8" },
+        "value": { "en": "Bit for bit", "zh": "逐位相同" },
         "label": {
-          "en": "SHA-256 values the hash test holds against recserve's code at 35a47a2: the input, the `WriteTo` file and the hits of 100 queries in six search settings. CI runs it on amd64 with and without AVX2 and on arm64",
-          "zh": "哈希测试对照 recserve 在 35a47a2 的代码检查的 SHA-256 值：输入、`WriteTo` 写出的文件、100 个查询在六种搜索设置下的结果。CI 在开和关 AVX2 的 amd64 以及 arm64 上运行它"
-        }
-      },
-      {
-        "value": { "en": "0 to 300", "zh": "0 到 300" },
-        "label": {
-          "en": "vector lengths at which `Dot` and `Dot32` equal their fixed-order definitions to the bit, in Go and in AVX2 and FMA assembly; fuzzing checks the same on random lengths and values",
-          "zh": "`Dot` 和 `Dot32` 在 Go 和 AVX2、FMA 汇编里都与按固定顺序写出的定义逐位相等的向量长度范围；模糊测试在随机长度和取值上检查同一件事"
-        }
-      },
-      {
-        "value": { "en": "1.0000", "zh": "1.0000" },
-        "label": {
-          "en": "Recall@10 on CI's synthetic set of 10,000 rows of 32 values, from ef 400 with M 16 and from ef 120 with M 32. A push that changes any recall or returned ID fails CI",
-          "zh": "CI 合成数据集（10,000 行、32 维）上的 Recall@10，M 16 从 ef 400 起，M 32 从 ef 120 起。任何一次推送改变了召回率或返回的 ID，CI 就失败"
+          "en": "the same graph, file and hits from one seed on one goroutine, on amd64 with and without AVX2 and on arm64. CI checks eight SHA-256 values on each",
+          "zh": "同一个种子、单个 goroutine 建出的图、文件和搜索结果，在开和关 AVX2 的 amd64 上以及 arm64 上都一样。CI 在每种设置上检查八个 SHA-256 值"
         }
       }
     ],
     "note": {
-      "en": "The FiQA figures were measured by retrieval-lab with v0.3.0 over Pyserini's vectors and one graph (its D038 and D040), as vecindex's README at acea6eb reports them. The synthetic set's figures are those of `bench-results/ann/ci-recall.tsv`, with efConstruction 500, seed 1 and one goroutine, where a returned row counts when its distance is within 0.001 of the 10th true distance. The timed benchmarks, v0.3.0 beside hnswlib, faiss and coder/hnsw and v0.4.0 beside hnswlib, ran on one vCPU of one laptop under WSL 2, and their figures do not carry to other CPUs.",
-      "zh": "FiQA 的数字由 retrieval-lab 用 v0.3.0 在 Pyserini 的向量和一张图上测得（它的 D038 和 D040），vecindex 在 acea6eb 的 README 照录。合成数据集的数字来自 `bench-results/ann/ci-recall.tsv`，efConstruction 500，种子 1，单个 goroutine；返回的行与查询的距离不超过第 10 个真实距离加 0.001 就算命中。计时基准（v0.3.0 对 hnswlib、faiss 和 coder/hnsw，v0.4.0 对 hnswlib）在一台笔记本 WSL 2 里的一个 vCPU 上运行，数字不能推到其他 CPU 上。"
+      "en": "hnswlib is called from Python, one query per call, or all in one call where that was more than 3% faster. On a second server, with AVX-512, the ratios are 1.05 to 1.17 on sift and glove. On a third machine, which other programs shared, v0.12.0 ran at 1.17 to 1.66 times hnswlib's speed at the same settings, and v0.11.0 at 0.86 to 1.11. The `store` figures come from a cloud machine with 4 vCPUs. No figure carries to other CPUs.",
+      "zh": "hnswlib 从 Python 调用，每次一个查询；一次调用全部查询快 3% 以上时改用后者。在第二台带 AVX-512 的服务器上，sift 和 glove 的比值是 1.05 到 1.17。在第三台与其他程序共用的机器上，设置相同时 v0.12.0 的速度是 hnswlib 的 1.17 到 1.66 倍，v0.11.0 是 0.86 到 1.11 倍。`store` 的数字来自一台 4 vCPU 的云主机。这些数字都不能推到其他 CPU 上。"
     },
     "source": {
       "label": { "en": "README", "zh": "README" },
-      "url": "https://github.com/sHyanorn/vecindex/blob/acea6eb488b851445a1a6c157f064812417fba4f/README.md"
+      "url": "https://github.com/sHyanorn/vecindex/blob/d0906cf50136a8136600cd8a50e087c3c6d8e63a/README.md"
     }
   },
   "problem": [
     {
-      "en": "recserve searches an HNSW graph over float32 vectors with two Go packages of its own. Go does not let another module import a package under `internal/`, so retrieval-lab held a copy of them. vecindex makes the packages a module of their own, which retrieval-lab imports at a pinned version. recserve still has its own copy.",
-      "zh": "recserve 用自己的两个 Go 包在 float32 向量上搜索 HNSW 图。Go 不允许别的模块导入 `internal/` 下的包，所以 retrieval-lab 存过一份副本。vecindex 把这两个包做成独立模块，retrieval-lab 固定导入其中一个版本；recserve 仍用自己的那一份。"
+      "en": "Install it in a Go module with `go get github.com/sHyanorn/vecindex/store@latest`. A Go program that searches by meaning needs the vectors nearest to a query. vecindex does that inside the program, in Go and assembly without cgo. Package `store` keeps documents on disk, with string IDs, texts, fields to filter by and vectors, and a write that returned is there after a kill. Package `hnsw` is the index alone. If comparing the query with every row is fast enough, do that: it is exact, and `vec.Dot32Rows` does it. If you need a server, replicas or filters by range, take a vector database.",
+      "zh": "在 Go 模块里安装：`go get github.com/sHyanorn/vecindex/store@latest`。按语义搜索的 Go 程序需要找出与查询最近的向量。vecindex 在程序内部完成这件事，用 Go 和汇编写成，不用 cgo。`store` 包把文档存在磁盘上，带字符串 ID、文本、可过滤的字段和向量，写入一旦返回，进程被杀掉后也还在。`hnsw` 包只有索引。如果把查询和每一行都比一遍已经够快，就这样做：结果是精确的，`vec.Dot32Rows` 就做这件事。如果需要服务器、副本或按范围过滤，用向量数据库。"
     },
     {
-      "en": "v0.1.0 is recserve's `hnsw` and `vec` at 35a47a2, unchanged but for an import path and a package comment. Later versions add beside them: v0.2.0 a second file format that `View` searches in place, such as from a file mapped into memory; v0.3.0 int8 and sign-bit codes of the rows and `SearchFunc`, which runs the same search with a distance the caller gives. Over rows that all differ, the float32 search and the `WriteTo` format stay bit for bit, and the dot-product kernels in AVX2 and FMA assembly equal their fixed-order definitions to the bit, for vector lengths 0 to 300 and under fuzzing.",
-      "zh": "v0.1.0 就是 recserve 在 35a47a2 的 `hnsw` 和 `vec`，只改了一个导入路径和一段包注释。之后的版本在旁边增加功能：v0.2.0 增加第二种文件格式，由 `View` 原地搜索，例如搜索映射进内存的文件；v0.3.0 增加行的 int8 编码和符号位编码，以及 `SearchFunc`，它用调用方给的距离做同样的搜索。各行互不相同时，float32 搜索和 `WriteTo` 的格式逐位不变；AVX2、FMA 汇编写的点积内核在向量长度 0 到 300 上和模糊测试下，都与按固定顺序写出的定义逐位相等。"
-    },
-    {
-      "en": "The benchmark in `bench/` timed v0.3.0 against hnswlib, faiss's HNSW and coder/hnsw, and later v0.4.0 against hnswlib, on glove-100-angular, nytimes-256-angular and yandex-200-cosine, on one thread of one laptop. Its protocol was committed before the first timed pass, and every later change to it is recorded with its reason. In slots where hnswlib was the only other library, vecindex's queries per second at Recall@10 of 0.90 and 0.95 were 0.63 to 0.87 times hnswlib's before two changes to the search and 0.76 to 1.11 times after them, each change accepted under a rule fixed before it was timed; hnswlib is called from Python, one query per call, or all queries in one call where that was more than 3% faster, and its times include the cost of the calls, as in ann-benchmarks. coder/hnsw, timed on nytimes-256-angular at M 16 only, did not reach a recall of 0.90 there.",
-      "zh": "`bench/` 里的基准在一台笔记本的单线程上，用 glove-100-angular、nytimes-256-angular 和 yandex-200-cosine 三个数据集，给 v0.3.0 与 hnswlib、faiss 的 HNSW 和 coder/hnsw 计时，后来又给 v0.4.0 与 hnswlib 计时。它的规程在第一次计时之前提交，之后的每一处改动都连同理由记录下来。后来对搜索做了两处改动，各自按计时之前定好的规则通过验收；在只有 hnswlib 作对照的时段里，Recall@10 为 0.90 和 0.95 时，vecindex 的每秒查询数在改动前是 hnswlib 的 0.63 到 0.87 倍，改动后是 0.76 到 1.11 倍；hnswlib 从 Python 调用，每次调用一个查询，一次调用全部查询快 3% 以上时改用后者，计时包含调用的开销，和 ann-benchmarks 一样。coder/hnsw 只在 nytimes-256-angular 上以 M 16 计时，召回率没有达到 0.90。"
+      "en": "Results are repeatable. A build on one goroutine gives the same graph, file and hits every time, to the bit, on amd64 and arm64. The dot-product kernels in assembly equal their fixed-order definitions to the bit, for vector lengths 0 to 300 and under fuzzing.",
+      "zh": "结果可以复现。单个 goroutine 建图，每次得到的图、文件和搜索结果都逐位相同，在 amd64 和 arm64 上都是如此。汇编写的点积内核在向量长度 0 到 300 上和模糊测试下，都与按固定顺序写出的定义逐位相等。"
     }
   ],
   "architecture": {
@@ -146,8 +142,8 @@
       "checksSub": { "en": "eight SHA-256 values", "zh": "八个 SHA-256 值" }
     },
     "description": {
-      "en": "`hnsw.Build` builds the graph over the caller's float32 rows with M, efConstruction and a seed; with one goroutine the build is reproducible. The graph holds int32 neighbour lists and levels, not the vectors. `WriteTo` and `Read` store an inner-product graph in the format pinned since v0.1.0; `WriteAligned` writes a second format that `View` searches in place, the index's arrays being the bytes of the buffer. `Search` scores nodes by `vec.Dot32`, or by `vec.L2Sq32` for Euclidean distance; both add in a fixed order in Go and in AVX2 and AVX-512 assembly. Ties go to the lower ID. `SearchFunc` runs the same algorithm with a distance the caller gives, such as `DotInt8` over int8 codes or `Hamming` over sign bits from `vec/codes.go`. `hnsw/hash_test.go` holds eight SHA-256 values of the first version, and `bench/` is the ANN benchmark, a nested module with a Python runner for hnswlib and faiss.",
-      "zh": "`hnsw.Build` 在调用方的 float32 行上按 M、efConstruction 和种子建图；单个 goroutine 建图可以复现。图里存 int32 邻居表和层级，不存向量。`WriteTo` 和 `Read` 按自 v0.1.0 起固定的格式存取用内积建的图；`WriteAligned` 写出第二种格式，由 `View` 原地搜索，索引的数组就是缓冲区里的字节。`Search` 用 `vec.Dot32` 给节点打分，欧氏距离用 `vec.L2Sq32`，两者在 Go 和 AVX2、AVX-512 汇编里都按同一个固定顺序相加。同分时取较小的 ID。`SearchFunc` 用调用方给的距离运行同一个算法，例如 `vec/codes.go` 里在 int8 编码上算的 `DotInt8`，或在符号位上算的 `Hamming`。`hnsw/hash_test.go` 存着第一个版本的八个 SHA-256 值；`bench/` 是近似近邻基准，一个嵌套模块，带一个运行 hnswlib 和 faiss 的 Python 程序。"
+      "en": "`hnsw.Build` builds the graph over the caller's float32 rows with M, efConstruction and a seed. The graph holds int32 neighbour lists and levels, not the vectors. `WriteTo` and `Read` store an inner-product graph in the format pinned since v0.1.0; `WriteAligned` writes a second format that `View` searches in place, the index's arrays being the bytes of the buffer. `Search` scores nodes by `vec.Dot32`, or by `vec.L2Sq32` for Euclidean distance; both add in a fixed order in Go and in AVX2 and AVX-512 assembly. Ties go to the lower ID. `SearchFunc` runs the same algorithm with a distance the caller gives, such as `DotInt8` over int8 codes or `Hamming` over sign bits. A `Mutable` takes inserts and deletes while searches run, and package `store` holds one. `hnsw/hash_test.go` holds eight SHA-256 values of the first version.",
+      "zh": "`hnsw.Build` 在调用方的 float32 行上按 M、efConstruction 和种子建图。图里存 int32 邻居表和层级，不存向量。`WriteTo` 和 `Read` 按自 v0.1.0 起固定的格式存取用内积建的图；`WriteAligned` 写出第二种格式，由 `View` 原地搜索，索引的数组就是缓冲区里的字节。`Search` 用 `vec.Dot32` 给节点打分，欧氏距离用 `vec.L2Sq32`，两者在 Go 和 AVX2、AVX-512 汇编里都按同一个固定顺序相加。同分时取较小的 ID。`SearchFunc` 用调用方给的距离运行同一个算法，例如在 int8 编码上算的 `DotInt8`，或在符号位上算的 `Hamming`。`Mutable` 在搜索进行时也接受插入和删除，`store` 包里就是一个 `Mutable`。`hnsw/hash_test.go` 存着第一个版本的八个 SHA-256 值。"
     }
   },
   "decisions": {
@@ -159,8 +155,8 @@
           "zh": "第一个版本就是 recserve 的代码"
         },
         "body": {
-          "en": "v0.1.0 is `internal/hnsw` and `internal/vec` of recserve at 35a47a2, unchanged except for the import path of `vec` and the package comment of `hnsw`. Later versions add functions and formats beside the existing ones. Copying unchanged keeps the first version comparable with its source byte for byte, and a module of its own gives retrieval-lab a version to import.",
-          "zh": "v0.1.0 是 recserve 在 35a47a2 的 `internal/hnsw` 和 `internal/vec`，只改了 `vec` 的导入路径和 `hnsw` 的包注释。之后的版本在已有的函数和格式旁边增加新的。原样复制，第一个版本就能和来源逐字节比较；独立成模块，retrieval-lab 就有一个版本可以导入。"
+          "en": "v0.1.0 is `internal/hnsw` and `internal/vec` of recserve at 35a47a2, unchanged except for an import path and a package comment. Go does not let another module import a package under `internal/`, so retrieval-lab had held a copy. Copying unchanged keeps the first version comparable with its source byte for byte, and a module of its own gives other programs a version to import.",
+          "zh": "v0.1.0 是 recserve 在 35a47a2 的 `internal/hnsw` 和 `internal/vec`，只改了一个导入路径和一段包注释。Go 不允许别的模块导入 `internal/` 下的包，所以 retrieval-lab 存过一份副本。原样复制，第一个版本就能和来源逐字节比较；独立成模块，别的程序就有一个版本可以导入。"
         }
       },
       {
@@ -181,8 +177,8 @@
           "zh": "Dot32 按一个固定顺序相加，不用融合乘加"
         },
         "body": {
-          "en": "`Dot32` rounds each product to float32 and adds the products in one fixed order of 32 partial sums. The AVX2 assembly keeps the multiply and the add as separate instructions, and the Go code converts each product to float32 so the compiler cannot fuse them. A product of two float32 values is not exact in float32, so a fused multiply-add would round differently; kept apart, the Go code matches the assembly on every CPU.",
-          "zh": "`Dot32` 把每个乘积舍入到 float32，再按 32 个部分和的固定顺序相加。AVX2 汇编把乘和加分成两条指令，Go 代码把每个乘积转成 float32，编译器就无法把它们融合。两个 float32 的乘积在 float32 里不精确，融合乘加的舍入会不同；分开以后，Go 代码在任何 CPU 上都与汇编一致。"
+          "en": "`Dot32` rounds each product to float32 and adds the products in one fixed order of 32 partial sums. The AVX2 and AVX-512 assembly keeps the multiply and the add as separate instructions, and the Go code converts each product to float32 so the compiler cannot fuse them. A product of two float32 values is not exact in float32, so a fused multiply-add would round differently; kept apart, the Go code matches the assembly on every CPU.",
+          "zh": "`Dot32` 把每个乘积舍入到 float32，再按 32 个部分和的固定顺序相加。AVX2 和 AVX-512 汇编把乘和加分成两条指令，Go 代码把每个乘积转成 float32，编译器就无法把它们融合。两个 float32 的乘积在 float32 里不精确，融合乘加的舍入会不同；分开以后，Go 代码在任何 CPU 上都与汇编一致。"
         }
       },
       {
@@ -208,7 +204,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/vecindex/blob/acea6eb488b851445a1a6c157f064812417fba4f/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/vecindex/blob/d0906cf50136a8136600cd8a50e087c3c6d8e63a/docs/DECISIONS.md"
   },
   "challenges": [
     {
@@ -217,8 +213,8 @@
         "zh": "没有搜索能到达的节点"
       },
       "body": {
-        "en": "Pruning can remove every link to a node, as in hnswlib and faiss. In one of the tests' data sets, built with M 4, 3 of 3,000 nodes are unreachable on layer 0 and never returned, and many nearly equal vectors make this much worse: in groups of 300, a quarter to a third of the rows are hidden from every search. Copies of one vector are all found since v0.10.0. `StronglyConnected` reports whether every node reaches every other on layer 0.",
-        "zh": "剪枝可能删掉指向某个节点的全部链接，hnswlib 和 faiss 也是这样。在测试用的一个数据集上，用 M 4 建图，3,000 个节点里有 3 个在第 0 层不可达，永远不会被返回；大量几乎相同的向量会让情况严重得多：每组 300 行时，有四分之一到三分之一的行任何搜索都找不到。从 v0.10.0 起，完全相同的向量每个副本都能找到。`StronglyConnected` 报告第 0 层上是否每个节点都能到达其他每个节点。"
+        "en": "Pruning can remove every link to a node, as in hnswlib and faiss. In one of the tests' data sets, built with M 4, 3 of 3,000 nodes are unreachable on layer 0 and never returned, and many nearly equal vectors make this much worse: in groups of 300, a quarter to a third of the rows are hidden from every search. Copies of one vector are all found. `Reachable` and `Unreachable` count the rows that no search returns.",
+        "zh": "剪枝可能删掉指向某个节点的全部链接，hnswlib 和 faiss 也是这样。在测试用的一个数据集上，用 M 4 建图，3,000 个节点里有 3 个在第 0 层不可达，永远不会被返回；大量几乎相同的向量会让情况严重得多：每组 300 行时，有四分之一到三分之一的行任何搜索都找不到。完全相同的向量每个副本都能找到。`Reachable` 和 `Unreachable` 能数出没有搜索能返回的行。"
       }
     },
     {
@@ -227,18 +223,15 @@
         "zh": "计时之前的四次试跑"
       },
       "body": {
-        "en": "Before any dataset is timed, a pilot must have at least 5 of 6 passes per ef valid, their QPS within 5% of each other. The first failed on single interrupts that the validity rule then counted against a pass, and the rule now takes the mean of a pass's sentinel loops. The second started minutes after other jobs, so a slot now waits for a quiet load. The third, from a quiet start, still failed: at ef 40 the QPS rose from pass to pass, and in all three pilots the first timed pass at ef 40 was the slowest. Each process now searches untimed for 30 s before its passes, and a pass runs for at least 10 s. With these, the fourth pilot passed.",
-        "zh": "给任何数据集计时之前，试跑必须让每个 ef 的六次计时里至少 5 次有效，有效几次的 QPS 彼此相差不超过 5%。第一次失败，是因为当时的有效性规则把单次中断算到整次计时头上，现在规则改看一次计时里各哨兵循环的平均值。第二次在其他任务结束几分钟后就开始，所以现在每个时段要等负载降下来才开始。第三次在安静时开始，仍然失败：ef 为 40 时 QPS 一次比一次高，三次试跑里 ef 为 40 的第一次计时都最慢。现在每个进程在计时前先不计时搜索 30 秒，每次计时至少跑 10 秒。这样改过之后，第四次试跑通过了。"
+        "en": "Before any dataset is timed, a pilot must have at least 5 of 6 passes per ef valid, their QPS within 5% of each other. Three pilots failed: on single interrupts counted against a whole pass, on a start minutes after other jobs, and on a first pass that was always the slowest. A slot now waits for a quiet load, each process searches untimed for 30 s first, and a pass runs for at least 10 s. With these, the fourth pilot passed.",
+        "zh": "给任何数据集计时之前，试跑必须让每个 ef 的六次计时里至少 5 次有效，有效几次的 QPS 彼此相差不超过 5%。三次试跑失败：第一次把单次中断算到了整次计时头上，第二次在其他任务结束几分钟后就开始，第三次里最先的那次计时总是最慢。现在每个时段要等负载降下来才开始，每个进程先不计时搜索 30 秒，每次计时至少跑 10 秒。这样改过之后，第四次试跑通过了。"
       }
     },
     {
-      "title": {
-        "en": "What it does not do",
-        "zh": "它不做的事"
-      },
+      "title": { "en": "What it does not do", "zh": "它不做的事" },
       "body": {
-        "en": "An index from `Build` takes no inserts or deletes; a `Mutable` does. Only a one-goroutine build is reproducible. An `Index`'s file holds the graph without the vectors. `Index.WriteTo` and `Read` are for inner product only; `Read` checks only the rows' count and dimension, and `View` checks their values against a CRC-32. `Search` panics on a query of another dimension and does not reject NaN values.",
-        "zh": "`Build` 建出的索引不能插入或删除，`Mutable` 可以。只有单个 goroutine 建的图可以复现。`Index` 的文件只存图，不存向量。`Index.WriteTo` 和 `Read` 只支持内积；`Read` 只检查行的数量和维度，`View` 还用 CRC-32 检查行的取值。维度不对的查询会让 `Search` panic，含 NaN 的查询不会被拒绝。"
+        "en": "It runs on one machine, and all vectors have to fit there. On arm64 there is no assembly: one thread answers 0.74 to 0.76 times as many queries as hnswlib at the same recall, and 0.35 to 0.39 times as many as FAISS. On the server without AVX-512 its p99 was 1.3 to 1.8 times hnswlib's on three of the four datasets. A graph by inner product can miss most of the best rows without an error, so compare its hits with a scan. An index from `Build` takes no inserts or deletes; a `Mutable` does. `Search` panics on a query of another dimension and does not reject NaN values.",
+        "zh": "它只在一台机器上运行，所有向量都要放得下。arm64 上没有汇编：召回率相同时，单线程回答的查询数是 hnswlib 的 0.74 到 0.76 倍，是 FAISS 的 0.35 到 0.39 倍。在没有 AVX-512 的服务器上，它的 p99 在四个数据集中的三个上是 hnswlib 的 1.3 到 1.8 倍。按内积建的图可能漏掉大部分最好的行而不报错，所以要拿它的结果和逐行扫描比一比。`Build` 建出的索引不能插入或删除，`Mutable` 可以。维度不对的查询会让 `Search` panic，含 NaN 的查询不会被拒绝。"
       }
     }
   ],

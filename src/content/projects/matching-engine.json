@@ -2,8 +2,8 @@
   "title": "matching-engine",
   "order": 7,
   "summary": {
-    "en": "A limit order book matching engine in Go: price-time priority, REST and WebSocket APIs, and a command log that replays to the same book.",
-    "zh": "用 Go 写的限价订单簿撮合引擎：价格优先、时间优先，提供 REST 和 WebSocket 接口，重放命令日志能还原出同一本订单簿。"
+    "en": "A limit order book matching engine in Go, for a small exchange, a simulator or a course. If the engine crashes, no order, cancel or trade that it answered is lost; a power cut can cost the last 10 ms or more. It takes 25,000 requests a second for one symbol.",
+    "zh": "用 Go 写的限价订单簿撮合引擎，适合小型交易所、模拟器或课程。引擎崩溃时，已经应答的下单、撤单和成交一笔都不丢；断电可能丢掉最后 10 ms 或更多。单个交易对每秒能处理 25,000 个请求。"
   },
   "tags": [
     { "en": "Go", "zh": "Go" },
@@ -23,55 +23,55 @@
   "metrics": {
     "items": [
       {
-        "value": { "en": "6.25M–8.88M", "zh": "625 万–888 万" },
+        "value": { "en": "0", "zh": "0" },
         "label": {
-          "en": "commands per second through the matching core on one symbol, measured on a noisy VM, where runs of one benchmark differ by up to 1.96 times",
-          "zh": "撮合核心在单个交易对上每秒处理的命令数，在一台噪声较大的虚拟机上测得，同一基准的各次运行最多相差 1.96 倍"
+          "en": "answered orders, cancels or trades lost when the engine is killed. A test kills it while orders trade, restarts it and compares every trade, order and level",
+          "zh": "引擎被杀掉时丢失的已应答下单、撤单和成交。有一个测试在订单成交过程中杀掉引擎，重启后逐一核对每笔成交、每个订单和每个价位"
         }
       },
       {
-        "value": { "en": "4.2 ms", "zh": "4.2 ms" },
+        "value": { "en": "25,000", "zh": "25,000" },
         "label": {
-          "en": "p99 from order to trade push at 10k requests/s",
-          "zh": "每秒 1 万个请求时，从下单到收到成交推送的 p99 延迟"
+          "en": "requests a second for one symbol, the highest rate at which the p99 from order to trade push, median of five runs, is under 5 ms",
+          "zh": "单个交易对每秒的请求数，是从下单到收到成交推送的 p99 在五次运行中的中位数低于 5 ms 的最高速率"
         }
       },
       {
-        "value": { "en": "124 MiB", "zh": "124 MiB" },
+        "value": { "en": "1.6 ms", "zh": "1.6 ms" },
         "label": {
-          "en": "matching core heap with 1M resting orders",
-          "zh": "挂单 100 万笔时撮合核心的堆内存"
+          "en": "p99 from order to trade push at 10,000 requests/s, median of ten runs",
+          "zh": "每秒 1 万个请求时，从下单到收到成交推送的 p99 延迟，十次运行的中位数"
         }
       },
       {
-        "value": { "en": "94%", "zh": "94%" },
+        "value": { "en": "13.2M–18.4M", "zh": "1,320–1,840 万" },
         "label": {
-          "en": "of statements covered by tests",
-          "zh": "语句测试覆盖率"
+          "en": "commands per second through the matching core alone on one symbol, without network or log",
+          "zh": "只算撮合核心、不含网络和日志时，单个交易对上每秒处理的命令数"
         }
       }
     ],
     "note": {
-      "en": "The latency figure was measured on a 4 vCPU cloud VM with Go 1.27.5, with the command log in segments and a snapshot after each; the last commit without them gave 3.64 ms there. An earlier version on the first 4 vCPU cloud VM, with Go 1.24.7, gave 1.76 ms. The throughput and memory figures come from a second 4 vCPU cloud VM with Go 1.27.4, at earlier commits. In the end-to-end runs the engine shares its machine with the load generator. The runs on the first VM predate later changes to the engine, including its API code and matching core. After those changes and before the segments, the same sweep on a laptop in WSL2 gave a p99 of 0.97 ms at 10k requests/s, under 5 ms up to 25k and 105 ms at 71,429 requests/s, the target rate; the laptop and the first VM differ in hardware, Go version and engine code, and nothing measured says which accounts for the difference.",
-      "zh": "延迟的数字在一台 4 vCPU 的云虚拟机上、用 Go 1.27.5 测得，命令日志已分段，每段之后写一份快照；没有这两项的最后一个提交在同一台机器上是 3.64 ms。更早的版本在第一台 4 vCPU 的云虚拟机上、用 Go 1.24.7 测得 1.76 ms。吞吐和内存的数字在第二台 4 vCPU 的云虚拟机上、用 Go 1.27.4 测得，是在较早的提交上。端到端测试时，引擎和压测程序共用一台机器。第一台机器上的端到端测试早于引擎后来的修改（包括接口代码和撮合核心）。这些修改之后、日志分段之前，在一台笔记本的 WSL2 里跑了同一组测试：每秒 1 万个请求时 p99 为 0.97 ms，每秒 2.5 万个请求以内低于 5 ms，每秒约 7.1 万个请求（即目标速率）时为 105 ms。笔记本和第一台机器的硬件、Go 版本和引擎代码都不同，现有测量分不出差别来自哪一项。"
+      "en": "The two latency figures are of version 0.4.0 on a rented AMD EPYC 9655P with 8 vCPUs, where the engine and the load generator each had four. The core was measured with version 0.3.0 on an EPYC 9655, and its code is the same in 0.4.0. With 1,000,000 resting orders it holds 124 MiB of heap. Other machines give other figures: version 0.3.0 kept the p99 under 5 ms up to 50,000 requests/s on the EPYC 9655.",
+      "zh": "两个延迟数字是 0.4.0 版在一台租用的 AMD EPYC 9655P（8 vCPU）上测得，引擎和压测程序各用四个。撮合核心用 0.3.0 版在一台 EPYC 9655 上测得，0.4.0 里这部分代码相同。挂单 100 万笔时，它占 124 MiB 堆内存。换一台机器数字就不同：在那台 EPYC 9655 上，0.3.0 版在每秒 5 万个请求以内 p99 都低于 5 ms。"
     },
     "source": {
       "label": { "en": "Benchmark report", "zh": "基准测试报告" },
-      "url": "https://github.com/sHyanorn/matching-engine/blob/a158fd3fd93886c50724d3e7ad8c847d32259b24/docs/BENCHMARKS.md"
+      "url": "https://github.com/sHyanorn/matching-engine/blob/305f0d2d300e231c496c812e30d82871741b998f/docs/BENCHMARKS.md"
     }
   },
   "problem": [
     {
-      "en": "A matching engine takes orders and cancels, matches them by price and then by time, and streams the results to clients. Matching is sequential, every result has to be reproducible from the log, and an acknowledged order must survive a crash of the process.",
-      "zh": "撮合引擎接收订单和撤单请求，先按价格、再按时间撮合，并把结果实时推给客户端。撮合本身是顺序的，每个结果都要能从日志重放出来，已确认的订单在进程崩溃后也不能丢。"
+      "en": "A matching engine takes orders and cancels, matches them by price and then by time, and streams the results to clients. Matching is sequential, every result has to be reproducible from the log, and an acknowledged order must survive a crash of the process. The service runs from the image `ghcr.io/shyanorn/matching-engine:0.4.0`, and the matching core alone is a Go package: `go get github.com/sHyanorn/matching-engine/book`.",
+      "zh": "撮合引擎接收订单和撤单请求，先按价格、再按时间撮合，并把结果实时推给客户端。撮合本身是顺序的，每个结果都要能从日志重放出来，已确认的订单在进程崩溃后也不能丢。服务以镜像 `ghcr.io/shyanorn/matching-engine:0.4.0` 运行，撮合核心也可以单独当 Go 包用：`go get github.com/sHyanorn/matching-engine/book`。"
     },
     {
-      "en": "The project set three targets: more than 1M operations per second in the core on one symbol, a p99 under 5 ms from a REST order to its trade push at 50,000 orders per second, and a measurement of memory use with 1M resting orders.",
-      "zh": "项目定了三个目标：撮合核心在单个交易对上每秒超过 100 万次操作；每秒 5 万笔订单时，从 REST 下单到收到成交推送的 p99 延迟低于 5 ms；测出挂单 100 万笔时的内存占用。"
+      "en": "The project set three targets: more than 1M operations per second in the core on one symbol, a p99 under 5 ms from a REST order to its trade push at 50,000 orders per second, and a measurement of memory use with 1M resting orders. The core meets its target 13 times over. The end-to-end target is 71,429 requests/s in this order flow and is not met: three of five runs at that rate were invalid.",
+      "zh": "项目定了三个目标：撮合核心在单个交易对上每秒超过 100 万次操作；每秒 5 万笔订单时，从 REST 下单到收到成交推送的 p99 延迟低于 5 ms；测出挂单 100 万笔时的内存占用。撮合核心的吞吐是目标的 13 倍。端到端目标折合这套订单流每秒 71,429 个请求，没有达到：这个速率下五次运行有三次无效。"
     },
     {
-      "en": "The core meets its target 6 to 9 times over. The end-to-end target, about 71k requests/s in this order flow, is out of reach on the first 4 vCPU VM, where the p99 stays under 5 ms up to 15k requests/s. At 50k requests/s, near saturation, the p99 was 41 ms, a figure that depends on the machine.",
-      "zh": "撮合核心的吞吐是目标的 6 到 9 倍。端到端目标折合这套订单流约每秒 7.1 万个请求，在第一台 4 vCPU 的测试机上达不到；每秒 1.5 万个请求以内，p99 延迟都低于 5 ms。每秒 5 万个请求时接近饱和，p99 为 41 ms，这个数因机器而异。"
+      "en": "What it does not do: there are limit and market orders only, no balances or settlement, and no TLS. It runs as one process on one machine, with no replica to take over. Thousands of symbols are slower, as each has a log of its own. For stop orders or matching as a C++ library, take CppTrader or Liquibook.",
+      "zh": "它不做的事：只有限价单和市价单，不管余额和结算，没有 TLS。它是一台机器上的一个进程，没有副本可以接管。交易对上千时会变慢，因为每个交易对有自己的日志。需要止损单，或者要把撮合当 C++ 库用，选 CppTrader 或 Liquibook。"
     }
   ],
   "architecture": {
@@ -142,7 +142,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/matching-engine/blob/f0b6a6c77e019ae548f7f445e4e12f15eaa844cc/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/matching-engine/blob/305f0d2d300e231c496c812e30d82871741b998f/docs/DECISIONS.md"
   },
   "challenges": [
     {
@@ -151,8 +151,8 @@
         "zh": "瓶颈不在订单簿"
       },
       "body": {
-        "en": "A CPU profile at 25k requests/s put the matching goroutine, book included, at about 10%, against about 19% for HTTP system calls and 14% for decoding request bodies, 9 points of which went to checking their keys. Checking the keys in one scan instead of through a `json.Decoder` took the check from 5.79 µs and 79 allocations to 0.51 µs and none, and cut the engine's CPU per request by 5% to 8%. In the profiles before and after the optimizations, `Book.Apply` is 1.4% to 2% of the engine's CPU. The book has since gained its own order index and now reuses the nodes of orders that leave it; the first VM's end-to-end figures were measured before that and have not been measured again on it.",
-        "zh": "在每秒 2.5 万个请求下做 CPU 剖析，撮合 goroutine 连同订单簿只占约 10%，HTTP 的系统调用约占 19%，解析请求体占 14%，其中检查字段名就占了 9 个百分点。改为一次扫描检查字段名，不再经过 `json.Decoder`，这项检查从 5.79 µs、79 次内存分配降到 0.51 µs、零分配，引擎处理每个请求的 CPU 时间减少 5% 到 8%。在优化前后的 CPU 剖析里，`Book.Apply` 都只占引擎 CPU 的 1.4% 到 2%。订单簿后来改用自己的订单索引，并复用离开订单簿的订单节点；第一台机器上端到端的数字都在这之前测得，之后没有在这台机器上重测。"
+        "en": "A CPU profile at 25k requests/s put the matching goroutine, book included, at about 10%, against about 19% for HTTP system calls and 14% for decoding request bodies, 9 points of which went to checking their keys. Checking the keys in one scan instead of through a `json.Decoder` took the check from 5.79 µs to 0.51 µs, and cut the engine's CPU per request by 5% to 8%. In the profiles before and after, `Book.Apply` is 1.4% to 2% of the engine's CPU.",
+        "zh": "在每秒 2.5 万个请求下做 CPU 剖析，撮合 goroutine 连同订单簿只占约 10%，HTTP 的系统调用约占 19%，解析请求体占 14%，其中检查字段名就占了 9 个百分点。改为一次扫描检查字段名，不再经过 `json.Decoder`，这项检查从 5.79 µs 降到 0.51 µs，引擎处理每个请求的 CPU 时间减少 5% 到 8%。在改动前后的剖析里，`Book.Apply` 都只占引擎 CPU 的 1.4% 到 2%。"
       }
     },
     {
@@ -161,8 +161,8 @@
         "zh": "一次 fsync 拖住所有命令"
       },
       "body": {
-        "en": "Every 10 ms the symbol's goroutine stopped for its fsync, 0.8 ms on average and tens of milliseconds at times, and every command waited. The fsync now runs beside that goroutine, as Redis, Kafka and PostgreSQL flush their logs on a background thread (D031). The median p99 at 10k requests/s fell from 5.32 to 3.82 ms, though the runs' ranges overlap, and the three runs at 25k/s went from 20.0, 36.4 and 215 ms to 19.6, 19.8 and 28.7 ms. At 30k/s the median p99 rose from 37.7 to 42.3 ms. These sweeps ran at earlier commits on a slower VM of the first VM's type, so they compare only with each other.",
-        "zh": "原先交易对的 goroutine 每 10 ms 停下来 fsync 一次，平均 0.8 ms，有时几十毫秒，所有命令都得等着。现在 fsync 在这个 goroutine 之外进行，Redis、Kafka 和 PostgreSQL 也都在后台线程刷日志（D031）。每秒 1 万个请求时，三次运行的 p99 延迟中位数从 5.32 ms 降到 3.82 ms，但前后两组运行的 p99 范围有重叠；每秒 2.5 万个请求的三次运行从 20.0、36.4、215 ms 降到 19.6、19.8、28.7 ms。每秒 3 万个请求时，p99 延迟中位数从 37.7 ms 升到 42.3 ms。这几轮测试跑在更早的提交上，用的是和第一台同型号但更慢的一台虚拟机，只能互相比较。"
+        "en": "Every 10 ms the symbol's goroutine stopped for its fsync, 0.8 ms on average and tens of milliseconds at times, and every command waited. The fsync now runs beside that goroutine, as Redis, Kafka and PostgreSQL flush their logs on a background thread (D031). On the VM of that time, the median p99 at 10k requests/s fell from 5.32 to 3.82 ms, though the runs' ranges overlap. At 30k/s it rose from 37.7 to 42.3 ms.",
+        "zh": "原先交易对的 goroutine 每 10 ms 停下来 fsync 一次，平均 0.8 ms，有时几十毫秒，所有命令都得等着。现在 fsync 在这个 goroutine 之外进行，Redis、Kafka 和 PostgreSQL 也都在后台线程刷日志（D031）。在当时的虚拟机上，每秒 1 万个请求时 p99 延迟的中位数从 5.32 ms 降到 3.82 ms，但前后两组运行的范围有重叠。每秒 3 万个请求时从 37.7 ms 升到 42.3 ms。"
       }
     },
     {
@@ -176,13 +176,10 @@
       }
     },
     {
-      "title": {
-        "en": "Compared with other engines on one laptop",
-        "zh": "在同一台笔记本上和其他引擎比较"
-      },
+      "title": { "en": "Compared with other engines", "zh": "和其他引擎比较" },
       "body": {
-        "en": "The flash1-dev matching engine benchmark drives an engine through a C interface and checks every run's reports against a published hash. On a laptop, in WSL2, the matching core, CppTrader and Kautenja ran in two sessions of ten rounds, each engine once per scenario in every round and the core once in each of its two modes, and every run had the published hash and was VALID. The benchmark ranks an engine by the median of its worst scenario. In the second session, after two speed changes, CppTrader's was 10.59M messages/s, taking one message per call; Kautenja's 9.94M, taking many per call; the core's 10.57M with many and 5.16M with one. The protocol fixed before the runs calls an engine faster only if it wins at least 8 of 10 rounds in every scenario. Against the core with many messages per call, CppTrader won at least 8 rounds in three of the five scenarios and Kautenja did so in four, while the core won all 10 against Kautenja in one, so no engine is called faster. In the first session, before the two changes, CppTrader and Kautenja were faster than the core in all 10 rounds of every scenario, at 10.56M and 9.58M against its 7.87M with many. With the changes, the core's reports matched by hash on all 10,000 seeds the benchmark publishes for each of its five scenarios, and its order book state matched that of the open-source C++ engine Liquibook on 100 of them; CI checks 20 fresh seeds on every push. These results hold on this laptop only: each scenario used one seed, Windows chose a performance or a low-power core for each pinned vCPU, light work ran on the Windows side during the first session although the protocol rules it out, and nothing records what ran there during the second.",
-        "zh": "flash1-dev 撮合引擎基准测试通过 C 接口驱动引擎，每次运行的回报都和公布的哈希值核对。在一台笔记本的 WSL2 里，撮合核心、CppTrader 和 Kautenja 分两个时段各跑 10 轮。每轮里，每个引擎在每个场景跑一次，撮合核心的两种接收方式各跑一次；所有运行的哈希都和公布值一致，结果都是 VALID。基准测试按引擎最差场景的中位数排名。第二个时段在两处提速改动之后，这个中位数是：CppTrader 每秒 1,059 万条消息，它每次调用接收一条；Kautenja 994 万条，它每次调用接收多条；撮合核心每次接收多条时 1,057 万条，每次接收一条时 516 万条。事先定好的测试规程规定，一个引擎要在每个场景都赢下 10 轮中的至少 8 轮才算更快。对每次接收多条的撮合核心，CppTrader 在五个场景中的三个赢下至少 8 轮，Kautenja 在四个场景做到这一点，撮合核心则在一个场景里 10 轮全胜 Kautenja，所以没有哪个引擎算更快。在两处改动之前的第一个时段，CppTrader 和 Kautenja 在每个场景的全部 10 轮里都比撮合核心快，分别为 1,056 万和 958 万，撮合核心每次接收多条时为 787 万。改动之后的撮合核心在基准测试为五个场景各公布的 10,000 个种子上，回报哈希全部和公布值一致；其中 100 个种子上，订单簿状态也和开源 C++ 引擎 Liquibook 一致。CI 每次推送代码都另抽 20 个新种子检查。这些结果只适用于这台笔记本：每个场景只用一个种子；每个绑定的 vCPU 由 Windows 决定放在性能核还是低功耗核上；第一个时段里 Windows 一侧有少量其他工作，而测试规程不允许这样做；第二个时段里 Windows 一侧运行了什么，没有记录。"
+        "en": "The flash1-dev matching engine benchmark drives an engine through a C interface and checks every run's reports against a published hash. An engine takes its messages one a call or many a call, and that alone more than doubles this core's speed, so each is compared with this core taking them the same way. In the slowest of five scenarios, median of ten rounds on a rented EPYC 9655: one message a call, this core handles 5.93M messages a second and CppTrader 13.03M; many a call, this core 13.75M and Kautenja 9.09M. Compared this way it is slower than CppTrader and faster than Kautenja, which it beat in every round of every scenario. On other machines the order can change: on a laptop, before later speed changes, Kautenja was the faster one. An earlier version of the core gave the published reports for all 10,000 seeds of the five scenarios, and CI checks 20 fresh seeds on every push.",
+        "zh": "flash1-dev 撮合引擎基准测试通过 C 接口驱动引擎，每次运行的回报都和公布的哈希值核对。引擎每次调用接收一条或多条消息，仅这一点就让这个撮合核心的速度差一倍多，所以每个引擎都和以同样方式接收消息的撮合核心比较。在一台租用的 EPYC 9655 上，取五个场景中最慢的一个，十轮的中位数：每次调用一条时，撮合核心每秒处理 593 万条消息，CppTrader 1,303 万条；每次调用多条时，撮合核心 1,375 万条，Kautenja 909 万条。这样比较，它比 CppTrader 慢，比 Kautenja 快，每个场景的每一轮都赢了 Kautenja。换一台机器次序可能不同：在一台笔记本上，后来的提速改动之前，Kautenja 更快。撮合核心的一个较早版本在五个场景的全部 10,000 个种子上都给出了公布的回报，CI 每次推送代码都另抽 20 个新种子检查。"
       }
     }
   ],

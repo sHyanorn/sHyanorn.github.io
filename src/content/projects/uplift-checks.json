@@ -2,8 +2,8 @@
   "title": "uplift-checks",
   "order": 10,
   "summary": {
-    "en": "A pre-registered study of how uplift models are compared, on the randomised test sets of Criteo Uplift v2.1, Lazada and Hillstrom. Nine models, tuned by validation R-loss, are compared under fourteen versions of the Qini, uplift and RATE statistics. With Criteo's `visit` outcome, on 4,195,534 test rows, simultaneous intervals separate 10 of the 36 model pairs (\"mixed\"); on Lazada and Hillstrom they separate none. Each deep model, as implemented here, is \"undecided\" against the best non-deep one on all three. On Criteo, EFIN's published gain of 0.0167 over a neural T-learner and ours of 0.00284 over our LightGBM T-learner differ by more than both test sets' sampling error allows (\"published gain contradicted\"). A second registration ran EFIN from its authors' code on other Criteo rows: its gain, 0.0125, is \"published gain reproduced\" against 0.0202 and 0.0167, and the largest piece of the gap is our implementation of EFIN.",
-    "zh": "对增益模型怎样比较做的预注册研究，用 Criteo Uplift v2.1、Lazada 和 Hillstrom 三个随机化测试集。九个模型按验证集 R-loss 调参，用 Qini、uplift 和 RATE 统计量的十四个版本比较。用 Criteo 的 `visit` 结果、在 4,195,534 行测试数据上，联合区间分开了 36 对模型中的 10 对（\"mixed\"）；在 Lazada 和 Hillstrom 上一对也没有分开。三个深度模型（按这里的实现）在三个数据集上对最好的非深度模型都是 \"undecided\"。在 Criteo 上，EFIN 已发表的相对神经网络 T-learner 的增益 0.0167，与这里相对 LightGBM T-learner 的 0.00284，相差超过了两个测试集的抽样误差所允许的范围（\"published gain contradicted\"）。第二项预注册在其他 Criteo 行上用作者的代码运行 EFIN：增益 0.0125，对照 0.0202 和 0.0167 都是 \"published gain reproduced\"；差距中最大的一块来自这里对 EFIN 的实现。"
+    "en": "`uplift-compare`, a Python tool, tells you from one randomised test which uplift model ranks your customers better, and which share of them it pays to treat. It grew from a pre-registered study of nine models on three public datasets. There 4.2 million test rows from Criteo tell 10 of 36 pairs of models apart, and two smaller datasets none.",
+    "zh": "`uplift-compare` 是一个 Python 工具，用一次随机化测试告诉你哪个增益模型把顾客排得更好，以及对多大比例的顾客施加处理划算。它来自一项预注册研究，研究在三个公开数据集上比较了九个模型。其中 Criteo 的 420 万行测试数据分开了 36 对模型中的 10 对，两个较小的数据集一对也没有分开。"
   },
   "tags": [
     {
@@ -75,69 +75,69 @@
           "zh": "36 对中 10 对"
         },
         "label": {
-          "en": "model pairs separated on Criteo's 4,195,534 test rows with the `visit` outcome, under RATE with Qini or AUTOC weights in a family of 72 simultaneous intervals: \"mixed\". On Lazada and Hillstrom none is",
-          "zh": "在 Criteo 4,195,534 行测试数据上、用 `visit` 结果，在 72 个联合区间组成的族里按 Qini 或 AUTOC 加权的 RATE 分开的模型对数：\"mixed\"。在 Lazada 和 Hillstrom 上一对也没有"
+          "en": "pairs of models told apart on Criteo's 4,195,534 test rows. Lazada's 181,669 and Hillstrom's 25,775 tell none apart",
+          "zh": "在 Criteo 4,195,534 行测试数据上分开的模型对数。Lazada 的 181,669 行和 Hillstrom 的 25,775 行一对也没有分开"
         }
       },
       {
         "value": {
-          "en": "3",
-          "zh": "3"
+          "en": "0 of 3",
+          "zh": "3 个中 0 个"
         },
         "label": {
-          "en": "pairs on Criteo that four versions of the Qini and uplift statistics separate and RATE with Qini weights reverses by its point value: \"a separated pair reversed\"",
-          "zh": "Criteo 上被 Qini 和 uplift 统计量的四个版本分开、又被按 Qini 加权的 RATE 的点值颠倒的模型对数：\"a separated pair reversed\""
+          "en": "deep models, as we wrote them from their papers, are shown to beat the best simpler model, on each of the three datasets",
+          "zh": "按论文描述编写的深度模型中，显示出胜过最好的较简单模型的个数，三个数据集上都是如此"
         }
       },
       {
         "value": {
-          "en": "0.0167, 0.00284",
-          "zh": "0.0167, 0.00284"
+          "en": "0.0125, 0.00284",
+          "zh": "0.0125, 0.00284"
         },
         "label": {
-          "en": "EFIN's gain over a T-learner on Criteo, published and ours: \"published gain contradicted\", z 3.20 against a critical value of 2.72. The label does not say which is right",
-          "zh": "Criteo 上 EFIN 相对 T-learner 的增益，已发表的和这里的：\"published gain contradicted\"，z 为 3.20，临界值 2.72。这个标签不说明哪个是对的"
+          "en": "EFIN's gain in Qini on Criteo: its authors' code over a neural T-learner, and ours over our weaker LightGBM T-learner, on different test rows. Published were 0.0202 and 0.0167",
+          "zh": "Criteo 上 EFIN 的 Qini 增益：作者的代码相对神经网络 T-learner，我们的实现相对我们较弱的 LightGBM T-learner，两者的测试行不同。已发表的是 0.0202 和 0.0167"
         }
       },
       {
         "value": {
-          "en": "78 of 78",
-          "zh": "78 个中 78 个"
+          "en": "84 of 85",
+          "zh": "85 个中 84 个"
         },
         "label": {
-          "en": "gaps between models in Table 4 of Liu et al. (2024) on Lazada that are smaller than the difference a test set of that size detects with 80% power, 0.0266. On Criteo it is 25 of 78",
-          "zh": "Liu et al.（2024）表 4 在 Lazada 上的模型间差距中，小于该规模测试集在 80% 功效下能检出的差异（0.0266）的个数。在 Criteo 上是 78 个中 25 个"
+          "en": "published differences between models on Lazada, from two papers, that a test of the published size would miss more than one time in five",
+          "zh": "两篇论文在 Lazada 上发表的模型间差异中，同等规模的测试有五分之一以上的机会检不出的个数"
         }
       }
     ],
     "note": {
-      "en": "Each test set was read once, after its models were frozen and a dry run on validation rows: Lazada and Hillstrom on 2026-11-24, Criteo on 2026-12-03. Intervals come from 2,000 half-sample replicates over groups of test rows with identical features and are simultaneous over each proposition's family; a pair is separated when its interval excludes 0 and training seeds 0 to 4 agree on its sign. The detectable difference is 2.80 standard errors, for a two-sided 5% test with 80% power. Every model is tuned by validation R-loss, not by Qini as in the papers compared (Liu et al. 2023 and 2024, Zhong et al. 2022).",
-      "zh": "每个测试集只读取一次，在模型冻结、并在验证集上做过一次完整的演练之后：Lazada 和 Hillstrom 在 2026-11-24，Criteo 在 2026-12-03。区间来自对特征相同的测试行分组后做的 2,000 次半样本重采样，在每个命题的族上联合成立；区间不含 0、且训练种子 0 到 4 的差值符号一致，这一对才算分开。可检出差异是 2.80 个标准误，对应双侧 5% 的检验和 80% 的功效。每个模型都按验证集 R-loss 调参，所比较的论文（Liu et al. 2023 和 2024，Zhong et al. 2022）则按 Qini 调参。"
+      "en": "Each test set was read once, after its models were frozen: Lazada and Hillstrom on 2026-11-24, Criteo on 2026-12-03. Two models are told apart when the 95% interval of their difference excludes zero and five training runs agree on the sign. The intervals hold for all pairs at once. Every model is tuned by validation R-loss, where the papers tune by Qini.",
+      "zh": "每个测试集只在模型冻结之后读取一次：Lazada 和 Hillstrom 在 2026-11-24，Criteo 在 2026-12-03。两个模型之差的 95% 区间不含零，且五次训练的符号一致，才算分开。区间对所有模型对同时成立。每个模型都按验证集 R-loss 调参，论文则按 Qini 调参。"
     },
     "source": {
       "label": {
         "en": "Results",
         "zh": "结果"
       },
-      "url": "https://github.com/sHyanorn/uplift-checks/blob/3c19af236b7c5503b58604db98e51c8e945b3398/ranking/RESULTS.md"
+      "url": "https://github.com/sHyanorn/uplift-checks/blob/c94c9ba322d0eaa92635e988ee54e78fe4ce3fbd/ranking/RESULTS.md"
     }
   },
   "problem": [
     {
-      "en": "Uplift models are compared by the area under a Qini or uplift curve on a randomised test set. Published comparisons differ in the curve, its normalisation, the software that computes it and the test size, and most report one number per model without an interval. On Criteo a T-learner is reported at a QINI of 0.1053 in one benchmark and at a Qini of 0.3503 in another, with different base learners and different definitions of the statistic.",
-      "zh": "增益模型通常用随机化测试集上 Qini 曲线或 uplift 曲线下的面积来比较。已发表的比较在曲线、归一化方式、计算它的软件和测试集大小上各不相同，多数每个模型只报告一个数，没有区间。在 Criteo 上，T-learner 在一个基准里的 QINI 是 0.1053，在另一个基准里的 Qini 是 0.3503（基学习器和统计量定义都不同）。"
+      "en": "Install the tool with `pip install uplift-compare`. An uplift model scores how much a treatment, such as a coupon or a call, changes what a person does. `uplift-compare` takes a CSV of a randomised test with one row per person: treatment, outcome and a column of scores for each model. It says which model to use, which share of people to treat, what that earns per 1,000 people, and how small a difference the test can find. Its intervals hold for all rows of a table at once, so several models and shares can be compared and then picked.",
+      "zh": "安装：`pip install uplift-compare`。增益模型给每个人打分，估计某种处理（比如优惠券或一通电话）会让他的行为改变多少。`uplift-compare` 读入一次随机化测试的 CSV，每人一行：处理、结果，以及每个模型的一列分数。它告诉你用哪个模型、对多大比例的人施加处理、每 1,000 人能挣多少，以及这次测试能检出多小的差异。一张表里的区间对所有行同时成立，所以可以先比较几个模型和比例再挑选。"
     },
     {
-      "en": "The study asks three questions. Given the same predictions, do different implementations and definitions of the Qini and uplift curves and of RATE rank the models alike? Of the differences between nine tuned models, how many can paired intervals tell from zero, and do the deep models beat the best non-deep one? What is the smallest difference each test set detects, and how many published differences fall below it at their test sizes? The models are S, T, X, R and DR learners on LightGBM, an EconML causal forest, and TARNet, DESCN and EFIN written in PyTorch from the papers' descriptions. The registration fixed the questions, data, models, statistics and decision rules before any model was evaluated; it numbers its propositions H1 to H7 and its sections §1 to §16.",
-      "zh": "研究问三个问题。同样的预测，用 Qini 曲线、uplift 曲线和 RATE 的不同实现和定义来排，排出的模型顺序是否一样？九个调好参的模型之间的差，有多少能用配对区间与零分开，深度模型是否胜过最好的非深度模型？每个测试集能检出的最小差异是多少，已发表的差距在它们各自的测试集规模下有多少低于这个值？模型是基于 LightGBM 的 S、T、X、R、DR 学习器，EconML 的因果森林，以及按论文描述用 PyTorch 写的 TARNet、DESCN 和 EFIN。问题、数据、模型、统计量和判定规则都在评估任何模型之前由预注册定下；预注册把命题编为 H1 到 H7，章节编为 §1 到 §16。"
+      "en": "The study asks how many differences such a test can find. It tuned S, T, X, R and DR learners on LightGBM, a causal forest and the deep models TARNet, DESCN and EFIN, and compared every pair. The registration fixed the questions, data, models, statistics and decision rules before any model was evaluated, and numbers its propositions H1 to H7.",
+      "zh": "研究问的是，这样一次测试能检出多少差异。它给基于 LightGBM 的 S、T、X、R、DR 学习器、一个因果森林，以及深度模型 TARNet、DESCN 和 EFIN 调参，再两两比较。问题、数据、模型、统计量和判定规则都在评估任何模型之前由预注册定下，命题编为 H1 到 H7。"
     },
     {
-      "en": "On Criteo with the `visit` outcome, three pairs that four versions of the Qini and uplift statistics separate (V2*, scikit-uplift's Qini, and V3, V4 and V9) are reversed by the point value of V6, RATE with Qini weights (H1a, \"a separated pair reversed\"); on Lazada and Hillstrom no pair is separated under any H1a version, so no statement of agreement follows. Paired intervals separate 10 of 36 pairs on Criteo (\"mixed\") and none on Lazada and Hillstrom (H2). TARNet, DESCN and EFIN are each \"undecided\" against R*, the non-deep model with the smallest validation R-loss, on all three datasets (H3). Of the published gaps between models, 25 of 78 on Criteo and 78 of 78 on Lazada in Liu et al. (2024), 0 of 11 in Liu et al. (2023), 2 of 3 in Singh (2026) and 6 of 7 in Zhong et al. (2022) are smaller than the difference a test set of that size detects (H4). In value under a budget (AIPW, marginal intervals), only the T-learner is labelled different from R*: \"lower\" on Criteo at each of three budgets (H5).",
-      "zh": "在 Criteo 上用 `visit` 结果，被 Qini 和 uplift 统计量的四个版本（V2*，即 scikit-uplift 的 Qini，以及 V3、V4 和 V9）分开的三对模型，被 V6（按 Qini 加权的 RATE）的点值颠倒了（H1a，\"a separated pair reversed\"）；在 Lazada 和 Hillstrom 上，任何一个 H1a 版本都没有分开任何一对，所以得不出顺序一致的结论。配对区间在 Criteo 上分开了 36 对中的 10 对（\"mixed\"），在 Lazada 和 Hillstrom 上一对也没有（H2）。TARNet、DESCN 和 EFIN 对 R*（验证集 R-loss 最小的非深度模型）在三个数据集上都是 \"undecided\"（H3）。已发表的模型间差距中，Liu et al.（2024）在 Criteo 上 78 个中有 25 个、在 Lazada 上 78 个中有 78 个，Liu et al.（2023）11 个中有 0 个，Singh（2026）3 个中有 2 个，Zhong et al.（2022）7 个中有 6 个，小于该规模测试集能检出的差异（H4）。在预算下的价值上（AIPW，边际区间），只有 T-learner 被标为与 R* 不同：在 Criteo 上三个预算下都是 \"lower\"（H5）。"
+      "en": "On Criteo the T-learner ranks worse than each of the other eight models, which makes eight of the ten pairs; the other two put the causal forest below DESCN and EFIN. How the Qini is computed can change the winner: three pairs that four versions tell apart come out in the opposite order under a fifth. Of the published gaps between models, 25 of 78 on Criteo and 78 of 78 on Lazada in one paper are smaller than the difference a test of that size detects with 80% power.",
+      "zh": "在 Criteo 上，T-learner 排得比其余八个模型都差，十对里占了八对；另外两对是因果森林低于 DESCN 和 EFIN。Qini 的算法会改变胜负：有三对被四个版本分开，在第五个版本下次序颠倒。在已发表的模型间差距中，同一篇论文在 Criteo 上 78 个中有 25 个、在 Lazada 上 78 个中有 78 个，小于该规模的测试以 80% 功效能检出的差异。"
     },
     {
-      "en": "A second registration, committed before any of its fits, ran EFIN from its authors' released code on Criteo rows outside the first study's test set, against a neural T-learner, this study's EFIN at the authors' configuration and its LightGBM T-learner; its 1,780,707 test rows were read once, on 2026-12-08. EFIN's gain over the neural T-learner is 0.0125, with a simultaneous 95% interval of 0.00495 to 0.0201: \"published gain reproduced\" against both 0.0202, published with that code, and 0.0167. Of the gap between 0.0167 and the first study's 0.00284, the largest piece is the implementation of EFIN: the authors' EFIN ranks above ours by 0.0390 (0.0314 to 0.0466). The comparator piece is −0.0240, since here the neural T-learner ranks above our LightGBM one, and our EFIN against our LightGBM T-learner is \"undecided\", as in the first study.",
-      "zh": "第二项预注册在任何拟合之前提交：在第一项研究测试集以外的 Criteo 行上，用 EFIN 作者公开的代码运行 EFIN，对照一个神经网络 T-learner、按作者配置的本研究 EFIN 和本研究的 LightGBM T-learner；1,780,707 行测试数据在 2026-12-08 读取了一次。EFIN 相对神经网络 T-learner 的增益是 0.0125，联合 95% 区间 0.00495 到 0.0201，对照随这份代码发表的 0.0202 和对照 0.0167 都是 \"published gain reproduced\"。0.0167 与第一项研究的 0.00284 之间的差距里，最大的一块来自 EFIN 的实现：作者的 EFIN 比这里的高 0.0390（0.0314 到 0.0466）。对照模型这一块是 −0.0240，因为这里神经网络 T-learner 排在 LightGBM T-learner 之上；本研究的 EFIN 对本研究的 LightGBM T-learner 是 \"undecided\"，和第一项研究一样。"
+      "en": "EFIN's published gain over a T-learner holds with its authors' code and not with ours. A second registration ran that code on 1,780,707 other Criteo rows, read once: the gain is 0.0125 (0.00495 to 0.0201), \"published gain reproduced\" against both 0.0202 and 0.0167. Ours was 0.00284 (−0.00341 to 0.00909), \"published gain contradicted\". The largest part of the gap is our implementation, which ranks 0.0390 below the authors'. Our T-learner ranks 0.0240 below the neural one, which hid part of that.",
+      "zh": "EFIN 已发表的相对 T-learner 的增益，用作者的代码成立，用我们的实现不成立。第二项预注册在另外 1,780,707 行 Criteo 数据上运行作者的代码，只读取一次：增益是 0.0125（0.00495 到 0.0201），对照 0.0202 和 0.0167 都是 \"published gain reproduced\"。我们的实现是 0.00284（−0.00341 到 0.00909），\"published gain contradicted\"。差距中最大的一块来自我们的实现，它比作者的低 0.0390。我们的 T-learner 比神经网络的低 0.0240，遮住了其中一部分。"
     }
   ],
   "architecture": {
@@ -317,8 +317,8 @@
         "zh": "两项 EFIN 结果"
       },
       "body": {
-        "en": "The first study's \"published gain contradicted\" stands as registered. With the published gain reproduced from the authors' code, the second registration reads that label as coming from what differs between the two studies, of which the implementation of EFIN is the largest piece. Its own limits: the neural T-learner is written from Liu et al. 2024's description, which does not publish its architecture or training; Liu et al. 2024's EFIN, the source of 0.0167, has another configuration than the released one, 39,950 parameters against 334,916; the authors' EFIN was fitted on a CPU, without their 40-trial search; and the rows come from one split.",
-        "zh": "第一项研究的 \"published gain contradicted\" 按登记保留。用作者的代码复现了已发表的增益之后，第二项预注册把这个标签解读为来自两项研究之间的差异，其中最大的一块是 EFIN 的实现。它自己的局限：神经网络 T-learner 按 Liu et al. 2024 的描述编写，该文没有公开它的结构和训练方式；0.0167 出自 Liu et al. 2024 的 EFIN，它的配置与公开的不同，参数 39,950 个，公开的是 334,916 个；作者的 EFIN 在 CPU 上拟合，没有做他们的 40 次试验搜索；数据只来自一次切分。"
+        "en": "The label \"published gain contradicted\" stands as registered; it says that two estimates differ by more than sampling error allows. It does not say which is right. The second registration has limits of its own: its neural T-learner is written from Liu et al. 2024's description, which does not publish the architecture or training; the EFIN behind 0.0167 has 39,950 parameters where the released one has 334,916; the authors' 40-trial search was not run; and the rows come from one split.",
+        "zh": "\"published gain contradicted\" 这个标签按登记保留；它说明两个估计之差超过了抽样误差允许的范围，不说明哪个是对的。第二项预注册有自己的局限：神经网络 T-learner 按 Liu et al. 2024 的描述编写，该文没有公开结构和训练方式；0.0167 出自的 EFIN 有 39,950 个参数，公开的那个有 334,916 个；没有做作者的 40 次试验搜索；数据只来自一次切分。"
       },
       "link": {
         "label": {

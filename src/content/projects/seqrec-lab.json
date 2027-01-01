@@ -2,8 +2,8 @@
   "title": "seqrec-lab",
   "order": 5,
   "summary": {
-    "en": "A pre-registered study of Transformer sequential recommenders, SASRec, BERT4Rec and gSASRec, with equal tuning budgets, five to ten seeds per arm and full-ranking evaluation on one rented consumer GPU. On MovieLens-1M, Video_Games and Steam, SASRec with full cross-entropy is ahead of BERT4Rec and gSASRec, and SASRec with BCE and one negative trails it by more than 2%. MovieLens-1M's test targets had been read for anchor checks before its final runs. MovieLens-20M was dropped for cost before any tuning trial or final run on it.",
-    "zh": "对 Transformer 序列推荐模型 SASRec、BERT4Rec 和 gSASRec 的预注册研究：各组调参预算相同，每组 5 到 10 个种子，在全部物品上排序评测，在一块租用的消费级 GPU 上进行。在 MovieLens-1M、Video_Games 和 Steam 上，用完整交叉熵训练的 SASRec 领先 BERT4Rec 和 gSASRec，用 BCE 加一个负样本训练的 SASRec 比它低 2% 以上。MovieLens-1M 的测试目标在正式运行之前已被锚点检查读过。MovieLens-20M 出于成本考虑，在任何调参试验和正式运行之前就被移出了研究。"
+    "en": "`seqrec compare` reads a shop's orders and says which model best predicts what a customer buys next: a simple one fitted in minutes, or a network that you train. On the orders of three real shops no trained network was shown to beat the best simple model. If you train one, a pre-registered study says how: SASRec with full cross-entropy came first on all three public datasets.",
+    "zh": "`seqrec compare` 读入一家店的订单，告诉你哪个模型最能预测顾客接下来买什么：几分钟就能拟合的简单模型，还是要训练的网络。在三家真实店铺的订单上，没有看到训练的网络胜过最好的简单模型。如果要训练，一项预注册研究给出了做法：用完整交叉熵训练的 SASRec 在三个公开数据集上都排第一。"
   },
   "tags": [
     {
@@ -71,77 +71,69 @@
     "items": [
       {
         "value": {
-          "en": "+34.3%, +39.7%, +26.5%",
-          "zh": "+34.3%、+39.7%、+26.5%"
+          "en": "0 of 3",
+          "zh": "0 / 3"
         },
         "label": {
-          "en": "test NDCG@10 of SASRec with full cross-entropy over SASRec with BCE and one negative, on MovieLens-1M, Video_Games and Steam. On all three, a minimum-effect test shows the gap above 2%",
-          "zh": "用完整交叉熵训练的 SASRec 相对用 BCE 加一个负样本训练的 SASRec，在 MovieLens-1M、Video_Games 和 Steam 上测试 NDCG@10 的提升。三处的最小效应检验都显示差距超过 2%"
+          "en": "shops on whose orders a trained network was shown to beat the best simple model. The differences in NDCG@10 are −36.5%, −27.5% and −6.4%, one seed a network, and the last interval contains 0. At two shops the networks had one setting only, and at one of them stopped at the limit of 80 epochs, so longer training may raise them",
+          "zh": "在其订单上看到训练的网络胜过最好的简单模型的店铺数。NDCG@10 的差是 −36.5%、−27.5% 和 −6.4%，每个网络一个种子，最后一个的区间包含 0。其中两家店的网络只用了一组设置，一家停在 80 轮的上限，训练更久可能更高"
         }
       },
       {
         "value": {
-          "en": "+19.5%, +22.8%, +2.9%",
-          "zh": "+19.5%、+22.8%、+2.9%"
+          "en": "+51.9%, +28.7%",
+          "zh": "+51.9%、+28.7%"
         },
         "label": {
-          "en": "SASRec with full cross-entropy over BERT4Rec on the same three datasets. On MovieLens-1M this confirms the published gap and shows SASRec non-inferior (H1a); on Steam its sign is the reverse of the published gap",
-          "zh": "同样三个数据集上，用完整交叉熵训练的 SASRec 相对 BERT4Rec 的提升。在 MovieLens-1M 上，它证实了已发表的差距，也表明 SASRec 不劣于 BERT4Rec（H1a）；在 Steam 上，它的符号与已发表的差距相反"
+          "en": "NDCG@10 of SASRec with full cross-entropy over the best simple model on MovieLens-1M and Video_Games, where the networks were tuned",
+          "zh": "用完整交叉熵训练的 SASRec 相对最好的简单模型的 NDCG@10，在 MovieLens-1M 和 Video_Games 上，网络就是在这两个数据集上调的参"
         }
       },
       {
         "value": {
-          "en": "−1.3% to −8.0%",
-          "zh": "−1.3% 到 −8.0%"
+          "en": "+26.5% to +39.7%",
+          "zh": "+26.5% 到 +39.7%"
         },
         "label": {
-          "en": "sampled softmax and gBCE against full cross-entropy on the same backbone, over three datasets. On none is equivalence within 2% shown (H2b). On MovieLens-1M and Video_Games every 95% interval lies below −2%; on Steam the differences are −1.8% and −1.3%",
-          "zh": "同一主干上 sampled softmax 和 gBCE 相对完整交叉熵的差，共三个数据集。三个数据集上都没能证明它们在 2% 以内等价（H2b）。MovieLens-1M 和 Video_Games 上所有 95% 区间都在 −2% 以下，Steam 上的差是 −1.8% 和 −1.3%"
+          "en": "test NDCG@10 of SASRec with full cross-entropy over its original loss, BCE with one negative, on MovieLens-1M, Video_Games and Steam",
+          "zh": "用完整交叉熵训练的 SASRec 相对它原来的损失（BCE 加一个负样本）的测试 NDCG@10，在 MovieLens-1M、Video_Games 和 Steam 上"
         }
       },
       {
         "value": {
-          "en": "223",
-          "zh": "223"
+          "en": "+2.9% to +22.8%",
+          "zh": "+2.9% 到 +22.8%"
         },
         "label": {
-          "en": "final runs, each of which read the test data once, in 81.9 GPU hours on an RTX 4090; the 300 tuning runs read it zero times",
-          "zh": "正式运行的次数，每次只读一次测试数据，在 RTX 4090 上共用 81.9 GPU 小时；300 次调参运行一次也没读"
+          "en": "the same over BERT4Rec. On Steam, where it is +2.9%, published papers have BERT4Rec ahead",
+          "zh": "同一模型相对 BERT4Rec。Steam 上是 +2.9%，而已发表的论文里是 BERT4Rec 领先"
         }
       }
     ],
     "note": {
-      "en": "Differences are between the means over seeds of log test NDCG@10, shown as relative differences with 95% Welch intervals, on leave-one-out with ten seeds per arm on MovieLens-1M, six on Video_Games and five on Steam. Holm's correction keeps each family's registered size over the four registered datasets, and the tests of the dropped MovieLens-20M count as not rejected. On MovieLens-1M one BERT4Rec seed sets the seed variance, so every directional and equivalence comparison there is labelled underpowered; its test targets were also read twice for each of four arms in the anchor checks before these runs.",
-      "zh": "差值是各种子 log 测试 NDCG@10 均值之差，换算成相对差，区间是 95% Welch 区间；留一法，MovieLens-1M 每组 10 个种子，Video_Games 每组 6 个，Steam 每组 5 个。Holm 校正仍按每个检验族在四个登记数据集上的登记总数计算，已移出的 MovieLens-20M 的检验都记为未被拒绝。MovieLens-1M 上一个 BERT4Rec 种子决定了种子方差，所以那里的方向性和等价性比较都标为功效不足；在这批运行之前，锚点检查还给其中四个组各读过两次它的测试目标。"
+      "en": "The study's differences are between means over seeds on leave-one-out, with ten seeds per arm on MovieLens-1M, six on Video_Games and five on Steam. Each of the 223 final runs read the test data once. The shops' intervals cover the draw of customers only. On MovieLens-1M every directional and equivalence comparison is labelled underpowered.",
+      "zh": "研究里的差值是留一法上各种子均值之差，MovieLens-1M 每组 10 个种子，Video_Games 每组 6 个，Steam 每组 5 个。223 次正式运行每次只读一次测试数据。店铺的区间只涵盖顾客的抽样。MovieLens-1M 上的方向性和等价性比较都标为功效不足。"
     },
     "source": {
       "label": {
-        "en": "Results",
-        "zh": "结果"
+        "en": "README",
+        "zh": "README"
       },
-      "url": "https://github.com/sHyanorn/seqrec-lab/blob/c385f1ffba796fe6f293bac6e34d382090206800/docs/RESULTS.md"
+      "url": "https://github.com/sHyanorn/seqrec-lab/blob/ef9a4b80f647b23812288add8fdf6e7f9b1c0f4e/README.md"
     }
   },
   "problem": [
     {
-      "en": "BERT4Rec was reported to beat SASRec. Later work traced most of that gap to SASRec's training objective, binary cross-entropy with one sampled negative, and to training length, and found SASRec with full cross-entropy ahead on most datasets. Those studies do not state how many training runs stand behind a reported Transformer result, tune with unequal or unstated budgets and use leave-one-out splits, while near-ties among SASRec runs in the commonly reported 1 to 2% range change the winner with the seed.",
-      "zh": "曾有研究报告 BERT4Rec 胜过 SASRec。后来的工作把这个差距的大部分归因于 SASRec 的训练目标（只用一个采样负样本的二元交叉熵）和训练时长，并发现用完整交叉熵训练的 SASRec 在多数数据集上领先。这些研究未说明所报告的 Transformer 结果来自几次训练、调参预算不等或没有说明，并采用留一法划分；而在 SASRec 的多次运行之间，常被报告的 1% 到 2% 量级的近似平局，换个种子胜者就会改变。"
+      "en": "A reader can run the comparison on their own data. `seqrec compare orders.csv` reads one file of users, items and times, fits five simple models to it (best sellers, what followed the last item, BM25 between items, ALS and EASE), trains SASRec with full cross-entropy, sampled softmax and BCE, and says which to use. Run the simple models first: on the three shops' orders they took 29 s to 4.7 minutes, and training takes longer. `seqrec lists` then writes each customer's ten items.",
+      "zh": "读者可以在自己的数据上做这个比较。`seqrec compare orders.csv` 读入一个含用户、物品和时间的文件，先拟合五个简单模型（畅销品、上一件之后常买什么、物品间的 BM25、ALS 和 EASE），再分别用完整交叉熵、sampled softmax 和 BCE 训练 SASRec，最后说明该用哪个。先跑简单模型：在三家店的订单上，它们用了 29 秒到 4.7 分钟，训练要更久。然后用 `seqrec lists` 写出每位顾客的十件商品。"
     },
     {
-      "en": "seqrec-lab reimplements SASRec, BERT4Rec and gSASRec in plain PyTorch and compares five arms on three datasets: SASRec trained with BCE, full cross-entropy, sampled softmax or gBCE, and BERT4Rec, with two floor baselines. Every arm gets the same tuning budget, items are ranked against the full catalogue, and the number of seeds follows a power rule. The study asks which published gaps survive, and what each training objective costs in time to a target quality. Its hypotheses, tests and the 2% smallest effect of interest were frozen before any model was trained on real data.",
-      "zh": "seqrec-lab 用纯 PyTorch 重新实现 SASRec、BERT4Rec 和 gSASRec，在三个数据集上比较五个组：分别用 BCE、完整交叉熵、sampled softmax 和 gBCE 训练的 SASRec，以及 BERT4Rec，另有两个下限基线。各组调参预算相同，在全部物品上排序，种子数按功效规则决定。研究要回答：已发表的差距有哪些站得住，每种训练目标达到目标质量要花多少时间。假设、检验和 2% 的最小关注效应在任何模型用真实数据训练之前就冻结了。"
+      "en": "The study behind it asks which training objective to use. BERT4Rec was reported to beat SASRec, and later work traced most of that gap to SASRec's objective, binary cross-entropy with one sampled negative. seqrec-lab compares five arms in plain PyTorch on three datasets: SASRec trained with BCE, full cross-entropy, sampled softmax or gBCE (gSASRec), and BERT4Rec. Every arm gets the same tuning budget, items are ranked against the full catalogue, and the hypotheses, tests and the 2% smallest effect of interest were frozen before any model was trained on real data.",
+      "zh": "背后的研究问的是该用哪种训练目标。曾有研究报告 BERT4Rec 胜过 SASRec，后来的工作把这个差距的大部分归因于 SASRec 的训练目标，即只用一个采样负样本的二元交叉熵。seqrec-lab 用纯 PyTorch 在三个数据集上比较五个组：分别用 BCE、完整交叉熵、sampled softmax 和 gBCE（gSASRec）训练的 SASRec，以及 BERT4Rec。各组调参预算相同，在全部物品上排序，假设、检验和 2% 的最小关注效应在任何模型用真实数据训练之前就冻结了。"
     },
     {
-      "en": "On the three datasets with results, H1a, that SASRec with full cross-entropy is non-inferior to BERT4Rec, is supported on MovieLens-1M; it is registered on the two MovieLens datasets only. H1b, that SASRec with BCE is more than 2% below the other three, is supported on Video_Games and Steam and not on MovieLens-1M, where its test against BERT4Rec is not rejected. H2a, that full cross-entropy reaches the target quality first, is supported on MovieLens-1M and Steam and not on Video_Games, where sampled softmax is not separated from it. Of H2b, the clause on BCE is supported on all three, and the clauses expecting sampled softmax and gBCE to match full cross-entropy are not.",
-      "zh": "在已有结果的三个数据集上，H1a（用完整交叉熵训练的 SASRec 不劣于 BERT4Rec）在 MovieLens-1M 上成立，它只在两个 MovieLens 数据集上登记。H1b（用 BCE 训练的 SASRec 比其余三组都低 2% 以上）在 Video_Games 和 Steam 上成立，在 MovieLens-1M 上不成立，那里它与 BERT4Rec 的检验没有被拒绝。H2a（完整交叉熵最先达到目标质量）在 MovieLens-1M 和 Steam 上成立，在 Video_Games 上不成立，那里 sampled softmax 和它分不出先后。H2b 中关于 BCE 的部分在三个数据集上都成立，预期 sampled softmax 和 gBCE 与完整交叉熵等价的部分都不成立。"
-    },
-    {
-      "en": "MovieLens-1M, Video_Games and Steam have their final runs and confirmatory analysis. MovieLens-20M, the fourth registered dataset, was dropped for cost before any tuning trial or final run on it. The efficiency study of where training time goes was not run. An exploratory study of approximate search on the item vectors has run: HNSW at efSearch 16 finds 0.039 to 0.980 of the exact top 10, by objective and dataset.",
-      "zh": "MovieLens-1M、Video_Games 和 Steam 已有正式运行和确认性分析。登记的第四个数据集 MovieLens-20M 出于成本考虑，在任何调参试验和正式运行之前就被移出了研究。关于训练时间花在哪里的效率研究没有做。对物品向量做近似检索的探索性研究已经做完：HNSW 在 efSearch 16 时找回精确前 10 名的 0.039 到 0.980，随训练目标和数据集而变。"
-    },
-    {
-      "en": "A reader can run the comparison on their own data: `seqrec compare orders.csv` reads one file of users, items and times, fits five simple models to it (best sellers, what followed the last item, BM25 between items, ALS and EASE), trains SASRec with full cross-entropy, sampled softmax and BCE, and says which model to use. With `--settings all --seeds 1 2 3 4 5`, each objective takes the study's tuned settings that score best on the file's validation data, and is trained with five seeds. On the orders of three shops no trained network was shown to beat the best simple model, each network trained with one seed. On MovieLens-1M and Video_Games, where the networks were tuned, SASRec with full cross-entropy scores 51.9% and 28.7% above the best simple model in test NDCG@10.",
-      "zh": "读者也可以在自己的数据上做这个比较：`seqrec compare orders.csv` 读入一个含用户、物品和时间的文件，先拟合五个简单模型（畅销品、上一件之后常买什么、物品间的 BM25、ALS 和 EASE），再分别用完整交叉熵、sampled softmax 和 BCE 训练 SASRec，最后说明该用哪个。加上 `--settings all --seeds 1 2 3 4 5` 后，每种训练目标采用研究调好的几套设置中在该文件验证数据上得分最高的一套，并用 5 个种子训练。在三家店的订单上，没有看到训练的网络胜过最好的简单模型，每个网络只训练了一个种子。在 MovieLens-1M 和 Video_Games 上，网络就是在这两个数据集上调的参，用完整交叉熵训练的 SASRec 测试 NDCG@10 比最好的简单模型高 51.9% 和 28.7%。"
+      "en": "H1a, that SASRec with full cross-entropy is non-inferior to BERT4Rec, is supported on MovieLens-1M, the only one of the three where it is registered. H1b, that SASRec with BCE is more than 2% below the other three, is supported on Video_Games and Steam and not on MovieLens-1M. H2a, that full cross-entropy reaches the target quality first, is supported on MovieLens-1M and Steam and not on Video_Games. Sampled softmax and gBCE were expected to match full cross-entropy (H2b) and are not shown to, on any dataset. Sampled softmax ends 1.8% to 4.8% below it and needs less memory, so it is the one to try when the catalogue is too large.",
+      "zh": "H1a（用完整交叉熵训练的 SASRec 不劣于 BERT4Rec）在 MovieLens-1M 上成立，三个数据集里只有它登记了这一条。H1b（用 BCE 训练的 SASRec 比其余三组都低 2% 以上）在 Video_Games 和 Steam 上成立，在 MovieLens-1M 上不成立。H2a（完整交叉熵最先达到目标质量）在 MovieLens-1M 和 Steam 上成立，在 Video_Games 上不成立。sampled softmax 和 gBCE 预期与完整交叉熵等价（H2b），在哪个数据集上都没有得到证明。sampled softmax 比它低 1.8% 到 4.8%，占用内存更少，物品太多时可以试它。"
     }
   ],
   "architecture": {
@@ -286,12 +278,12 @@
     },
     {
       "title": {
-        "en": "MovieLens-1M's test targets were read before",
-        "zh": "MovieLens-1M 的测试目标之前被读过"
+        "en": "What was read before, and what was dropped",
+        "zh": "之前读过的和移出的"
       },
       "body": {
-        "en": "To check four of the arms against published values, the anchor runs read the MovieLens-1M test targets twice for each of them before the final runs, once on the laptop and once on the rented machine. All four landed inside their bands, and every conclusion on MovieLens-1M about which gaps survive carries this note.",
-        "zh": "为了把其中四个组和已发表的数值对照，锚点运行在正式运行之前给这四个组各读过两次 MovieLens-1M 的测试目标，一次在笔记本上，一次在租用的机器上。四个组都落在各自的范围内，MovieLens-1M 上关于差距是否站得住的每条结论都附带这一说明。"
+        "en": "To check four of the arms against published values, the anchor runs read the MovieLens-1M test targets twice for each of them before the final runs. All four landed inside their bands, and every conclusion on MovieLens-1M about which gaps survive carries this note. MovieLens-20M, the fourth registered dataset, was dropped for cost before any tuning trial or final run on it, and its tests count as not rejected.",
+        "zh": "为了把其中四个组和已发表的数值对照，锚点运行在正式运行之前给这四个组各读过两次 MovieLens-1M 的测试目标。四个组都落在各自的范围内，MovieLens-1M 上关于差距是否站得住的每条结论都附带这一说明。登记的第四个数据集 MovieLens-20M 出于成本考虑，在任何调参试验和正式运行之前就被移出了研究，它的检验都记为未被拒绝。"
       }
     },
     {

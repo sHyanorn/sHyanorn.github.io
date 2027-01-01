@@ -17,12 +17,13 @@ interface Props {
 
 const {
   title,
-  description,
   lang,
   alternates,
   image = lang === 'zh' ? 'og/site-zh.png' : 'og/site.png',
   published,
 } = Astro.props
+// Backticks mark inline code in content text (D012); the head has no code.
+const description = Astro.props.description.replaceAll('`', '')
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const path = pagePath(Astro.url.pathname)
 ---
