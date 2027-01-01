@@ -124,8 +124,8 @@
   },
   "problem": [
     {
-      "en": "An uplift model scores how much a treatment, such as a coupon or a call, changes what a person does. `uplift-compare` takes a CSV of a randomised test with one row per person: treatment, outcome and a column of scores for each model. It says which model to use, which share of people to treat, what that earns per 1,000 people, and how small a difference the test can find. Its intervals hold for all rows of a table at once, so several models and shares can be compared and then picked.",
-      "zh": "增益模型给每个人打分，估计某种处理（比如优惠券或一通电话）会让他的行为改变多少。`uplift-compare` 读入一次随机化测试的 CSV，每人一行：处理、结果，以及每个模型的一列分数。它告诉你用哪个模型、对多大比例的人施加处理、每 1,000 人能挣多少，以及这次测试能检出多小的差异。一张表里的区间对所有行同时成立，所以可以先比较几个模型和比例再挑选。"
+      "en": "Install the tool with `pip install uplift-compare`. An uplift model scores how much a treatment, such as a coupon or a call, changes what a person does. `uplift-compare` takes a CSV of a randomised test with one row per person: treatment, outcome and a column of scores for each model. It says which model to use, which share of people to treat, what that earns per 1,000 people, and how small a difference the test can find. Its intervals hold for all rows of a table at once, so several models and shares can be compared and then picked.",
+      "zh": "安装：`pip install uplift-compare`。增益模型给每个人打分，估计某种处理（比如优惠券或一通电话）会让他的行为改变多少。`uplift-compare` 读入一次随机化测试的 CSV，每人一行：处理、结果，以及每个模型的一列分数。它告诉你用哪个模型、对多大比例的人施加处理、每 1,000 人能挣多少，以及这次测试能检出多小的差异。一张表里的区间对所有行同时成立，所以可以先比较几个模型和比例再挑选。"
     },
     {
       "en": "The study asks how many differences such a test can find. It tuned S, T, X, R and DR learners on LightGBM, a causal forest and the deep models TARNet, DESCN and EFIN, and compared every pair. The registration fixed the questions, data, models, statistics and decision rules before any model was evaluated, and numbers its propositions H1 to H7.",

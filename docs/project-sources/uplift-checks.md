@@ -43,6 +43,7 @@ Rows whose source starts with "at c94c9ba:" are at commit c94c9ba322d0eaa92635e9
 | Problem 3: H3 "undecided" for all three on all three datasets; R* the non-deep model with smallest validation R-loss | README:29, 34; RES:125; PRE:167 | |
 | Problem 4: second registration committed before any of its fits; authors' released code; Criteo rows outside the first study's test set; a neural T-learner (B), this study's EFIN at the authors' configuration (C) and its LightGBM T-learner (D) | at cee5436: README:7, 38; ERES:5 | |
 | Problem 4: 1,780,707 test rows, read once, on 2026-12-08 | at cee5436: README:38; ERES:9, 13 | 1,780,707 |
+| Problem 1: the install command | at c94c9ba: README:8 | |
 | Problem 4: EFIN's gain over the neural T-learner 0.0125, simultaneous 95% interval 0.00495 to 0.0201; "published gain reproduced" against 0.0202 (published with that code) and 0.0167 | at cee5436: README:7, 42, 47; ERES:22, 26, 32-33 | 0.0125, 0.00495, 0.0201, 0.0202, 0.0167 |
 | Architecture: `data.py` downloads, SHA-256, stop checks; `roles.py` roles from features, identical features share one | ranking/src/uplift_ranking/data.py:1-3; roles.py:1-3; PRE:48 | |
 | Architecture: `learners.py`, `forest.py`, `deep.py`; `tuning.py` 20 configurations with a fixed seed, selection by validation R-loss from committed trial records | README:39; ranking/src/uplift_ranking/learners.py:1, forest.py:1, deep.py:1, tuning.py:1-3; PRE:276-278 | 20 |

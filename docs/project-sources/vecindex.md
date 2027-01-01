@@ -26,6 +26,7 @@ All paths are in github.com/sHyanorn/vecindex at commit acea6eb (acea6eb488b8514
 | Metrics, report link: README | README.md | |
 | Problem 1: what it is for, `store` and `hnsw`, no cgo, and what to take in place of it | at d0906cf: README:6, 8, 10, 16, 19, 59-60 | |
 | Decision D001: Go does not let another module import `internal/`; retrieval-lab held a copy | DEC:7-8 (D001) | |
+| Problem 1: the install command | at d0906cf: README:26 | |
 | Problem 2: a build on one goroutine gives the same graph, file and hits on amd64 and arm64 | at d0906cf: README:17 | |
 | Architecture: `Build` with M, efConstruction and a seed; one-goroutine build reproducible | README:40, 84; DEC:24 (D002 point 10) | |
 | Architecture: the graph holds int32 neighbour lists and levels, not the vectors | DEC:26 (D002 point 12); README:87 | |
