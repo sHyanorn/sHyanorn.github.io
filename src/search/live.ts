@@ -119,8 +119,8 @@ export async function mountSearch(
   let frame = 0
   let last = 0
   let wander = { from: 0, round: 0 }
-  /** Whether the button, rather than the pointer, moved the query. */
-  let pressed = false
+  /** The answer the button has yet to read out: the first, or the one at rest. */
+  let awaited: 'first' | 'rest' | null = null
   const dots: Batch = { data: new Float32Array(DOT * 4096), length: 0 }
   const lines: Batch = { data: new Float32Array(LINE * 1024), length: 0 }
 
@@ -278,14 +278,18 @@ export async function mountSearch(
     starting = true
     if (!renderer && open(true) !== 'open') return readout.hide()
     if (!engine) {
-      readout.building()
+      readout.loading()
+      refit()
       const { worker, ...files } = sources
       try {
-        engine = await startEngine(worker(), {
-          ...files,
-          ...GRAPH,
-          points: places.slice(),
-        })
+        engine = await startEngine(
+          worker(),
+          { ...files, ...GRAPH, points: places.slice() },
+          () => {
+            readout.building()
+            refit()
+          },
+        )
       } catch {
         // A blocked worker or a broken download: the picture stays, and the
         // button starts over.
@@ -407,8 +411,8 @@ export async function mountSearch(
       trails.push({ points: a.trail, steps, start: now })
       if (jumped) nearestFrom = now + (reduced.matches ? 0 : TRAIL * 0.8)
       readout.show(a)
-      if (pressed && settled()) {
-        pressed = false
+      if (awaited === 'first' || (awaited === 'rest' && settled())) {
+        awaited = null
         readout.say()
       }
     }
@@ -536,10 +540,14 @@ export async function mountSearch(
   addEventListener('pointerdown', point, { passive: true })
 
   readout.onPress(() => {
-    if (!renderer || !engine) return void start()
+    if (!renderer || !engine) {
+      if (starting) return
+      awaited = 'first'
+      return void start()
+    }
     // Another place in the open, for a keyboard or a screen reader.
     wander.round = ROUNDS
-    pressed = true
+    awaited = 'rest'
     for (let i = 0; i < 40; i++) {
       target.x = view.width * (0.08 + 0.84 * Math.random())
       target.y = view.foot[0] * (0.1 + 0.85 * Math.random())

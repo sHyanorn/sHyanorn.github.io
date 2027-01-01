@@ -28,14 +28,20 @@ export class Readout {
     if (element) element.textContent = text
   }
 
-  #state(state: 'offer' | 'building' | 'live'): void {
+  /** One button for every state, so it keeps the keyboard's focus. */
+  #state(state: 'offer' | 'loading' | 'building' | 'live'): void {
     this.#root.dataset.state = state
-    this.#button.textContent =
-      this.#button.dataset[state === 'live' ? 'again' : 'start']!
+    this.#button.textContent = this.#button.dataset[state]!
+    const waiting = state === 'loading' || state === 'building'
+    this.#button.setAttribute('aria-disabled', String(waiting))
   }
 
   offer(): void {
     this.#state('offer')
+  }
+
+  loading(): void {
+    this.#state('loading')
   }
 
   building(): void {

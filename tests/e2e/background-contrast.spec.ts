@@ -227,6 +227,14 @@ for (const viewport of viewports) {
         await checkAxe(page)
       })
 
+      test('loading', async ({ page, browser }) => {
+        const decoder = await browser.newPage()
+        await page.route('**/search.wasm.gz', () => {})
+        await openSearch(page, BASE)
+        await expect(readout(page)).toHaveAttribute('data-state', 'loading')
+        await check(page, decoder, 'loading')
+      })
+
       test('still picture', async ({ page, browser }) => {
         const decoder = await browser.newPage()
         // Tests run on SwiftShader, which counts as no GPU.
