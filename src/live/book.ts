@@ -1,0 +1,550 @@
+// The live order book on matching-engine's page. The build has drawn the
+// opening book; this starts the matching core in a worker, and redraws the
+// book, the open queue and the visitor's orders from every frame it sends.
+import type { Lang } from '../lib/i18n'
+import {
+  BUY,
+  readFrame,
+  RESTING,
+  rowPrices,
+  SELL,
+  type Frame,
+  type Order,
+  type Resting,
+} from './frame'
+import { answered, asked, number, precise, text } from './text'
+import { Wave } from './wave'
+import type { FromWorker, ToWorker } from './worker'
+
+export interface Parts {
+  worker: () => Worker
+  /** Where the loader of the Go version is, and the packed core, or its bytes. */
+  loader: string
+  wasm: string | ArrayBuffer
+  /** Puts the film back when the core does not start. */
+  failed: (reason: unknown) => void
+}
+
+/** As long as the transitions in LiveBook.astro. */
+const LEAVE = 320
+/** How long the queue of an order that has left stays open. */
+const LINGER = 1800
+/** The book stays empty this long before the replay. */
+const EMPTY = 1100
+/** Orders that have left the book stay listed up to this many. */
+const KEEP = 3
+const TAPE = 8
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+
+/** Full widths of a bar, in quantity: the first that holds `most`. */
+function scale(most: number, first: number): number {
+  let full = first
+  while (full < most) full *= 1.5
+  return Math.round(full)
+}
+
+export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
+  const lang = root.dataset.lang as Lang
+  const t = text[lang]
+  const get = <T extends Element = HTMLElement>(selector: string) =>
+    root.querySelector<T>(selector)!
+  const ladder = get('.ladder')
+  const sides = { [BUY]: get('.rows.buy'), [SELL]: get('.rows.sell') }
+  const tape = get('.tape ol')
+  const queue = get('.queue ol')
+  const mine = get('.mine ol')
+  const runButton = get<HTMLButtonElement>('.run')
+  const plugButton = get<HTMLButtonElement>('.plug button')
+  const verdict = get('.verdict')
+  const veil = get('.veil')
+  const [before, after] = root.querySelectorAll<HTMLElement>('.proof code')
+  const sendButton = get<HTMLButtonElement>('.million button')
+  const result = get('.result')
+
+  const worker = parts.worker()
+  const tell = (message: ToWorker, transfer: Transferable[] = []) =>
+    worker.postMessage(message, transfer)
+
+  let wave = new Wave()
+  let last: Frame | undefined
+  let held: Frame | undefined
+  let holding = false
+  let module: WebAssembly.Module | undefined
+  let paused = false
+  let inView = true
+  let down = false
+  let full = false
+  /** The open queue, and the visitor's order it follows, if any. */
+  let open = { side: BUY, price: 0, id: 0, until: 0 }
+
+  // ---- blocks: one per order, as wide as its quantity
+
+  const drawn = new WeakMap<Element, Map<number, HTMLElement>>()
+
+  function blocksOf(box: Element): Map<number, HTMLElement> {
+    let map = drawn.get(box)
+    if (!map) {
+      map = new Map(
+        [...box.children].map((el) => [
+          Number((el as HTMLElement).dataset.id),
+          el as HTMLElement,
+        ]),
+      )
+      drawn.set(box, map)
+    }
+    return map
+  }
+
+  function drop(el: HTMLElement, hit: boolean): void {
+    if (reduce.matches) return el.remove()
+    el.classList.add('gone')
+    if (hit) el.classList.add('hit')
+    setTimeout(() => el.remove(), LEAVE)
+  }
+
+  /** Draws a queue: its orders in their order; one that is gone closes up. */
+  function blocks(
+    box: Element,
+    orders: Resting[],
+    hit: boolean,
+    fill?: (el: HTMLElement, o: Resting) => void,
+  ): void {
+    const map = blocksOf(box)
+    const here = new Set(orders.map((o) => o.id))
+    for (const [id, el] of map)
+      if (!here.has(id)) {
+        map.delete(id)
+        drop(el, hit)
+      }
+    for (const o of orders) {
+      let el = map.get(o.id)
+      const fresh = !el
+      if (!el) {
+        el = document.createElement(box === queue ? 'li' : 'i')
+        el.dataset.id = String(o.id)
+        if (o.own) el.className = 'own'
+        map.set(o.id, el)
+      }
+      if (el.dataset.qty !== String(o.qty)) {
+        if (!fresh && hit) {
+          el.classList.remove('hit')
+          void el.offsetWidth
+          el.classList.add('hit')
+        }
+        el.dataset.qty = String(o.qty)
+        el.style.setProperty('--q', String(o.qty))
+        fill?.(el, o)
+      }
+      if (fresh) box.append(el)
+    }
+  }
+
+  // ---- the two sides
+
+  function drawRows(f: Frame, still: boolean): void {
+    const traded = new Set(newTrades(f).map((trade) => trade.price))
+    const at = new Map<number, Resting[]>()
+    for (const o of f.resting) {
+      const level = at.get(o.price)
+      if (level) level.push(o)
+      else at.set(o.price, [o])
+    }
+    const most = Math.max(0, ...f.levels.map((l) => l.qty))
+    ladder.style.setProperty('--full', String(scale(most, 240)))
+    for (const side of [BUY, SELL]) {
+      const box = sides[side as 1 | 2]
+      const rows = [...box.children] as HTMLElement[]
+      const old = new Map(
+        rows
+          .filter((row) => !row.classList.contains('gone'))
+          .map((row) => [Number(row.dataset.price), row]),
+      )
+      const prices = rowPrices(side, f.centre)
+      const moved =
+        (prices[0] - Number(rows[0]?.dataset.price ?? 0)) *
+        (side === BUY ? 1 : -1)
+      const slide = !still && !reduce.matches && Math.abs(moved) < 4
+      const sizes = new Map(
+        f.levels.filter((l) => l.side === side).map((l) => [l.price, l.qty]),
+      )
+      prices.forEach((price, i) => {
+        let row = old.get(price)
+        if (!row) {
+          row = rows[0].cloneNode(true) as HTMLElement
+          row.classList.remove('open', 'gone')
+          row.dataset.price = String(price)
+          row.querySelector('.price')!.textContent = number(price)
+          row.querySelector('.bar')!.textContent = ''
+          if (slide) {
+            row.style.setProperty(
+              '--i',
+              String(moved > 0 ? i - moved : i - moved),
+            )
+            box.append(row)
+            void row.offsetWidth
+          }
+        }
+        old.delete(price)
+        row.style.setProperty('--i', String(i))
+        // In the order they are read, which is not the order they arrive in.
+        if (box.children[i] !== row && document.activeElement !== row)
+          box.insertBefore(row, box.children[i] ?? null)
+        const qty = sizes.get(price) ?? 0
+        const size = row.querySelector('.size')!
+        const shown = qty ? number(qty) : ''
+        if (size.textContent !== shown) size.textContent = shown
+        blocks(
+          row.querySelector('.bar')!,
+          at.get(price) ?? [],
+          traded.has(price),
+        )
+        row.classList.toggle(
+          'open',
+          price === open.price && side === open.side && f.orders > 0,
+        )
+      })
+      for (const row of old.values()) {
+        if (slide) {
+          row.classList.add('gone')
+          row.style.setProperty(
+            '--i',
+            String(Number(row.style.getPropertyValue('--i')) + moved),
+          )
+          setTimeout(() => row.remove(), LEAVE)
+        } else row.remove()
+      }
+    }
+  }
+
+  function newTrades(f: Frame): Frame['trades'] {
+    const seen = drawnTrades
+    return f.trades.filter((trade) => trade.seq > seen)
+  }
+
+  // ---- the trades
+
+  let drawnTrades = Number(
+    tape.firstElementChild?.getAttribute('data-seq') ?? 0,
+  )
+
+  function drawTape(f: Frame): void {
+    if (!f.trades.length) tape.textContent = ''
+    for (const trade of newTrades(f)) {
+      const item = tape.dataset.item!
+      const li = document.createElement('li')
+      li.dataset.seq = String(trade.seq)
+      if (trade.own) li.className = 'own'
+      const up = trade.taker === BUY
+      li.innerHTML = item
+      li.querySelector('svg')!.classList.toggle('down', !up)
+      li.querySelector('.sr')!.textContent = up ? t.bought : t.sold
+      li.querySelector('b')!.textContent = number(trade.qty)
+      li.querySelector('span:last-child')!.textContent = number(trade.price)
+      tape.prepend(li)
+      if (tape.children.length > TAPE) tape.lastElementChild!.remove()
+    }
+    drawnTrades = f.trades.at(-1)?.seq ?? 0
+  }
+
+  // ---- the open queue
+
+  function choose(f: Frame, now: number): void {
+    const own = f.mine.find((o) => o.id === open.id)
+    if (own?.state === RESTING) return
+    if (own && !open.until) open.until = now + LINGER
+    if (open.until > now) return
+    const waiting = f.mine.filter((o) => o.state === RESTING).at(-1)
+    if (waiting) return follow(waiting)
+    // No order to follow: stay near the best price of the side last used.
+    const best = f.levels.find((l) => l.side === open.side)
+    const here = f.levels.find(
+      (l) => l.side === open.side && l.price === open.price,
+    )
+    open.id = open.until = 0
+    if (best && (!here || Math.abs(best.price - open.price) > 2))
+      open.price = best.price
+  }
+
+  function follow(o: Order): void {
+    open = { side: o.side, price: o.price, id: o.id, until: 0 }
+  }
+
+  let openDrawn = ''
+
+  function drawQueue(f: Frame): void {
+    const level = f.levels.find(
+      (l) => l.side === open.side && l.price === open.price,
+    )
+    const orders = f.resting.filter((o) => o.price === open.price)
+    const here = level ? orders : []
+    const which = `${open.side} ${open.price}`
+    const hit = newTrades(f).some((trade) => trade.price === open.price)
+    if (which !== openDrawn && openDrawn) {
+      queue.textContent = ''
+      drawn.delete(queue)
+      if (!reduce.matches)
+        queue.animate(
+          { opacity: [0, 1] },
+          { duration: 240, easing: 'ease-out' },
+        )
+    }
+    openDrawn = which
+    queue.style.setProperty(
+      '--full',
+      String(scale((level?.qty ?? 0) * 1.1, 140)),
+    )
+    blocks(queue, here, hit, (el, o) => {
+      el.innerHTML = o.own ? `<span>${t.you}</span><b></b>` : '<b></b>'
+      el.querySelector('b')!.textContent = number(o.qty)
+    })
+    get('.queue .at').textContent = number(open.price)
+    get('.queue .count').textContent = t.orders(level?.orders ?? 0)
+  }
+
+  // ---- the visitor's orders
+
+  const told = new Map<number, string>()
+  const status = get('.status')
+
+  function drawMine(f: Frame): void {
+    const done = f.mine.filter((o) => o.state !== RESTING).slice(-KEEP)
+    const shown = f.mine.filter((o) => o.state === RESTING || done.includes(o))
+    const here = new Set(shown.map((o) => String(o.id)))
+    for (const li of [...mine.children] as HTMLElement[])
+      if (!here.has(li.dataset.id!)) li.remove()
+    get('.hint').hidden = shown.length > 0
+    for (const o of shown) {
+      let li = mine.querySelector<HTMLElement>(`[data-id="${o.id}"]`)
+      if (!li) {
+        li = document.createElement('li')
+        li.dataset.id = String(o.id)
+        li.innerHTML = `<button type="button" class="pick"><b></b><span></span></button><button type="button" class="cancel"></button>`
+        li.querySelector('b')!.textContent = asked(lang, o)
+        const cancel = li.querySelector('.cancel')!
+        cancel.textContent = t.cancel
+        cancel.setAttribute('aria-label', `${t.cancel}: ${asked(lang, o)}`)
+        mine.prepend(li)
+      }
+      const says = answered(lang, o)
+      const span = li.querySelector('.pick span')!
+      if (span.textContent !== says) span.textContent = says
+      li.classList.toggle('done', o.state !== RESTING)
+      li.classList.toggle('open', o.id === open.id)
+      li.querySelector<HTMLButtonElement>('.cancel')!.disabled =
+        o.state !== RESTING
+      // Said aloud when something happened to the order, not at each step up.
+      const event = `${o.state} ${o.done}`
+      if (told.get(o.id) !== event) {
+        told.set(o.id, event)
+        if (!down) status.textContent = `${asked(lang, o)}: ${says}`
+      }
+    }
+  }
+
+  // ---- frames
+
+  function draw(f: Frame, still = false): void {
+    const now = performance.now()
+    choose(f, now)
+    drawRows(f, still)
+    drawQueue(f)
+    drawTape(f)
+    drawMine(f)
+    get('.commands').textContent = t.commands(number(f.commands))
+  }
+
+  function drawWave(f: Frame): void {
+    wave.add(f.log)
+    get('.wave .all').setAttribute('d', wave.path(false))
+    get('.wave .own').setAttribute('d', wave.path(true))
+  }
+
+  function receive(data: Int32Array, rebuilding: boolean): void {
+    const f = readFrame(data)
+    if (rebuilding && !f.commands && last)
+      before.textContent = spaced(last.hash)
+    if (f.log.length) drawWave(f)
+    veil.style.setProperty(
+      '--reach',
+      String(rebuilding || down ? wave.reach(f.commands) : 1),
+    )
+    last = f
+    if (holding) held = f
+    else draw(f, rebuilding)
+  }
+
+  const spaced = (hash: string) => hash.replace(/(.{4})(?!$)/g, '$1 ')
+
+  worker.onmessage = ({ data: m }: MessageEvent<FromWorker>) => {
+    switch (m.type) {
+      case 'ready':
+        module = m.module
+        root.classList.add('ready')
+        update()
+        if (first) act(first)
+        return
+      case 'frame':
+        return receive(m.data, m.rebuilding)
+      case 'full':
+        full = true
+        return update()
+      case 'recovered':
+        down = false
+        root.classList.remove('down')
+        veil.style.setProperty('--reach', '1')
+        after.textContent = m.same ? spaced(last!.hash) : '?'
+        verdict.textContent = m.same
+          ? t.same(number(m.commands), precise(m.ms))
+          : t.different
+        plugButton.removeAttribute('aria-disabled')
+        return update()
+    }
+  }
+  worker.onerror = (event) => {
+    event.preventDefault()
+    worker.terminate()
+    parts.failed(event.message)
+  }
+
+  // ---- what the visitor does
+
+  const ticket = get<HTMLFormElement>('.ticket')
+  const picked = (name: string) => Number(new FormData(ticket).get(name))
+
+  function act(target: Element): void {
+    const row = target.closest<HTMLElement>('.row')
+    if (row) return place(Number(row.dataset.price))
+    if (target.closest('.market')) return place(0)
+    if (target.closest('.plug button')) return pull()
+    if (target.closest('.million button')) return send()
+    const li = target.closest<HTMLElement>('.mine li')
+    if (!li || !last) return
+    const order = last.mine.find((o) => o.id === Number(li.dataset.id))
+    if (!order) return
+    if (target.closest('.cancel')) tell({ type: 'cancel', id: order.id })
+    else if (order.state === RESTING) {
+      follow(order)
+      draw(last)
+    }
+  }
+
+  function place(price: number): void {
+    if (down || full) return
+    const side = picked('side')
+    // The queue opens on the new order as soon as the book has it.
+    open = { side, price: price || open.price, id: 0, until: 0 }
+    tell({ type: 'place', side, price, qty: picked('qty') })
+  }
+
+  function pull(): void {
+    if (down) return
+    down = true
+    root.classList.add('down')
+    plugButton.setAttribute('aria-disabled', 'true')
+    after.textContent = ''
+    verdict.textContent = t.gone
+    tell({ type: 'crash' })
+    const slow = !reduce.matches
+    setTimeout(
+      () => {
+        if (slow) verdict.textContent = t.replaying
+        tell({ type: 'recover', slow })
+      },
+      slow ? EMPTY : 0,
+    )
+  }
+
+  let sending = false
+
+  /** A million orders go through a book in a worker of its own, whose memory ends with it. */
+  function send(): void {
+    if (sending || !module) return
+    sending = true
+    sendButton.setAttribute('aria-disabled', 'true')
+    const [big, small] = result.children as HTMLCollectionOf<HTMLElement>
+    const second = parts.worker()
+    second.onmessage = ({ data: m }: MessageEvent<FromWorker>) => {
+      if (m.type === 'ready')
+        second.postMessage({ type: 'send' } satisfies ToWorker)
+      if (m.type === 'sending') {
+        result.style.setProperty('--sent', String(m.orders / 1_000_000))
+        big.textContent = number(m.orders)
+        small.textContent = ''
+      }
+      if (m.type === 'sent') {
+        second.terminate()
+        sending = false
+        sendButton.removeAttribute('aria-disabled')
+        big.textContent = t.seconds(precise(m.ms / 1000))
+        small.textContent = t.sent(number(m.trades))
+      }
+    }
+    second.postMessage({
+      type: 'load',
+      loader: parts.loader,
+      wasm: module,
+    } satisfies ToWorker)
+  }
+
+  root.addEventListener('click', (event) => {
+    const target = event.target as Element
+    if (target.closest('.run')) {
+      if (reduce.matches) tell({ type: 'step', n: 10 })
+      else {
+        paused = !paused
+        update()
+      }
+    } else act(target)
+  })
+  ticket.addEventListener('submit', (event) => event.preventDefault())
+  ticket.addEventListener('change', () => {
+    if (open.id || !last) return
+    open = { side: picked('side'), price: 0, id: 0, until: 0 }
+    draw(last)
+  })
+
+  // The rows stand still under a finger or a pressed button, so that the
+  // price pressed is the price ordered.
+  ladder.addEventListener('pointerdown', () => (holding = true))
+  for (const end of ['pointerup', 'pointercancel'])
+    addEventListener(end, () =>
+      setTimeout(() => {
+        holding = false
+        if (held) draw(held)
+        held = undefined
+      }),
+    )
+
+  // ---- when it runs
+
+  function update(): void {
+    const still = reduce.matches
+    const on = !paused && !still && !full
+    tell({
+      type: 'run',
+      on: on && inView && document.visibilityState === 'visible',
+    })
+    const label = full ? t.over : still ? t.step : on ? t.pause : t.start
+    runButton.querySelector('span')!.textContent = label
+    runButton.dataset.state = on ? 'on' : 'off'
+    runButton.disabled = full
+  }
+
+  const seen = new Set<Element>([root])
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries)
+      if (entry.isIntersecting) seen.add(entry.target)
+      else seen.delete(entry.target)
+    inView = seen.size > 0
+    if (module) update()
+  })
+  for (const part of root.children) observer.observe(part)
+  seen.clear()
+  document.addEventListener('visibilitychange', () => module && update())
+  reduce.addEventListener('change', () => module && update())
+
+  const bytes = parts.wasm instanceof ArrayBuffer ? [parts.wasm] : []
+  tell({ type: 'load', loader: parts.loader, wasm: parts.wasm }, bytes)
+  runButton.querySelector('span')!.textContent = t.loading
+}

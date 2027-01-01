@@ -7,6 +7,7 @@ import { publishedArticles, reportOf, reportsOf } from '../lib/articles'
 import { t, toLang } from '../lib/i18n'
 import Demo from './Demo.astro'
 import DemoPreload from './DemoPreload.astro'
+import LiveBook from './LiveBook.astro'
 import RepoLink from './RepoLink.astro'
 import Tags from './Tags.astro'
 import Text from './Text.astro'
@@ -67,9 +68,15 @@ const labels = Object.fromEntries(
         </div>
       </header>
 
-      <div class="demo rise" style="--rise: 3">
-        <Demo demo={p.demo} {lang} part="first" />
-      </div>
+      {Astro.props.project.id === 'matching-engine' ? (
+        <LiveBook {lang}>
+          <Demo demo={p.demo} {lang} part="first" />
+        </LiveBook>
+      ) : (
+        <div class="demo rise" style="--rise: 3">
+          <Demo demo={p.demo} {lang} part="first" />
+        </div>
+      )}
     </div>
 
     {hasRest && (

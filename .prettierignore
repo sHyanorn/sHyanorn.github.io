@@ -6,3 +6,6 @@ package-lock.json
 *.mdx
 # Written by scripts/site-image.ts.
 scripts/site-image.json
+# Written by scripts/build-wasm.sh and by wasm/book.
+public/wasm/
+src/live/opening.json
