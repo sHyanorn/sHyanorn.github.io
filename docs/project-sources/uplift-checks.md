@@ -4,16 +4,20 @@ Content: `src/content/projects/uplift-checks.json`. Figures: `scripts/figures.ts
 
 All paths are in github.com/sHyanorn/uplift-checks at commit 3c19af2 (3c19af236b7c5503b58604db98e51c8e945b3398). README, RES, PRE, AMD and DEC are `README.md`, `ranking/RESULTS.md`, `ranking/PREREGISTRATION.md`, `ranking/AMENDMENTS.md` and `DECISIONS.md`; EPRE and EREADME are `efin/PREREGISTRATION.md` and `efin/README.md`; CMP is `compare/README.md`; `:n` is a line number. Rows marked "at cee5436:" are at commit cee5436 (cee543608ce7a84357d106cfc7dfcf8bd93b02fb), where README, the `ranking/` files and DEC hold the lines named and ERES is `efin/RESULTS.md`; between 3c19af2 and cee5436 only README.md, DECISIONS.md (D010 appended) and files under `efin/` changed. Values are as RESULTS prints them, three significant figures; the JSON files in `ranking/results/` hold the unrounded ones.
 
+Rows whose source starts with "at c94c9ba:" are at commit c94c9ba322d0eaa92635e988ee54e78fe4ce3fbd (uplift-compare 0.5.0).
+
 | Number or claim | Source | Value |
 | --- | --- | --- |
-| Summary: a pre-registered study of how uplift models are compared, on Criteo Uplift v2.1, Lazada and Hillstrom with randomised test sets | README:3; PRE:1, 5 | |
-| Summary, Problem 2: nine models; tuned by validation R-loss; fourteen versions of Qini, uplift and RATE; simultaneous intervals over half-samples for the eight own versions (V2*, V3, V4, V5, V6, V9, V10, V11) | README:39-41; PRE:8, 101-120, 138-146, 171 | 9, 14, 8 |
-| Summary: the separating intervals are the simultaneous ones; the summary no longer names the eight versions or the half-samples, which Problem 2 and the metrics note keep | README:54; PRE:140-146 | |
-| Summary, Metric 1: Criteo `visit`, 4,195,534 test rows, 10 of 36 pairs separated, "mixed"; Lazada and Hillstrom none | README:5, 25, 28; RES:10, 64-65 | 10, 0, 0 |
+| Summary: what the tool does; the study of nine models on three datasets; 4.2 million test rows tell 10 of 36 pairs apart, the two smaller datasets none | at c94c9ba: README:3, 5, 34 | 10 of 36 |
+| Metric 1: 10 of 36 on Criteo's 4,195,534 rows, none on Lazada's 181,669 and Hillstrom's 25,775 | at c94c9ba: README:38-39 | 10 of 36 |
+| Metric 2: no deep model shown to beat the best simpler one, of three, on each dataset | at c94c9ba: README:40, 43 | 0 of 3 |
+| Metric 3, Problem 4: EFIN's gain with its authors' code 0.0125 (0.00495 to 0.0201), with ours 0.00284 (−0.00341 to 0.00909), published 0.0202 and 0.0167; the labels; ours ranks 0.0390 below the authors' | at c94c9ba: README:59-62, 64, 66, 68 | as listed |
+| Metric 4: on Lazada a test of the published size would miss 84 of 85 differences from two papers more than one time in five | at c94c9ba: README:44, 47 | 84 of 85 |
+| Metrics note: when two models are told apart; the intervals hold for all pairs at once; R-loss against Qini | at c94c9ba: README:49, 83 |  |
+| Problem 1: what `uplift-compare` reads and says | at c94c9ba: README:3, 15-26, 30 |  |
+| Problem 3: the T-learner worse than each of the other eight, the causal forest below DESCN and EFIN; three pairs in the opposite order under a fifth version; 25 of 78 and 78 of 78 | at c94c9ba: README:42, 45, 47 | as listed |
 | Metric 1, Rule H2: under V6 or V11, RATE with Qini (QINI) or AUTOC weights, in a family of 72 | RES:59-61; PRE:113, 118, 193-194 | 72 |
 | Summary, figure 2: each deep model, as implemented here, "undecided" against the best non-deep one on all three | README:5, 29; RES:125 | |
-| Summary, Metric 3, figure 1: EFIN's published gain 0.0167 over a neural T-learner, ours 0.00284 over our LightGBM T-learner; they differ by more than both test sets' sampling error allows, "published gain contradicted"; z 3.20, critical value 2.72; the label does not say which is right | README:5, 30; RES:130, 133; PRE:202-203, 209-210, 297 | 0.0167, 0.00284, 3.20, 2.72 |
-| Summary: a second registration ran EFIN from its authors' code on other Criteo rows (outside the first study's test set); its gain over a neural T-learner, 0.0125, is "published gain reproduced" against 0.0202 and 0.0167; the largest piece of the gap between 0.0167 and 0.00284 is the implementation of EFIN | at cee5436: README:7, 38, 42, 47; ERES:26, 32-33, 56 | 0.0125, 0.0202, 0.0167 |
 | Tags: Python / Uplift modelling / Pre-registration / LightGBM / PyTorch | README:39, 45; ranking/pyproject.toml; PRE:1 | |
 | Figure 1: published gains 0.0167 (Criteo EFIN), 0.0010 (Criteo TARNet), 0.0021 (Lazada DESCN), Table 4 of Liu et al. (2024); ours with simultaneous intervals; labels | RES:91, 93, 107, 129-131; PRE:203 | as drawn |
 | Figure 1 caption: three positive gains; all five seed values below 0.0167; Liu et al. used a neural T-learner | PRE:203, 209, 297; RES:130, 135 | 0.00284, 0.00161, 0.00258, 0.000402, 0.00333 |
@@ -26,27 +30,20 @@ All paths are in github.com/sHyanorn/uplift-checks at commit 3c19af2 (3c19af236b
 | Figure 3: percentages | 25/78, 0/11, 2/3, 78/78, 6/7 from RES:156-160, divided here and rounded to one decimal | 32.1, 0, 66.7, 100, 85.7 |
 | Figure 3: the rule's line at 50% | PRE:228 (`s_L > 0.5`) | 50 |
 | Figure 3 caption: the detectable difference at the paper's test size, the median over our 36 pairs scaled to that size; more than half; Liu et al. 2024 on Criteo at 10% of all rows, the largest plausible | PRE:217-228 | |
-| Metric 4: Liu et al. (2024) Table 4 on Lazada, `MDD_L` 0.0266; 80% power | RES:159; PRE:146, 231 | 0.0266 |
-| Metric 2, Problem 3: three pairs on Criteo separated by V2*, V3, V4 and V9, four versions of the Qini and uplift statistics, and reversed by V6's point value; H1a "a separated pair reversed"; V2* is scikit-uplift's Qini, V6 RATE with Qini weights | RES:36, 55; README:27; CMP:65; PRE:108-118, 124 | 3 |
-| Problem 3: on Lazada and Hillstrom no pair separated under any H1a version, so no statement of agreement | RES:26-32, 36, 41; README:34 | |
 | Words inside the figures: "Gain in Qini over a T-learner: published and ours" / "published, Liu et al. 2024" / "ours, seed 0 and 95% interval" / row labels "<dataset>, <model>, published" and "<dataset>, <model>, ours" / "contradicted" / "not tested at this size" / "model minus T-learner, Qini as scikit-uplift computes it" / "Deep model minus the best non-deep one, as implemented here" / "value at seed 0, simultaneous 95% interval" / "Criteo (visit), against the X-learner" / "Lazada, against the DR-learner" / "Hillstrom, against the DR-learner" / "difference in Qini, scikit-uplift" / "Published gaps below the detectable difference" / "Liu et al. 2024, Criteo", "Liu et al. 2023", "Singh 2026", "Liu et al. 2024, Lazada", "Zhong et al. 2022" / "share of gaps below the detectable difference, %" | as the rows above; PRE:108-109 (V2*, scikit-uplift's Qini), 217-223 (groups and papers); RES:12 (X on Criteo, DR on Lazada and Hillstrom) | |
 | Metrics note: each test set read once, after freezing and a dry run; Lazada and Hillstrom 2026-11-24, Criteo 2026-12-03 | README:21; RES:5, 13; PRE:91-93 | |
 | Metrics note: 2,000 half-sample replicates over groups of identical features; simultaneous over the family; separated when the interval excludes 0 and seeds 0 to 4 agree; 2.80 SE, two-sided 5%, 80% power | README:41; PRE:140-146 | 2,000, 2.80 |
 | Metrics note, Limit 1: tuned by validation R-loss, not by Qini as in the papers compared (L1 to L3: Liu et al. 2023 and 2024, Zhong et al. 2022) | README:5, 39; PRE:217-222, 291 | |
 | Metrics, report link: Results | RES:1 | |
-| Problem 1: Qini or uplift curve on a randomised test set; published comparisons differ in curve, normalisation, software and test size; most one number without an interval; Criteo T-learner QINI 0.1053 and Qini 0.3503, with different base learners and different definitions of the statistic | PRE:5 | 0.1053, 0.3503 |
 | Problem 2: the three questions; Q1 given the same predictions, do implementations and definitions rank the models alike | PRE:7-9; README:13-15 | |
 | Problem 2: propositions numbered H1 to H7, sections §1 to §16 | PRE:173, 191, 200, 212, 235, 242, 251; section headings PRE:3-308 | |
 | Problem 2: the models, LightGBM learners, EconML causal forest, TARNet, DESCN, EFIN in PyTorch from the papers' descriptions | README:39; PRE:8, 292 | |
 | Problem 2: registration fixed the questions, data, models, statistics and decision rules before any model was evaluated | README:3 | |
 | Problem 3: H2 10 of 36 "mixed", none on Lazada and Hillstrom | README:28; RES:64-65 | |
 | Problem 3: H3 "undecided" for all three on all three datasets; R* the non-deep model with smallest validation R-loss | README:29, 34; RES:125; PRE:167 | |
-| Problem 3: H4 counts | README:31; RES:156-160, 162 | |
-| Problem 3: H5, value under a budget, AIPW label with marginal intervals; only T labelled different from R*, "lower" on Criteo at each of three budgets | README:32; RES:180, 188, 196; PRE:237-238 | |
 | Problem 4: second registration committed before any of its fits; authors' released code; Criteo rows outside the first study's test set; a neural T-learner (B), this study's EFIN at the authors' configuration (C) and its LightGBM T-learner (D) | at cee5436: README:7, 38; ERES:5 | |
 | Problem 4: 1,780,707 test rows, read once, on 2026-12-08 | at cee5436: README:38; ERES:9, 13 | 1,780,707 |
 | Problem 4: EFIN's gain over the neural T-learner 0.0125, simultaneous 95% interval 0.00495 to 0.0201; "published gain reproduced" against 0.0202 (published with that code) and 0.0167 | at cee5436: README:7, 42, 47; ERES:22, 26, 32-33 | 0.0125, 0.00495, 0.0201, 0.0202, 0.0167 |
-| Problem 4: of the gap between 0.0167 and 0.00284, the largest piece is the implementation of EFIN, A − C 0.0390 (0.0314 to 0.0466); the comparator piece D − B −0.0240, the neural T-learner ranking above the LightGBM one; C − D "undecided", as EFIN − T in the first study | at cee5436: README:43-45, 47; ERES:41-45, 51-56 | 0.0390, 0.0314, 0.0466, −0.0240 |
 | Architecture: `data.py` downloads, SHA-256, stop checks; `roles.py` roles from features, identical features share one | ranking/src/uplift_ranking/data.py:1-3; roles.py:1-3; PRE:48 | |
 | Architecture: `learners.py`, `forest.py`, `deep.py`; `tuning.py` 20 configurations with a fixed seed, selection by validation R-loss from committed trial records | README:39; ranking/src/uplift_ranking/learners.py:1, forest.py:1, deep.py:1, tuning.py:1-3; PRE:276-278 | 20 |
 | Architecture: `run.py` final fits at seeds 0 to 4, manifest, dry run; read entry committed, then the test rows once | ranking/src/uplift_ranking/run.py:1-3; PRE:267-269, 275, 279 | |
