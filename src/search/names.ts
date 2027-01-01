@@ -40,7 +40,12 @@ export class Names {
     lens: Lens,
   ): void {
     this.#box.replaceChildren()
-    const taken = view.boxes.map(([l, t, r, b]) => [l, t, r, b])
+    const taken = view.boxes.map(([l, t, r, b]) => [
+      l - 14,
+      t - 14,
+      r + 14,
+      b + 14,
+    ])
     this.#labels = []
     const points = rows.map((row) =>
       place(view, lens, places[2 * row], places[2 * row + 1]),
@@ -94,6 +99,7 @@ export class Names {
         }
       element.remove()
     })
+    this.follow(places, view, lens)
   }
 
   /** Keeps each name beside its word as the lens moves. */

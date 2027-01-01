@@ -34,7 +34,7 @@ export interface Sources {
 const TRAIL = 520
 const FADE = 620
 /** Shortest time between two trails, so that no point lights up three times a second. */
-const TRAIL_EVERY = 440
+const TRAIL_EVERY = 360
 /** How far the pointer moves before its place gets a trail of its own, in px. */
 const TRAIL_MOVE = 10
 /** Time constant of the query following the pointer, in milliseconds. */
@@ -55,7 +55,7 @@ const LENS = {
 
 /** How each version's rows are searched; the words bring their graph along. */
 const GRAPH = {
-  points: { dim: 2, ef: 16, unit: false, m: 8, efConstruction: 60 },
+  points: { dim: 2, ef: 24, unit: false, m: 8, efConstruction: 60 },
   words: { dim: DIMENSIONS, ef: 24, unit: true, m: 0, efConstruction: 0 },
 }
 
@@ -78,6 +78,9 @@ function byHand(): boolean {
   )
 }
 
+/** Lets the page breathe between two pieces of set-up, so that neither lengthens the other's task. */
+const rested = () => new Promise((resolve) => setTimeout(resolve))
+
 export async function mountSearch(
   hero: HTMLElement,
   backdrop: HTMLElement,
@@ -99,7 +102,11 @@ export async function mountSearch(
   let words: string[] = []
   const count = places.length / 2
 
+  /** The open part of the field, where the query wanders. */
+  let room: Box = [0, 0, 0, 0]
+  await rested()
   let view = measure()
+  await rested()
   let resting = rest()
 
   const lens: Lens = { x: 0, y: 0, radius: 0, power: 0 }
@@ -152,13 +159,20 @@ export async function mountSearch(
       }
       boxes.push(...lines.values())
     }
-    const areas =
-      hero.querySelector('.areas')!.getBoundingClientRect().top - top
-    const foot = Math.min(areas - 16, height)
+    const edge = (selector: string, side: 'top' | 'bottom') =>
+      hero.querySelector(selector)!.getBoundingClientRect()[side] - top
+    // The field ends at the three numbers, or on a phone at the readout.
+    const foot = Math.min(
+      tall() ? edge('.readout', 'top') : edge('.areas', 'top') - 16,
+      height,
+    )
+    room = tall()
+      ? [60, edge('.lede', 'bottom') + 70, width - 60, foot - 90]
+      : [width * 0.56, 120, width - 100, foot - 130]
     const flat = { width, height, scale: 1, dx: 0, dy: 0 }
     return {
       ...(shares ? flat : fit(width, height, PLANE, 0.66)),
-      foot: [foot - 110, foot],
+      foot: [foot - (tall() ? 60 : 110), foot],
       boxes,
     }
   }
@@ -166,7 +180,7 @@ export async function mountSearch(
   /** The resting points: made once, sizes and opacities uneven but fixed. */
   function rest(): Float32Array<ArrayBuffer> {
     shares?.forEach((share, i) => {
-      places[i] = share * (i % 2 ? view.foot[1] - 20 : view.width)
+      places[i] = share * (i % 2 ? view.foot[1] : view.width)
     })
     const next = random(9)
     const out = new Float32Array(DOT * count)
@@ -210,11 +224,16 @@ export async function mountSearch(
     canvas.classList.add('ready')
   }
 
+  /** The still picture again, if that is what shows: a lost WebGL canvas shows nothing. */
+  function repaint(): void {
+    if (canvas.classList.contains('ready')) still()
+  }
+
   function colors(): void {
     renderer!.setColors(restColor(), color('--color-accent'))
   }
 
-  /** A renderer on a canvas of its own, or null without WebGL2. */
+  /** A renderer on a canvas of its own, or null without a working WebGL2. */
   function open(): { software: boolean } | null {
     const next = canvas.cloneNode() as HTMLCanvasElement
     next.className = ''
@@ -227,7 +246,12 @@ export async function mountSearch(
     if (!gl) return null
     const software = isSoftware(gl)
     if (software && !started) return { software }
-    renderer = new Renderer(gl)
+    try {
+      renderer = new Renderer(gl)
+    } catch {
+      // The shaders failed to compile or link.
+      return null
+    }
     const was = canvas
     canvas = next
     was.after(next)
@@ -235,8 +259,9 @@ export async function mountSearch(
     renderer.setView(view, ratio())
     colors()
     draw()
-    // The same picture takes over from the still one.
-    if (was.classList.contains('ready')) next.classList.add('ready', 'swap')
+    // The same picture takes over from the still one, or fades in.
+    const shown = was.classList.contains('ready')
+    next.style.transition = shown ? 'none' : ''
     requestAnimationFrame(() => {
       next.classList.add('ready')
       was.remove()
@@ -259,6 +284,21 @@ export async function mountSearch(
       return
     }
     readout.building()
+    try {
+      engine = await load()
+    } catch {
+      // A blocked worker or a broken download leaves the still picture.
+      readout.hide()
+      return
+    }
+    hero.classList.add('live')
+    readout.ready(engine.version)
+    refit()
+    awake = true
+    begin()
+  }
+
+  async function load(): Promise<Engine> {
     let data: Pick<Start, 'rows' | 'graph'>
     if (shares) {
       const { names, ...vectors } = await wordVectors()
@@ -267,16 +307,11 @@ export async function mountSearch(
     } else
       data = { rows: places.slice() as Float32Array<ArrayBuffer>, graph: null }
     const { worker, ...files } = sources
-    engine = await startEngine(worker(), {
+    return startEngine(worker(), {
       ...files,
       ...GRAPH[mode],
       ...data,
     })
-    hero.classList.add('live')
-    readout.ready(engine.version)
-    refit()
-    awake = true
-    begin()
   }
 
   /** The first query, in the open part of the field. */
@@ -290,33 +325,26 @@ export async function mountSearch(
 
   /** The wandering query's place, `t` from 0 to 1. */
   function path(t: number): { x: number; y: number } {
-    const wide = view.width > view.height
-    const top = Math.max(...view.boxes.slice(5).map((b) => b[3]), 0)
-    const turn = wander.round * 2.1
-    return wide
-      ? {
-          x: view.width * (0.72 + 0.16 * Math.sin(turn + 2.2 * t)),
-          y: view.foot[0] * (0.46 + 0.24 * Math.cos(1.3 * turn + 2.9 * t)),
-        }
-      : {
-          x: view.width * (0.5 + 0.28 * Math.sin(turn + 2.6 * t)),
-          y:
-            (view.boxes[6]?.[3] ?? 0) +
-            (top - (view.boxes[6]?.[3] ?? 0)) * (0.45 + 0.12 * Math.cos(3 * t)),
-        }
+    const [left, top, right, bottom] = room
+    const turn = 0.9 + 2.1 * wander.round + 2.4 * t
+    return {
+      x: (left + right) / 2 + ((right - left) / 2) * Math.sin(turn),
+      y: (top + bottom) / 2 + ((bottom - top) / 2) * Math.cos(1.4 * turn),
+    }
   }
 
   function wandering(now: number): boolean {
     if (!awake || reduced.matches || wander.round >= ROUNDS) return false
     const t = now - wander.from
-    if (t < 0) return true
+    if (t < 0) return false
     if (t < WANDER) {
       const s = t / WANDER
       Object.assign(target, path(s * s * (3 - 2 * s)))
       return true
     }
     wander = { from: now + REST, round: wander.round + 1 }
-    return wander.round < ROUNDS
+    setTimeout(run, REST)
+    return false
   }
 
   function run(): void {
@@ -360,9 +388,12 @@ export async function mountSearch(
     const at = mode === 'points' ? { x: lens.x, y: lens.y } : word()
     const far = (from: { x: number; y: number }, limit: number) =>
       !(Math.hypot(at.x - from.x, at.y - from.y) <= limit)
-    const trail = far(trailed, mode === 'points' ? TRAIL_MOVE : 0)
+    // At rest the last trail is for the very place that the ten belong to.
+    const near = settled() ? 0.5 : TRAIL_MOVE
+    const trail = far(trailed, mode === 'points' ? near : 0)
     const due = trail && now - lastTrail >= TRAIL_EVERY
-    const fresh = far(asked, 0.2)
+    // Names that changed with every move would flicker; they come with a trail.
+    const fresh = mode === 'points' && far(asked, 0.2)
     if (!engine.busy && (due || fresh)) {
       const jump = far(asked, mode === 'points' ? 160 : 0)
       asked = at
@@ -520,7 +551,7 @@ export async function mountSearch(
     }
     view = measure()
     resting = rest()
-    if (!renderer) return canvas.classList.contains('ready') ? still() : void 0
+    if (!renderer) return repaint()
     renderer.setPoints(resting)
     renderer.setView(view, ratio())
     asked = { x: NaN, y: NaN }
@@ -529,9 +560,12 @@ export async function mountSearch(
     run()
   }
 
-  new ResizeObserver(() => void refit()).observe(backdrop)
+  new ResizeObserver(() => {
+    const { clientWidth, clientHeight } = backdrop
+    if (clientWidth !== view.width || clientHeight !== view.height) void refit()
+  }).observe(backdrop)
   dark.addEventListener('change', () => {
-    if (!renderer) return still()
+    if (!renderer) return repaint()
     colors()
     draw()
   })
@@ -572,10 +606,13 @@ export async function mountSearch(
     )
   }
 
-  const opened = byHand() ? null : open()
-  if (renderer && !opened?.software) await start()
-  else {
-    still()
-    readout.offer()
+  if (!byHand()) {
+    const opened = open()
+    // Without WebGL2 the gradients stay alone (D015).
+    if (!opened) return canvas.remove()
+    if (!opened.software) return start()
   }
+  await rested()
+  still()
+  readout.offer()
 }

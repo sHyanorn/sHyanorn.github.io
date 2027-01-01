@@ -9,6 +9,7 @@ uniform vec3 u_lit;
 out vec4 v_color;
 out float v_across;
 out float v_half;
+out vec2 v_at;
 
 #include plane
 
@@ -22,7 +23,7 @@ void main() {
   v_half = 0.5 * a_width;
   v_across = side * (v_half + 1.0);
   vec2 p = mix(from, to, along) + normal * v_across;
-  float alpha = mix(a_alpha.x, a_alpha.y, along) * shown(p);
-  v_color = vec4(u_lit, 1.0) * alpha;
+  v_color = vec4(u_lit, 1.0) * mix(a_alpha.x, a_alpha.y, along);
+  v_at = p;
   gl_Position = clip(p);
 }
