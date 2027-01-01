@@ -13,7 +13,7 @@ All paths are in github.com/sHyanorn/backtest-lab at commit 883c7ab, except the 
 | Formulas written in the methods document before implementation | docs/SPEC.md:69 |
 | SPY only; stocks chosen because they exist today; in the searches cash earns nothing and shorts pay no borrow fee, by default the engine now charges shorts 25 bps a year; latest revised macro vintage | README.md:88-90; 8e984fa: README.md:142, 175, 176; docs/DECISIONS.md:409, 412 (D056) |
 | Momentum search simplified: no volatility scaling, excess returns or monthly rebalancing of the original | README.md:9 |
-| Passing the checks: selected Sharpe ratio above zero and unlikely a product of the search; timing ability not tested; no check tests beating buy and hold, shown as descriptive figures outside the verdict | README.md:24 |
+| Passing the checks: selected Sharpe ratio above zero and unlikely a product of the search; timing ability not tested; no check tests beating buy and hold, which `backtest-lab report` answers with p-values apart from the verdict | README.md:24; fad95a2 (0.3.0): README.md:35, 46, 167 |
 | Demo: three images of the dashboard built from `web/` at 024e743, the first two views also served at shyanorn.github.io/backtest-lab (README.md:5) | docs/images/dashboard.png (from the README, README.md:17); the random-signal Checks section and the moving-average Post hoc section captured at 1200 px wide, scale 1.5, light theme, as web/scripts/screenshot.mjs does |
 | Random control: six checks fail, PBO 0.299 and PSR borderline | docs/DEMO.md:13-24 |
 | Moving average borderline overall, DSR 0.945 against 0.95 | README.md:13; docs/DEMO.md:11, 21 |
