@@ -226,7 +226,7 @@
 
 ## D026 Points, not words
 - Date: 2027-01-01
-- Decision: the field holds points. A second version, whose points were 5,445 English words searched by 128 values each, was built and shown beside it, and stays in the history at 8c82ebe with the script that made its data
+- Decision: the field holds points. A second version, whose points were 5,445 English words searched by 128 values each, was built and shown beside it, and stays in the history at 6a4dead with the script that made its data
 - Rationale: on the plane a search visibly closes in on the pointer, and it looks at 0.4% of the points. In the word version it looked at about 6% of the words, lit all over the field, so no way could be seen, and the page fetched 530 kB more
 - Alternatives: the words as a demo on vecindex's own page, where near in meaning is the point
 
