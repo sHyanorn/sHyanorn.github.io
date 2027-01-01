@@ -70,6 +70,7 @@ At 1440×900 ([D019](docs/DECISIONS.md)).
 
 - Home: a headline, a one-sentence introduction and the three areas of the work over the WebGL2 background (CSS gradients on touch screens), then the projects as picture cards and the earlier projects as text entries ([D015](docs/DECISIONS.md), [D017](docs/DECISIONS.md), [D020](docs/DECISIONS.md), [D022](docs/DECISIONS.md)).
 - `/projects/<slug>/`: one page per project, from `src/content/projects/<slug>.json` ([D012](docs/DECISIONS.md), [D013](docs/DECISIONS.md)). Each project's numbers are traced to its repository in `docs/project-sources/<slug>.md`.
+- On matching-engine's page, its matching core itself, compiled from Go to WebAssembly in `wasm/book/` and run in a worker: a visitor trades with made-up traders, pulls the plug and watches the log rebuild the same book ([D028](docs/DECISIONS.md) to [D030](docs/DECISIONS.md)). Its film stands there where the core cannot run.
 - `/articles/` and `/articles/<slug>/`: articles about the projects, in MDX, each labelled a note or a paper, and the full-text feed at `/rss.xml` ([D005](docs/DECISIONS.md), [D016](docs/DECISIONS.md), [D022](docs/DECISIONS.md)).
 - `/about/`: the three areas with what each project built and measured, the earlier projects, and the tools, from `src/content/site/about.json` ([D017](docs/DECISIONS.md)). Each statement is traced in `docs/project-sources/about.md`.
 
@@ -77,15 +78,17 @@ Every page but the 404 page also exists in Chinese under `/zh/` ([D011](docs/DEC
 
 ## Run it
 
-Requires Node.js 22.23.4 or later.
+Requires Node.js 22.23.4 or later, and Go 1.27.5 for the programs in the browser.
 
 ```bash
 npm install
+npm run wasm                           # Go to WebAssembly, in public/wasm/; the build needs it
 npm run dev                            # http://localhost:4321
 npm run build && npm run preview
 npm test                               # unit tests
+npm run wasm:check                     # go vet and go test in every module under wasm/
 npm run lint && npm run typecheck && npm run format:check
-npm run budget                         # JS each page loads, gzipped; limit 150 kB
+npm run budget                         # JS each page loads, gzipped; limit 150 kB, and 850 kB a program
 npm run e2e                            # axe, overflow, links and keyboard, on the built site
 npm run screenshots && npm run audit   # screenshots, then the overflow and axe table
 node scripts/copy-export.ts <project>…  # a project's text, one file per language, in artifacts/

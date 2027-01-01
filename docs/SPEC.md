@@ -16,7 +16,7 @@ Aaron's personal website: a restrained design, an animated background written in
 Fixed structure:
 
 1. Summary and tags
-2. Demo: live link, GIF or video; a GIF or screenshots when the project has no public demo
+2. Demo: live link, GIF or video; a GIF or screenshots when the project has no public demo; on matching-engine's page its own matching core, running in the browser, with the video where it cannot run (D028)
 3. Key metrics (e.g. matching throughput, test coverage)
 4. Problem and goals
 5. Architecture diagram
@@ -41,6 +41,7 @@ Fixed structure:
 - Astro + TypeScript with static output (D003); no UI framework: the GLSL background is a TypeScript module and the language toggle is a plain link
 - Articles in MDX, rendered at build time (D005): Shiki highlighting with light and dark themes through CSS variables; math through remark-math and rehype-katex, only in articles marked `math: true`, which alone load the KaTeX stylesheet; reading time counted at 230 words per minute. Articles add no client JS
 - Raw WebGL2, with shaders in `src/gl/shaders/*.glsl`
+- Go programs for the browser: one module each under `wasm/`, with a pinned, published version of the library it shows, built by `npm run wasm` into `public/wasm/` and run in a worker after the first paint (D028)
 - Diagrams are SVG, rendered at build time or drawn by hand; Mermaid never runs in the browser, since its runtime alone exceeds the JS budget
 - English and Chinese: English at the site root and Chinese under `/zh/`. The toggle links to the same page in the other language, and every page declares both versions with `hreflang`. Article bodies stay in English (see Articles). Project content files hold both languages for every field a page shows
 - Deploy to GitHub Pages or Vercel, with a custom domain (optional)
