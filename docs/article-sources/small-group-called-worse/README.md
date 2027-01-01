@@ -43,6 +43,17 @@ A program that is stopped goes on from where it was. On four cores all of them t
 
 - **A rule.** Cut the larger group at random to the size of the small one, then take Welch's interval: on the same draws, in every cell.
 - **A gain.** 20% more treated buyers, with amounts drawn from those of the buyers, for Welch as it is, the cut and the permutation test: on the real amounts with 2% and 10% treated, and in the made-up shops. There the gains of 10% and a third were planned from the start.
+- **A correction.** The cap of the plan is at the 99th percentile of what each buyer spends in the 28 days, added up over their orders. The plan says "of the orders".
+
+Added on 2027-01-01 after a reader counted again, and pushed before the first run:
+
+- **A permutation test of Welch's t.** The permutation test so far compares the difference in means with that of 1,000 random splits. This one compares Welch's t with that of the same splits, in every cell in which the other one is counted. It takes the other one's place in the article if all three hold:
+  1. Nothing changed, 2% and 10% treated: each side is at most 3.5%, in every made-up cell and in the median over the 13 periods.
+  2. Same mean, other pattern, in the two cells of the article's second table (made up, 2% treated, 20,000 users with sigma 2 and 200,000 with sigma 1): worse and better are both lower than those of the other test.
+  3. 20% more buyers, in the two cells of that table (the median over the periods, 2% and 10% treated): the gain is seen in no more than 1 point fewer of the draws.
+
+  If one fails, the other test stays in the table, and both are reported.
+- **Nine of ten buyers stop.** The tenth spends ten times as much, so the mean stays. Counted in the shop with 2% treated, beside half of the buyers who stop while the others spend twice as much, for Welch as it is, the cut and both permutation tests.
 
 ## Made-up shops
 
