@@ -5,6 +5,7 @@
 package main
 
 import (
+	"slices"
 	"unsafe"
 
 	"github.com/sHyanorn/matching-engine/book"
@@ -24,6 +25,8 @@ const (
 	shown = 10
 
 	tapeLen = 8
+	// mineLen is how many of the visitor's orders are remembered. One that
+	// rests is never forgotten, however many they are.
 	mineLen = 24
 )
 
@@ -81,8 +84,7 @@ func (m *market) do(c book.Command) {
 	if c.Kind == book.CommandNewOrder {
 		m.nextID = c.OrderID + 1
 		if c.Owner == visitor {
-			if len(m.mine) == mineLen {
-				m.forget()
+			for len(m.mine) >= mineLen && m.forget() {
 			}
 			m.mine = append(m.mine, order{id: c.OrderID, side: c.Side, kind: c.Type, price: c.Price, qty: c.Qty})
 		}
@@ -109,17 +111,15 @@ func (m *market) send(c book.Command) bool {
 	return true
 }
 
-// forget drops the oldest of the visitor's orders that has left the book, or
-// the oldest of all.
-func (m *market) forget() {
-	at := 0
-	for i := range m.mine {
-		if m.mine[i].state != stateResting {
-			at = i
-			break
-		}
+// forget drops the oldest of the visitor's orders that has left the book, and
+// reports whether there was one.
+func (m *market) forget() bool {
+	at := slices.IndexFunc(m.mine, func(o order) bool { return o.state != stateResting })
+	if at < 0 {
+		return false
 	}
-	m.mine = append(m.mine[:at], m.mine[at+1:]...)
+	m.mine = slices.Delete(m.mine, at, at+1)
+	return true
 }
 
 func (m *market) own(id book.OrderID) *order {

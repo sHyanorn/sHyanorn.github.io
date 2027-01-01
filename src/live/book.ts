@@ -12,6 +12,7 @@ import {
   type Order,
   type Resting,
 } from './frame'
+import type { Press } from './start'
 import { answered, asked, number, precise, text } from './text'
 import { Wave } from './wave'
 import type { FromWorker, ToWorker } from './worker'
@@ -36,14 +37,13 @@ function scale(most: number, first: number): number {
 }
 
 /**
- * Starts the core; `pressed` is the button that asked for it, if one did, and
- * `failed` puts the film back when the core does not start.
+ * Starts the core and returns what answers a press. `failed` puts the film
+ * back when the core does not start, or breaks.
  */
 export function mount(
   root: HTMLElement,
   failed: (reason: unknown) => void,
-  pressed?: HTMLElement,
-) {
+): (press: Press) => void {
   const lang = root.dataset.lang as Lang
   const t = text[lang]
   const get = <T extends Element = HTMLElement>(selector: string) =>
@@ -180,6 +180,7 @@ export function mount(
         if (!row) {
           row = rows[0].cloneNode(true) as HTMLElement
           row.classList.remove('open', 'gone', 'holds-own')
+          row.ariaBusy = null
           row.dataset.price = String(price)
           row.querySelector('.price')!.textContent = number(price)
           row.querySelector('.bar')!.textContent = ''
@@ -327,14 +328,20 @@ export function mount(
   function drawMine(f: Frame): void {
     const done = f.mine.filter((o) => o.state !== RESTING).slice(-KEEP)
     const shown = f.mine.filter((o) => o.state === RESTING || done.includes(o))
+    const focused = document.activeElement
+    const held = mine.contains(focused) ? focused!.closest('li') : null
     const here = new Set(shown.map((o) => String(o.id)))
+    const listed = new Map<string, HTMLElement>()
+    // The orders under the one in focus, before it goes.
+    const after = held ? [...mine.children].slice(placeOf(held) + 1) : []
     for (const li of [...mine.children] as HTMLElement[])
-      if (!here.has(li.dataset.id!)) li.remove()
+      if (here.has(li.dataset.id!)) listed.set(li.dataset.id!, li)
+      else li.remove()
     get('.hint').hidden = shown.length > 0
     const latest = shown.find((o) => o.id === open.id) ?? shown.at(-1)
     get('.said').textContent = latest ? answered(lang, latest) : t.hint
     for (const o of shown) {
-      let li = mine.querySelector<HTMLElement>(`[data-id="${o.id}"]`)
+      let li = listed.get(String(o.id))
       if (!li) {
         li = document.createElement('li')
         li.dataset.id = String(o.id)
@@ -359,6 +366,23 @@ export function mount(
         if (!down) status.textContent = `${asked(lang, o)}: ${says}`
       }
     }
+    if (held && !focusable(focused!)) pass(after)
+  }
+
+  const placeOf = (li: Element) => [...mine.children].indexOf(li)
+  const focusable = (el: Element) => el.isConnected && !el.matches(':disabled')
+
+  /** The focus of an order that is over goes to the next that can be canceled, else to the market order. */
+  function pass(after: Element[]): void {
+    const next = [...after, ...mine.children]
+      .map((li) => li.querySelector<HTMLElement>('.cancel'))
+      .find((button) => button && focusable(button))
+    // The list scrolls to it, and the page stays: it may be elsewhere by now.
+    ;(next ?? get('.market')).focus({ preventScroll: true })
+    if (!next) return
+    const [row, box] = [next, mineBox].map((el) => el.getBoundingClientRect())
+    if (row.top < box.top) mineBox.scrollTop -= box.top - row.top
+    if (row.bottom > box.bottom) mineBox.scrollTop += row.bottom - box.bottom
   }
 
   // Frames
@@ -407,8 +431,7 @@ export function mount(
         module = m.module
         root.classList.add('ready')
         update()
-        if (pressed) act(pressed)
-        return
+        return flush()
       case 'failed':
         return fail(m.reason)
       case 'frame':
@@ -427,12 +450,14 @@ export function mount(
           : t.different
         status.textContent = verdict.textContent
         plugButton.removeAttribute('aria-disabled')
-        return update()
+        update()
+        return flush()
     }
   }
   worker.onerror = (event) => fail(event.message)
 
   function fail(reason: string): void {
+    worker.onmessage = worker.onerror = null
     worker.terminate()
     failed(reason)
   }
@@ -442,26 +467,55 @@ export function mount(
   const ticket = get<HTMLFormElement>('.ticket')
   const picked = (name: string) => Number(new FormData(ticket).get(name))
 
-  function act(target: Element): void {
-    const row = target.closest<HTMLElement>('.row')
-    if (row) return place(Number(row.dataset.price))
-    if (target.closest('.market')) return place(0)
-    if (target.closest('.plug button')) return pull()
-    if (target.closest('.million button')) return send()
-    const li = target.closest<HTMLElement>('.mine li')
-    if (!li || !last) return
-    const order = last.mine.find((o) => o.id === Number(li.dataset.id))
-    if (!order) return
-    if (target.closest('.cancel')) tell({ type: 'cancel', id: order.id })
-    else if (order.state === RESTING) {
+  /** What was pressed before it could be done: most of it needs the book. */
+  interface Later {
+    button: HTMLElement
+    does: () => void
+    book: boolean
+  }
+  const waiting: Later[] = []
+
+  /** Does it now, or once the core is there and the book is back; its button says that it waits. */
+  function soon(later: Later): void {
+    const waits = !module || (later.book && down)
+    later.button.ariaBusy = waits ? 'true' : null
+    if (waits) waiting.push(later)
+    else later.does()
+  }
+
+  const flush = () => waiting.splice(0).forEach(soon)
+
+  function act({ button, side, qty }: Press): void {
+    const needsBook = (does: () => void) => soon({ button, does, book: true })
+    const again = waiting.some((later) => later.button === button)
+    if (button.matches('.run')) {
+      if (!module) return
+      if (full) needsBook(startOver)
+      else if (reduce.matches) needsBook(() => tell({ type: 'step', n: 10 }))
+      else {
+        paused = !paused
+        update()
+      }
+    } else if (button.matches('.million button')) {
+      if (!again) soon({ button, does: send, book: false })
+    } else if (button.matches('.plug button')) {
+      if (!again && !down) needsBook(pull)
+    } else if (button.matches('.row, .market')) {
+      const price = Number(button.dataset.price ?? 0)
+      needsBook(() => place(side, price, qty))
+    } else {
+      const id = Number(button.closest('li')!.dataset.id)
+      if (button.matches('.cancel'))
+        return needsBook(() => tell({ type: 'cancel', id }))
+      const order = last?.mine.find((o) => o.id === id)
+      if (order?.state !== RESTING) return
       follow(order)
-      draw(last)
+      draw(last!)
     }
   }
 
-  function place(price: number): void {
-    if (down || full) return
-    const side = picked('side')
+  function place(side: number, price: number, qty: number): void {
+    if (full) return
     // The queue opens on the new order as soon as the book has it. One that
     // trades at once first opens the queue it takes from.
     const other = side === BUY ? SELL : BUY
@@ -472,11 +526,10 @@ export function mount(
     open = takes
       ? { side: other, price: best, id: 0, until: performance.now() + LINGER }
       : { side, price, id: 0, until: 0 }
-    tell({ type: 'place', side, price, qty: picked('qty') })
+    tell({ type: 'place', side, price, qty })
   }
 
   function pull(): void {
-    if (down) return
     down = true
     root.classList.add('down')
     plugButton.setAttribute('aria-disabled', 'true')
@@ -501,31 +554,43 @@ export function mount(
 
   /** A million orders go through a book in a worker of its own, whose memory ends with it. */
   function send(): void {
-    if (sending || !module) return
+    if (sending) return
     sending = true
     sendButton.setAttribute('aria-disabled', 'true')
     const [big, small] = result.children as HTMLCollectionOf<HTMLElement>
     const second = start()
+    const end = (time: string, what: string) => {
+      second.terminate()
+      sending = false
+      sendButton.removeAttribute('aria-disabled')
+      big.textContent = time
+      small.textContent = what
+    }
     second.onmessage = ({ data: m }: MessageEvent<FromWorker>) => {
-      if (m.type === 'ready')
-        second.postMessage({ type: 'send' } satisfies ToWorker)
-      if (m.type === 'sending') {
-        big.textContent = number(m.orders)
-        small.textContent = ''
+      switch (m.type) {
+        case 'ready':
+          return second.postMessage({ type: 'send' } satisfies ToWorker)
+        case 'sending':
+          big.textContent = number(m.orders)
+          small.textContent = ''
+          return
+        case 'sent':
+          end(t.seconds(precise(m.ms / 1000)), t.sent(number(m.trades)))
+          status.textContent = `${big.textContent} ${small.textContent}`
+          return
+        case 'failed':
+          console.warn('The second book did not run:', m.reason)
+          return end('', '')
       }
-      if (m.type === 'sent') {
-        second.terminate()
-        sending = false
-        sendButton.removeAttribute('aria-disabled')
-        big.textContent = t.seconds(precise(m.ms / 1000))
-        small.textContent = t.sent(number(m.trades))
-        status.textContent = `${big.textContent} ${small.textContent}`
-      }
+    }
+    second.onerror = (event) => {
+      console.warn('The second book broke:', event.message)
+      end('', '')
     }
     second.postMessage({
       type: 'load',
       loader,
-      wasm: module,
+      wasm: module!,
     } satisfies ToWorker)
   }
 
@@ -543,18 +608,6 @@ export function mount(
     update()
   }
 
-  root.addEventListener('click', (event) => {
-    const target = event.target as Element
-    if (target.closest('.run')) {
-      if (full) {
-        if (!down) startOver()
-      } else if (reduce.matches) tell({ type: 'step', n: 10 })
-      else {
-        paused = !paused
-        update()
-      }
-    } else act(target)
-  })
   ticket.addEventListener('submit', (event) => event.preventDefault())
   ticket.addEventListener('change', () => {
     if (last) draw(last)
@@ -622,5 +675,5 @@ export function mount(
   reduce.addEventListener('change', () => module && update())
 
   tell({ type: 'load', loader, wasm: root.dataset.wasm! })
-  runButton.querySelector('span')!.textContent = t.loading
+  return act
 }
