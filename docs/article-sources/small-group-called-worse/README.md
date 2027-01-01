@@ -9,6 +9,7 @@ Logs in which both groups earn the same go through seven packages. Each program 
 | `widths.tsv` | width of Welch's interval when the small group holds one of the top 1% of buyers, and when not |
 | `draws.json` | the 100 draws of the article's figure |
 | `check.py`, `check.txt` | the function of the article, and what it prints for the real shop |
+| `causalml_error.py`, `causalml_error.txt` | the error of `XGBTRegressor` split between the standard error it states and its two models |
 | `shop.py` | the logs, and the loop that counts |
 | `amounts.py` | makes the amounts from the download |
 | `r_<package>.py` | one package each; `r_other.py` has the rules without a package |
