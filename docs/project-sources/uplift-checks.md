@@ -11,7 +11,7 @@ Rows whose source starts with "at c94c9ba:" are at commit c94c9ba322d0eaa92635e9
 | Summary: what the tool does; the study of nine models on three datasets; 4.2 million test rows tell 10 of 36 pairs apart, the two smaller datasets none | at c94c9ba: README:3, 5, 34 | 10 of 36 |
 | Metric 1: 10 of 36 on Criteo's 4,195,534 rows, none on Lazada's 181,669 and Hillstrom's 25,775 | at c94c9ba: README:38-39 | 10 of 36 |
 | Metric 2: no deep model shown to beat the best simpler one, of three, on each dataset | at c94c9ba: README:40, 43 | 0 of 3 |
-| Metric 3, Problem 4: EFIN's gain with its authors' code 0.0125 (0.00495 to 0.0201), with ours 0.00284 (−0.00341 to 0.00909), published 0.0202 and 0.0167; the labels; ours ranks 0.0390 below the authors' | at c94c9ba: README:59-62, 64, 66, 68 | as listed |
+| Metric 3, Problem 4: EFIN's gain in Qini with its authors' code 0.0125 (0.00495 to 0.0201) over a neural T-learner, with ours 0.00284 (−0.00341 to 0.00909) over our LightGBM one, on different test rows; published 0.0202 and 0.0167; the labels; ours ranks 0.0390 below the authors', our T-learner 0.0240 below the neural one | at c94c9ba: README:57-62, 64, 66, 68 | as listed |
 | Metric 4: on Lazada a test of the published size would miss 84 of 85 differences from two papers more than one time in five | at c94c9ba: README:44, 47 | 84 of 85 |
 | Metrics note: when two models are told apart; the intervals hold for all pairs at once; R-loss against Qini | at c94c9ba: README:49, 83 |  |
 | Problem 1: what `uplift-compare` reads and says | at c94c9ba: README:3, 15-26, 30 |  |

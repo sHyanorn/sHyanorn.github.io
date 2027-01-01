@@ -9,7 +9,7 @@ Rows whose source starts with "at ef9a4b8:" are at commit ef9a4b80f647b23812288a
 | Number or claim | Source |
 |---|---|
 | Summary: what `seqrec compare` does; no trained network shown to beat the best simple model at three shops; full cross-entropy first on all three datasets | at ef9a4b8: README.md:3, 5, 38 |
-| Metric: 0 of 3; −36.5%, −27.5%, −6.4% (−17.0% to +5.3%), one seed a network | at ef9a4b8: README.md:5, 9-11 |
+| Metric: 0 of 3; −36.5%, −27.5%, −6.4% (−17.0% to +5.3%), one seed a network; one setting at two shops, the limit of 80 epochs at one of them | at ef9a4b8: README.md:5, 9-11, 135 |
 | Metric: +51.9%, +28.7% over the best simple model, on datasets where the networks were tuned | at ef9a4b8: README.md:15 |
 | Metric: +26.5% to +39.7% over BCE with one negative; +2.9% to +22.8% over BERT4Rec, ahead on Steam in published papers | at ef9a4b8: README.md:38, 99-100, 109 |
 | Metrics note: seeds per arm; the shops' intervals cover the draw of customers only; MovieLens-1M underpowered | at ef9a4b8: README.md:13, 98, 138 |

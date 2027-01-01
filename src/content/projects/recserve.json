@@ -2,8 +2,8 @@
   "title": "recserve",
   "order": 6,
   "summary": {
-    "en": "A recommendation server in Go for teams that log a shop's orders: it builds its models from an export of them and answers over HTTP which items to show each customer. Offline, customers at three Amazon categories bought 8% to 16% more of the new items it picked than of those of the best of three simple methods. At a fourth category it was level, and at a supermarket BM25 found 0.4% more.",
-    "zh": "用 Go 写的推荐服务，给自己记录店铺订单的团队用：它从订单导出文件建模型，再通过 HTTP 回答该给每位顾客看哪些商品。离线评测里，在 Amazon 的三个品类上，顾客买下它推荐的新商品，比三种简单方法中最好的一种多 8% 到 16%；第四个品类上持平；在一家超市，BM25 多找到 0.4%。"
+    "en": "A recommendation server in Go for teams that log a shop's orders: it builds its models from an export of them and answers over HTTP which items to show each customer. Offline, with reviews counted as orders, customers at three Amazon categories bought 8% to 16% more of the new items it picked than of those of the best of three simple methods. At a fourth category it was level, at a supermarket BM25 found 0.4% more, and at a grocery, on orders used before, 20% more.",
+    "zh": "用 Go 写的推荐服务，给自己记录店铺订单的团队用：它从订单导出文件建模型，再通过 HTTP 回答该给每位顾客看哪些商品。离线评测里（把评论当作订单），在 Amazon 的三个品类上，顾客买下它推荐的新商品，比三种简单方法中最好的一种多 8% 到 16%；第四个品类上持平；BM25 在一家超市多找到 0.4%，在一家杂货店（订单以前用过）多找到 20%。"
   },
   "tags": [
     {
@@ -37,8 +37,8 @@
           "zh": "kind 检查的图，每秒 100 个请求。失败或降级的响应数：按现在的部署，15,000 个里 0 个；DNS 每 30 秒才重新解析一次时，15,000 个里 815 个降级；不留关停延迟时，56 个失败。按现在的部署各步骤的用时：网关滚动重启 9 到 11 秒，副本滚动重启 38 到 40 秒，换包 15 到 17 秒。"
         },
         "caption": {
-          "en": "The kind check of 11 November 2026: 100 requests/s while the gateways roll, then the replicas, then the gateways swap bundles. As deployed, none of 15,000 responses failed or was degraded. Two broken variants, each run once: with gRPC's default of 30 s between DNS resolutions, 815 were degraded; with no shutdown delay, 56 failed.",
-          "zh": "2026 年 11 月 11 日的 kind 检查：每秒 100 个请求，其间网关滚动重启，然后副本滚动重启，然后网关换包。按部署的配置，15,000 个响应里没有一个失败或降级。两个写坏的变体各跑了一次：用 gRPC 默认的 30 秒 DNS 解析间隔，815 个降级；不留关停延迟，56 个失败。"
+          "en": "The kind check of 11 November 2026, with stage budgets of 100 ms: 100 requests/s while the gateways roll, then the replicas, then the gateways swap bundles. As deployed, none of 15,000 responses failed or was degraded. Two broken variants, each run once: with gRPC's default of 30 s between DNS resolutions, 815 were degraded; with no shutdown delay, 56 failed.",
+          "zh": "2026 年 11 月 11 日的 kind 检查，各阶段预算 100 ms：每秒 100 个请求，其间网关滚动重启，然后副本滚动重启，然后网关换包。按部署的配置，15,000 个响应里没有一个失败或降级。两个写坏的变体各跑了一次：用 gRPC 默认的 30 秒 DNS 解析间隔，815 个降级；不留关停延迟，56 个失败。"
         }
       },
       {
@@ -75,8 +75,8 @@
           "zh": "+8% 到 +16%"
         },
         "label": {
-          "en": "new items bought, of those shown, over the best of three simple methods at three Amazon categories, offline. At a fourth it is level, and at a supermarket BM25 finds 0.4% more",
-          "zh": "三个 Amazon 品类上，推荐的新商品中被买下的数量比三种简单方法中最好的一种多出的比例，离线评测。第四个品类持平，在一家超市 BM25 多找到 0.4%"
+          "en": "new items bought, of those shown, over the best of three simple methods at three Amazon categories, offline, with reviews counted as orders. At a fourth it is level. BM25 finds 0.4% more at a supermarket and 20% more at a grocery, on orders used before",
+          "zh": "三个 Amazon 品类上，推荐的新商品中被买下的数量比三种简单方法中最好的一种多出的比例，离线评测，把评论当作订单。第四个品类持平。BM25 在一家超市多找到 0.4%，在一家杂货店（订单以前用过）多找到 20%"
         }
       },
       {
@@ -85,8 +85,8 @@
           "zh": "1,100"
         },
         "label": {
-          "en": "requests a second on one 4-vCPU VM for 25,612 items, with p99 within 50 ms and at most 1% of answers lacking a part. With a stream window and an event after each request it is 550",
-          "zh": "一台 4 vCPU 虚拟机上每秒的请求数，25,612 个物品，p99 不超过 50 ms，缺少一部分的应答不超过 1%。带事件流窗口、每个请求后跟一个事件时是 550"
+          "en": "requests a second on one 4-vCPU VM for 25,612 items, with p99 within 50 ms and at most 1% of answers lacking a part. With a window that follows the events of the last 14 days, and an event after each request, it is 550",
+          "zh": "一台 4 vCPU 虚拟机上每秒的请求数，25,612 个物品，p99 不超过 50 ms，缺少一部分的应答不超过 1%。带一个跟踪最近 14 天事件的窗口、每个请求后跟一个事件时是 550"
         }
       },
       {
@@ -280,7 +280,7 @@
       },
       "body": {
         "en": "Up to version 0.6.0, whoever ordered a product that only one or two others had bought was shown mostly what those others had bought, though no name. On public orders of three shops, 64%, 88% and 66% of the first four products were what the one other buyer had bought. Since 0.6.1 a list reads of a customer's purchases only what at least seven customers bought, and the shares are 24%, 9% and 0%, as with the best sellers. At Amazon that costs 3% to 12% of the right new items. What more than five other customers bought can still be told from a list.",
-        "zh": "在 0.6.0 及更早的版本里，谁买了一件只有一两个人买过的商品，看到的推荐就大多是那一两个人买过的东西，只是没有名字。在三家店的公开订单上，前四件商品里有 64%、88% 和 66% 是那唯一一位买家买过的。从 0.6.1 起，列表只读取顾客买过的、至少有七位顾客买过的商品，这三个比例降到 24%、9% 和 0%，与热销榜相同。在 Amazon 的品类上，这让找对的新商品少了 3% 到 12%。五位以上其他顾客买过的东西，仍然可能从列表里看出来。"
+        "zh": "在 0.6.0 及更早的版本里，谁买了一件只有一两个人买过的商品，看到的推荐就大多是那一两个人买过的东西，只是没有名字。在三家店的公开订单上，前四件商品里有 64%、88% 和 66% 是那唯一一位买家买过的。从 0.6.1 起，列表只读取顾客买过的、至少有七位顾客买过的商品，这三个比例降到 24%、9% 和 0%，与热销榜相同。在 Amazon 的品类上，这让找对的新商品少了 3% 到 12%。超过五位其他顾客买过的东西，仍然可能从列表里看出来。"
       }
     },
     {

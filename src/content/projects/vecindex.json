@@ -71,15 +71,15 @@
       {
         "value": { "en": "0.9921", "zh": "0.9921" },
         "label": {
-          "en": "Recall@10 against exact search at ef 200 on FiQA's 57,638 documents, with float32 and with int8 codes. At ef 40 it is 0.9265 and 0.9259",
-          "zh": "在 FiQA 的 57,638 篇文档上 ef 为 200 时相对精确搜索的 Recall@10，float32 和 int8 编码都是这个数。ef 为 40 时分别是 0.9265 和 0.9259"
+          "en": "Recall@10 against exact search at ef 200 on FiQA's 57,638 documents, with float32 and with int8 codes, measured with v0.3.0. At ef 40 it is 0.9265 and 0.9259",
+          "zh": "在 FiQA 的 57,638 篇文档上 ef 为 200 时相对精确搜索的 Recall@10，用 v0.3.0 测得，float32 和 int8 编码都是这个数。ef 为 40 时分别是 0.9265 和 0.9259"
         }
       },
       {
-        "value": { "en": "8", "zh": "8" },
+        "value": { "en": "Bit for bit", "zh": "逐位相同" },
         "label": {
-          "en": "SHA-256 values hold a graph, its file and the hits of 100 queries to the bit. CI checks them on amd64, with and without AVX2, and on arm64",
-          "zh": "个 SHA-256 值把一张图、它的文件和 100 个查询的结果逐位固定下来。CI 在开和关 AVX2 的 amd64 上以及 arm64 上检查它们"
+          "en": "the same graph, file and hits from one seed on one goroutine, on amd64 with and without AVX2 and on arm64. CI checks eight SHA-256 values on each",
+          "zh": "同一个种子、单个 goroutine 建出的图、文件和搜索结果，在开和关 AVX2 的 amd64 上以及 arm64 上都一样。CI 在每种设置上检查八个 SHA-256 值"
         }
       }
     ],

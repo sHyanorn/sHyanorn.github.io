@@ -95,8 +95,8 @@
           "zh": "0.0125, 0.00284"
         },
         "label": {
-          "en": "EFIN's gain over a T-learner on Criteo with its authors' code, and with ours. Published were 0.0202 and 0.0167",
-          "zh": "Criteo 上 EFIN 相对 T-learner 的增益，分别用作者的代码和我们自己的实现。已发表的是 0.0202 和 0.0167"
+          "en": "EFIN's gain in Qini on Criteo: its authors' code over a neural T-learner, and ours over our weaker LightGBM T-learner, on different test rows. Published were 0.0202 and 0.0167",
+          "zh": "Criteo 上 EFIN 的 Qini 增益：作者的代码相对神经网络 T-learner，我们的实现相对我们较弱的 LightGBM T-learner，两者的测试行不同。已发表的是 0.0202 和 0.0167"
         }
       },
       {
@@ -136,8 +136,8 @@
       "zh": "在 Criteo 上，T-learner 排得比其余八个模型都差，十对里占了八对；另外两对是因果森林低于 DESCN 和 EFIN。Qini 的算法会改变胜负：有三对被四个版本分开，在第五个版本下次序颠倒。在已发表的模型间差距中，同一篇论文在 Criteo 上 78 个中有 25 个、在 Lazada 上 78 个中有 78 个，小于该规模的测试以 80% 功效能检出的差异。"
     },
     {
-      "en": "EFIN's published gain over a T-learner holds with its authors' code and not with ours. A second registration ran that code on 1,780,707 other Criteo rows, read once: the gain is 0.0125 (0.00495 to 0.0201), \"published gain reproduced\" against both 0.0202 and 0.0167. Ours was 0.00284 (−0.00341 to 0.00909), \"published gain contradicted\". The largest part of the gap is our implementation, which ranks 0.0390 below the authors'.",
-      "zh": "EFIN 已发表的相对 T-learner 的增益，用作者的代码成立，用我们的实现不成立。第二项预注册在另外 1,780,707 行 Criteo 数据上运行作者的代码，只读取一次：增益是 0.0125（0.00495 到 0.0201），对照 0.0202 和 0.0167 都是 \"published gain reproduced\"。我们的实现是 0.00284（−0.00341 到 0.00909），\"published gain contradicted\"。差距中最大的一块来自我们的实现，它比作者的低 0.0390。"
+      "en": "EFIN's published gain over a T-learner holds with its authors' code and not with ours. A second registration ran that code on 1,780,707 other Criteo rows, read once: the gain is 0.0125 (0.00495 to 0.0201), \"published gain reproduced\" against both 0.0202 and 0.0167. Ours was 0.00284 (−0.00341 to 0.00909), \"published gain contradicted\". The largest part of the gap is our implementation, which ranks 0.0390 below the authors'. Our T-learner ranks 0.0240 below the neural one, which hid part of that.",
+      "zh": "EFIN 已发表的相对 T-learner 的增益，用作者的代码成立，用我们的实现不成立。第二项预注册在另外 1,780,707 行 Criteo 数据上运行作者的代码，只读取一次：增益是 0.0125（0.00495 到 0.0201），对照 0.0202 和 0.0167 都是 \"published gain reproduced\"。我们的实现是 0.00284（−0.00341 到 0.00909），\"published gain contradicted\"。差距中最大的一块来自我们的实现，它比作者的低 0.0390。我们的 T-learner 比神经网络的低 0.0240，遮住了其中一部分。"
     }
   ],
   "architecture": {

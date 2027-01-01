@@ -11,7 +11,7 @@ All paths are in github.com/sHyanorn/retrieval-lab at commit 3322c11, except in 
 | Demo, first figure, description: Dot chart of nDCG@10 on six BEIR test sets: Pyserini's published BM25, this project's BM25 and Bleve's own … | docs/BENCHMARKS.md:53-58, 83-88 |
 | Demo, first figure, caption: nDCG@10 on six BEIR test sets. This project's BM25, Lucene's scoring computed from a Bleve index, equals … | README.md:5; docs/BENCHMARKS.md:40, 53-58, 78, 83-88 |
 | Demo, second figure, description: Dot chart of nDCG@10 of BGE-base-en-v1.5 with exact search minus Pyserini's flat condition, with the … | docs/BENCHMARKS.md:102-107; docs/SPEC.md:41 |
-| Demo, second figure, caption: nDCG@10 of BGE-base-en-v1.5 with exact search, minus Pyserini's flat condition: 0.0000 on ArguAna and … | docs/BENCHMARKS.md:102-107; README.md:5; docs/SPEC.md:41 |
+| Demo, second figure, caption: nDCG@10 of BGE-base-en-v1.5 with exact search, minus Pyserini's flat condition: 0.0000 on ArguAna and … The tolerance was committed with the first BGE results | docs/BENCHMARKS.md:102-107; README.md:5; docs/SPEC.md:41; 5b62fa5: docs/SPEC.md:59 |
 | Demo, third figure, description: Chart of the lowest cosine between a document vector of this project and Pyserini's, on a scale of one minus … | docs/DECISIONS.md:73 (D010); docs/BENCHMARKS.md:118-119 |
 | Demo, third figure, caption: How a document is encoded was read off Pyserini's own vectors, which it publishes without the command that … | docs/DECISIONS.md:72-73 (D010); docs/BENCHMARKS.md:118-119 |
 | Words inside the figures: Figure 1: "BM25, nDCG@10 on six BEIR test sets" / "Pyserini, published" / "this project" / "Bleve's own BM25" … | as the three captions above |

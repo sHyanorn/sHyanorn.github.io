@@ -15,8 +15,8 @@ The Chinese text writes some rates in 万 (7.30M = 730 万, 18.8M = 1880 万, 4.
 | Summary: a Python package, a C++20 library and a program; for whom | at f55e5af: README.md:3 |
 | Summary, first metric: 23 of 23.3 million executions in 1.1 billion messages of four day files not at the best price, all in SMX on 2025-11-28 | at f55e5af: README.md:5, 167-170 (sums: 1,098,657,021 messages, 23,312,422 executions), 172 |
 | Second metric: 343,399,559 rows of every symbol on 2025-11-28 agree with groovg/itch-book and bbalouki/itchcpp | at f55e5af: README.md:167, 174; docs/RESULTS.md:31 |
-| Third metric: 3.8 to 6.7 million messages a second, one vCPU of a rented machine, unpacking on top | at f55e5af: README.md:176 |
-| Fourth metric: 2.6 s and 61 MiB for 29 million messages in Python on a 4-vCPU cloud machine | at f55e5af: README.md:5; CHANGELOG.md (3.0.0, "Read a whole day in little memory") |
+| Third metric: 3.8 to 6.7 million messages a second on 2025-11-28, one vCPU at each of three rented machines, two order indexes, unpacking on top | at f55e5af: README.md:176; docs/RESULTS.md:37-42 |
+| Fourth metric: 2.6 s and 61 MiB for Nasdaq BX's day of 2019-12-30, 29,156,757 messages, in Python on a 4-vCPU cloud machine | at f55e5af: README.md:5; CHANGELOG.md:19 |
 | Metrics note: the criteria tagged first; 2025-11-28 fails; two other implementations show SMX crossed or locked before each of the 23 | at f55e5af: README.md:172; docs/PROTOCOL.md; bench-results/v4/RESULTS.md |
 | Problem: `pip install itchl3`, numpy columns, best levels after every order message or at regular times, trades with the quote before; gzip or plain | at f55e5af: README.md:10, 34, 38, 66; docs/API.md:106 |
 | Architecture: one thread, but that the Python package, `check` and `dump` unpack a gzip file on a second one | at f55e5af: docs/SPEC.md:87; docs/API.md:197 |

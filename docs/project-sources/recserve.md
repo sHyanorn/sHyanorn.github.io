@@ -6,17 +6,17 @@ All paths are in github.com/sHyanorn/recserve at commit 9b17c17, except the part
 
 | Number or claim | Source |
 |---|---|
-| Summary: what it is, for whom, and the new items bought over the best of three simple methods | 267612f: README.md:5 (from a shop's orders, in Go, over HTTP), 7 (8% to 16% at three Amazon categories, as many at a fourth, BM25 0.4% ahead at a supermarket), 28 (for teams that log orders and run their own services) |
+| Summary: what it is, for whom, and the new items bought over the best of three simple methods | 267612f: README.md:5 (from a shop's orders, in Go, over HTTP), 7 (8% to 16% at three Amazon categories, reviews counted as orders, as many at a fourth, BM25 0.4% ahead at a supermarket and 20% at a grocery on orders used before), 18, 28 (for teams that log orders and run their own services) |
 | Tags: Go / Recommender systems / gRPC / Kafka / Kubernetes | README.md:3 (Go, recommendation serving), 5 (gRPC, Kafka), 49-56 (kind); go.mod |
 | Demo, first figure, description: Chart of the kind check at 100 requests/s. Responses that failed or were degraded: as deployed, 0 of 15,000; … | docs/DECISIONS.md:496 (D047 point 8), 503 (D047 measured 4); docs/DECISIONS.md:392 (D041 point 1, the 30 s default) |
-| Demo, first figure, caption: The kind check of 11 November 2026 … | docs/DECISIONS.md:496 (D047 point 8), 503 (D047 measured 4); docs/DECISIONS.md:392 (D041 point 1); 267612f: docs/DECISIONS.md:507 (D047, the date), 516 |
+| Demo, first figure, caption: The kind check of 11 November 2026, with stage budgets of 100 ms … | docs/DECISIONS.md:494 (D047 point 6), 496 (D047 point 8), 503 (D047 measured 4); docs/DECISIONS.md:392 (D041 point 1); 267612f: docs/DECISIONS.md:507 (D047, the date), 516 |
 | Demo, second figure, description: Range chart, before and after the inner product moved to AVX2, three runs each, in ms. p99 at 200 requests/s: … | docs/BENCHMARKS.md:514-527 |
 | Demo, second figure, caption: Before and after the inner product of exact search moved to AVX2, in November 2026 … | docs/BENCHMARKS.md:516, 518-527; docs/DECISIONS.md:578 (D053); 267612f: docs/BENCHMARKS.md:953 (M6, 2026-11-11), 1024-1028 |
 | Demo, third figure, drawn from README's table: new items bought of those shown, recserve over the best of three simple methods, with 95% intervals | 267612f: README.md:12 (supermarket −0.4%), 13 (health +16%), 14 (groceries +14%), 15 (sports −0.5%), 16 (pets +8%), 18 (grocery −17%) |
 | Demo, third figure, caption: reviews counted as orders, the version of each row, what the intervals are for | 267612f: README.md:7 (reviews), 20 (other customers of the same shops and weeks), 22 (the Amazon rows are 0.6.1's, the rule was for 0.6.0, the grocery was not counted again) |
 | Words inside the figures: Figure 1: "The kind check at 100 requests/s" / "responses failed or degraded" / "as deployed" / "0 of 15,000" … | as the three captions above |
-| Metric: +8% to +16% | 267612f: README.md:7, 12-16; docs/BENCHMARKS.md:62 (+15.5%, +13.7%, +7.7%, level at Sports_and_Outdoors) |
-| Metric: 1,100 requests a second, 550 with a stream window and an event after each request, 25,612 items | 267612f: README.md:105; docs/BENCHMARKS.md:25, 146 |
+| Metric: +8% to +16%; level at a fourth category; BM25 0.4% ahead at a supermarket, 20% at a grocery on orders used before | 267612f: README.md:7, 12-18; docs/BENCHMARKS.md:62 (+15.5%, +13.7%, +7.7%, level at Sports_and_Outdoors) |
+| Metric: 1,100 requests a second, 550 with a window of 14 days and an event after each request, 25,612 items | 267612f: README.md:105; docs/BENCHMARKS.md:25, 146, 148; docs/RUNNING.md:12 (what the window follows) |
 | Metric: 1 of 49,500 answers lacked items with one of a shard's two replicas killed | 267612f: README.md:106; docs/BENCHMARKS.md:893 (F1, three runs) |
 | Metric: 1,000,000 made-up items at 1,000 requests a second on 8 vCPUs, p90 at most 6.45 ms, with approximate search | 267612f: README.md:107; docs/BENCHMARKS.md:24 |
 | Metrics, note: shared CPUs, VMs not compared, the dates, exact search at 0.2 to 0.5 ms | 267612f: docs/BENCHMARKS.md:3 (every service shares the VM's CPUs, VMs not compared), 881-887 (2026-11-12, 275 requests/s at 27), 24 and 25 (December 2026), 34 and 872-879 (0.196 and 0.481 ms, no need for shards or HNSW) |
