@@ -7,5 +7,3 @@ package-lock.json
 # Written by scripts/site-image.ts.
 scripts/site-image.json
 public/wasm
-# One built file (samples/search/build.mjs).
-samples/search/index.html

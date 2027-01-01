@@ -167,19 +167,16 @@ const home = defineCollection({
   schema: z.strictObject({
     headline: text,
     intro: text,
-    /** The three areas of the work, each a title and a sentence, and the
-     * repository of work that has no project page yet. */
+    /** The three areas of the work: each one number, what it is, and the
+     * project it comes from (D027). */
     areas: z
       .array(
-        item.extend({
-          repo: z.url().optional(),
-          /** One number from the area, what it is, and the project it comes from (D027). */
-          figure: z.strictObject({
-            value: text,
-            label: text,
-            project: z.string().refine((id) => projectIds.has(id), {
-              message: 'names no project in src/content/projects',
-            }),
+        z.strictObject({
+          title: text,
+          value: text,
+          label: text,
+          project: z.string().refine((id) => projectIds.has(id), {
+            message: 'names no project in src/content/projects',
           }),
         }),
       )

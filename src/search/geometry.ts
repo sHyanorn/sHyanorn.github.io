@@ -1,13 +1,13 @@
 // The plane the points lie on, and how it meets the screen (D025). The WebGL
-// renderer, the still picture and the labels share this one mapping.
+// renderer and the still picture share this one mapping.
 
 /** The plane's size in units of its own; it covers the canvas like `object-fit: cover`. */
 export const PLANE = { width: 1600, height: 1000 }
 
 /** A point as the renderer takes it: x, y, radius, opacity, and 0 to 1 from the resting to the lit colour. */
 export const DOT = 5
-/** A line: both ends, their opacities, and the width. */
-export const LINE = 7
+/** A line: both ends, its opacity and its width. */
+export const LINE = 6
 
 /** Text that points keep clear of: left, top, right, bottom. */
 export type Box = [number, number, number, number]
@@ -57,23 +57,6 @@ export function fit(
 export function smoothstep(from: number, to: number, value: number): number {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)))
   return t * t * (3 - 2 * t)
-}
-
-/** Where a point of the plane shows under the lens. */
-export function place(
-  view: View,
-  lens: Lens,
-  x: number,
-  y: number,
-): [number, number] {
-  const px = x * view.scale + view.dx
-  const py = y * view.scale + view.dy
-  const vx = px - lens.x
-  const vy = py - lens.y
-  const r = Math.hypot(vx, vy) / lens.radius
-  if (r >= 1) return [px, py]
-  const k = (1 + lens.power) / (1 + lens.power * r)
-  return [lens.x + vx * k, lens.y + vy * k]
 }
 
 /** How much of a point shows at a place on the canvas: 0 at the text, 1 in the open. */

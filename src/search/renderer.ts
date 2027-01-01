@@ -41,7 +41,7 @@ export class Renderer {
     this.#lineBuffer = gl.createBuffer()!
     this.#rest = this.#layout(this.#restBuffer, [2, 1, 1, 1], DOT, 0)
     this.#lit = this.#layout(this.#litBuffer, [2, 1, 1, 1], DOT, 0)
-    this.#lines = this.#layout(this.#lineBuffer, [2, 2, 2, 1], LINE, 1)
+    this.#lines = this.#layout(this.#lineBuffer, [2, 2, 1, 1], LINE, 1)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   }

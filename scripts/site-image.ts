@@ -64,7 +64,7 @@ if (import.meta.main) {
       if (!up) await new Promise((r) => setTimeout(r, 200))
     }
     if (!up) throw new Error(`the preview did not answer at ${root} in 20 s`)
-    // A software renderer draws the background's still frame (D015).
+    // The gradients alone: the first screen's points are left out (D025).
     browser = await chromium.launch({
       args: ['--enable-unsafe-swiftshader'],
     })
@@ -81,7 +81,8 @@ if (import.meta.main) {
       await page.waitForTimeout(1500)
       // The headline and introduction alone, centred in the frame.
       await page.addStyleTag({
-        content: `header.header, .skip, #projects, .earlier, footer, .areas { display: none !important }
+        content: `header.header, .skip, .backdrop canvas, .field, #projects, .earlier, footer, .areas { display: none !important }
+          .screen { min-height: 0 !important }
           main { display: flex; flex-direction: column; justify-content: center;
             min-height: 420px; padding-top: 0 !important }
           main > * { margin-block: 0 !important; padding-block: 0 !important }`,
