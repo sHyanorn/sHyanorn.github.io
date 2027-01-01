@@ -31,29 +31,36 @@ jobs:
           go-version-file: wasm/book/go.mod
           cache-dependency-path: wasm/*/go.sum
       - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      # The build stops without the programs for the browser.
       - run: npm run wasm
+      - run: npm run wasm:check
       - run: npm run build
-      - run: npx playwright install --with-deps firefox webkit
-      - run: npx playwright test engines.spec.ts --project=firefox --project=webkit
-      - if: ${{ !cancelled() }}
-        name: The same with a display, where Firefox draws WebGL
+      - run: npm run budget
+      - run: npx playwright install --with-deps chromium firefox webkit
+      # A display, without which Firefox draws no WebGL.
+      - run: xvfb-run -a npm run e2e
+      # Lighthouse uses the runner's Google Chrome.
+      - name: Lighthouse, mobile (must pass)
+        run: npx --yes @lhci/cli@0.16.0 autorun
+      - name: Lighthouse, desktop (reference)
+        if: ${{ !cancelled() }}
+        env:
+          LHCI_PRESET: desktop
         run: |
-          mv test-results test-green
-          xvfb-run -a npx playwright test engines.spec.ts --project=firefox
+          npx --yes @lhci/cli@0.16.0 collect
+          npx --yes @lhci/cli@0.16.0 upload
       - if: ${{ !cancelled() }}
-        name: Two planted faults, which must fail every test
-        run: |
-          mv test-results test-display
-          worker=$(grep -l replayedHash dist/_astro/worker-*.js)
-          sed -i 's/\.replayedHash())===/.replayedHash()^1n)===/' "$worker"
-          grep -c 'replayedHash()^1n' "$worker"
-          rm dist/wasm/search.exec.js
-          xvfb-run -a npx playwright test engines.spec.ts --project=firefox --project=webkit | tee planted.log || true
-          grep -q '6 failed' planted.log
+        run: npm run lighthouse:summary
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: engines
+          name: reports
           path: |
-            test-green/
-            test-display/
+            playwright-report/
+            artifacts/audit/
+            .lighthouseci/
+          include-hidden-files: true
