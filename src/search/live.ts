@@ -368,7 +368,14 @@ export async function mountSearch(
     const waiting = query(now)
     const moving = light(now, dt)
     renderer!.draw(lens, dots, lines)
+    // At rest with no answer due, the readout is the one for this place.
+    if (awaited === 'rest' && settled() && !waiting) say()
     if (wanders || !settled() || waiting || moving || opening > 0.01) run()
+  }
+
+  function say(): void {
+    awaited = null
+    readout.say()
   }
 
   const settled = () => !far(target, lens, 0.2)
@@ -411,10 +418,7 @@ export async function mountSearch(
       trails.push({ points: a.trail, steps, start: now })
       if (jumped) nearestFrom = now + (reduced.matches ? 0 : TRAIL * 0.8)
       readout.show(a)
-      if (awaited === 'first' || (awaited === 'rest' && settled())) {
-        awaited = null
-        readout.say()
-      }
+      if (awaited === 'first') say()
     }
     run()
   }
