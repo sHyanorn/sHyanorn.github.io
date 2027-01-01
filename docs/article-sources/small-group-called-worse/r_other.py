@@ -28,8 +28,10 @@ def pooled(a, b, rng):
 
 
 def trimmed(a, b, rng):
-    """Welch after the larger group is cut at random to the size of the small one."""
-    return welch(a, rng.choice(b, len(a), replace=False), rng)
+    """Welch after the larger group is cut at random to the size of the smaller one."""
+    n = min(len(a), len(b))
+    a, b = (rng.choice(g, n, replace=False) if len(g) > n else g for g in (a, b))
+    return welch(a, b, rng)
 
 
 def capped(a, b, rng):
