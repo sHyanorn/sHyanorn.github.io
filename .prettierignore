@@ -9,3 +9,5 @@ scripts/site-image.json
 # Written by scripts/build-wasm.sh and by wasm/book.
 public/wasm/
 src/live/opening.json
+# A page in one file, its pictures and its films.
+samples/
