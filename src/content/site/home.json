@@ -49,7 +49,7 @@
       },
       "label": {
         "en": "answered orders, cancels or trades lost when the engine is killed again and again in mid-trading. A test on every push compares them all.",
-        "zh": "交易进行中反复杀掉引擎，已答复的订单、撤单和成交丢失的笔数。每次推送代码都会重测。"
+        "zh": "交易进行中反复杀掉引擎，已答复的订单、撤单和成交一笔没丢。每次推送代码都会重测。"
       },
       "project": "matching-engine"
     }
