@@ -2,9 +2,8 @@
 // on the home page (D025) and the order book (D028 to D030) start, answer and
 // raise no error, on a desktop and on an iPhone. Chromium runs this too.
 import { devices, expect, test, type Page } from '@playwright/test'
-import { fakeRenderer, GPU } from './gl'
 import { measureOverflow } from './overflow'
-import { live, readout } from './search'
+import { fakeRenderer, GPU, live, readout } from './search'
 import { BASE } from './site'
 
 /** Errors on the console and uncaught ones. */
@@ -62,7 +61,7 @@ for (const [screen, device] of [
       }
       const { width, height } = page.viewportSize()!
       const numbers =
-        /looked at \d+ of 20,000 made-up points in [\d.]+ [nµm]s.*All 20,000 take [\d.]+ [nµm]s/s
+        /looked at \d+ of 20,000 made-up points, the ones that light up, in [\d.]+ [nµm]s.*All 20,000 take [\d.]+ [nµm]s/s
       const first = await search(width * 0.6, height * 0.5)
       expect(first).toMatch(numbers)
       const second = await search(width * 0.9, height * 0.6)
