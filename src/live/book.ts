@@ -352,8 +352,8 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
   // Frames
 
   function draw(f: Frame, still = false): void {
-    const now = performance.now()
-    choose(f, now)
+    // A replay fills the queue that was open, whatever the best price was.
+    if (!down) choose(f, performance.now())
     drawRows(f, still)
     drawQueue(f)
     drawTape(f)

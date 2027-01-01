@@ -17,7 +17,7 @@ const (
 
 	// openingCommands is how much of the log is there when the page opens.
 	openingCommands = 4096
-	// logLimit ends a book left open: 2.7 hours at the traders' pace.
+	// logLimit ends a book left open: 2.8 hours at the traders' pace.
 	logLimit = 1 << 16
 
 	// shown is the number of prices on each side of the page's book.
