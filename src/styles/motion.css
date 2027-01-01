@@ -2,7 +2,7 @@
    Every entering block fades in and rises 8 px once it is on screen. On
    load, the blocks in view enter from the top down, each waiting in
    proportion to how far its top sits below the header, so the first block
-   in view never waits for blocks out of view. Further down, a block enters
+   in view never waits for blocks out of view. A block below the fold enters
    as its top scrolls through the bottom 96 px of the viewport, so it is
    never caught half-faded in the reading area. */
 @keyframes enter {
@@ -38,6 +38,12 @@
   syntax: '<number>';
   inherits: false;
   initial-value: 1;
+}
+
+@property --enter-scrolled {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
 
 @property --enter-rest {
@@ -81,6 +87,12 @@
   }
 }
 
+@keyframes enter-scrolled {
+  to {
+    --enter-scrolled: 1;
+  }
+}
+
 /* A fragment, or a link within the page, scrolls to where its target will
    be once its block has risen. */
 [id] {
@@ -104,18 +116,23 @@
        The clock runs 860 ms: 360 ms of waiting for a block at the foot of
        the viewport, then the 500 ms entrance. Depth is 0 for a top at or
        above the header and 1 for a top at the foot of the viewport; view
-       goes from 0 to 1 while the top crosses the bottom 96 px. */
+       goes from 0 to 1 while the top crosses the bottom 96 px, and scrolled
+       from 0 to 1 over the page's first 96 px of scrolling. On one curve,
+       view is ahead of scrolled only for a block whose top was on screen
+       before any scroll: that block waits for the clock alone. */
     .rise,
     .reveal {
-      animation-name: enter-clock, enter-depth, enter-view;
-      animation-duration: 860ms, auto, auto;
-      animation-timing-function: linear, linear, var(--ease-out);
+      animation-name: enter-clock, enter-depth, enter-view, enter-scrolled;
+      animation-duration: 860ms, auto, auto, auto;
+      animation-timing-function:
+        linear, linear, var(--ease-out), var(--ease-out);
       animation-fill-mode: both;
-      animation-timeline: auto, view(), view();
+      animation-timeline: auto, view(), view(), scroll(root);
       animation-range:
         normal,
         entry 0 entry calc(100vh - var(--header-height)),
-        entry 0 entry 96px;
+        entry 0 entry 96px,
+        0 96px;
       --enter-rest: calc(
         1 -
           clamp(
@@ -127,7 +144,10 @@
       /* 1 − (1 − t)³ stays within 0.04 of `--ease-out`. */
       --enter: calc(
         (1 - var(--enter-rest) * var(--enter-rest) * var(--enter-rest)) *
-          var(--enter-view)
+          max(
+            var(--enter-view),
+            clamp(0, (var(--enter-view) - var(--enter-scrolled)) * 1000, 1)
+          )
       );
       --lift: calc((1 - var(--enter)) * 8px);
       opacity: var(--enter);
