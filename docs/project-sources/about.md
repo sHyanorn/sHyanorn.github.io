@@ -14,7 +14,7 @@ The intro, then the three areas.
 | Each project below has a decision log or a pre-registration in its repository | docs/DECISIONS.md:1 in matching-engine, vault-share, backtest-lab, local-ledger, push-lab, recserve and retrieval-lab; ope-checks obd/PREREGISTRATION.md:1, README.md:9; itch-l3 docs/DECISIONS.md:1 |
 | Recommendation and search: on 6 of 6 BEIR test sets BM25 written in Go matches Pyserini's published scores, nDCG@10 and Recall@100, to four decimals | retrieval-lab at 35f1473: README.md:5, 7, 33 |
 | Evaluation checks: 3 of 4 published findings do not hold: comparisons of estimators on Open Bandit logs, recomputed under pre-registered rules. By the registered primary labels MIPS (w/ SLOPE) against IPS is `flips`, BLUE's unbiasedness on Men's `contradicted`, learned MIPS against IPS `holds`, CHIPS ML against MIPS (w/ SLOPE) `flips` | ope-checks at 31f81a3: README.md:9, 10, 21; obd_rescore/results/labels.json (`primary`); obd_rescore2/README.md:5, 6, 8, 34, 35 |
-| Systems in Go and C++: 0 answered orders, cancels or trades lost when the engine is killed again and again in mid-trading; a test on every push compares them all | matching-engine at 305f0d2: README.md:82; cmd/engine/kill_test.go:155-164; .github/workflows/ci.yml:2, 16 |
+| Systems in Go and C++: 0 answered orders, cancels or trades lost when the engine is killed again and again in mid-trading; a test on every push compares them all | matching-engine at 305f0d2: README.md:82; cmd/engine/snapshot_kill_test.go:72-83, 124-130; cmd/engine/kill_test.go:155-164; .github/workflows/ci.yml:2, 16 |
 
 ## About
 

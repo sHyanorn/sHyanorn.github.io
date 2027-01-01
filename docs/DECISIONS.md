@@ -234,7 +234,7 @@
 - Date: 2027-01-01
 - Decision: each of the three areas shows its title, one number set large, at most 25 English words that say what it is and a link to the project it comes from, all in `home.json`. On a wide screen they close the first screen, under the field; on a phone they follow it. They replace paragraphs of 90 to 121 words
 - Rationale: nobody reads three columns of small type on a first screen, and a number with its source one link away says more
-- Sources: 6 / 6 from `retrieval-lab.json`, `metrics.items[0]`. 3 / 4 from the studies in ope-checks' README by their registered primary labels: of `obd_rescore`'s two comparisons one is `flips` and one `contradicted`, and of `obd_rescore2`'s two one is `holds` and one `flips`. 0 from matching-engine at 305f0d2: line 82 of its README, and `TestKillUnderLoad` in `cmd/engine/kill_test.go`. `docs/project-sources/about.md` names the lines
+- Sources: 6 / 6 from `retrieval-lab.json`, `metrics.items[0]`. 3 / 4 from the studies in ope-checks' README by their registered primary labels: of `obd_rescore`'s two comparisons one is `flips` and one `contradicted`, and of `obd_rescore2`'s two one is `holds` and one `flips`. 0 from matching-engine at 305f0d2: line 82 of its README, `TestKillDuringSnapshot` (20 to 100 kills while orders trade, a check after each) in `cmd/engine/snapshot_kill_test.go`, and `TestKillUnderLoad` in `cmd/engine/kill_test.go`. `docs/project-sources/about.md` names the lines
 
 
 ## D028 The matching core runs on its project page
