@@ -17,7 +17,12 @@ export default defineConfig({
     {
       name: 'firefox',
       testMatch: 'engines.spec.ts',
-      use: { ...devices['Desktop Firefox'], ...evidence },
+      use: {
+        ...devices['Desktop Firefox'],
+        ...evidence,
+        // Without a GPU, Firefox gives no WebGL2 unless told to.
+        launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
+      },
     },
     {
       name: 'webkit',
