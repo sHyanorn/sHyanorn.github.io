@@ -2,8 +2,8 @@
   "title": "retrieval-lab",
   "order": 3,
   "summary": {
-    "en": "Hybrid retrieval in Go, where BM25, exact dense search and fusion are each accepted against a number that Pyserini publishes for BEIR, and cross-encoder reranking against BEIR's own. BM25 equals the published nDCG@10 and Recall@100 to four decimals on six datasets. Reranking the hybrid's top 20, gte gains nDCG@10 on six of seven datasets, up to +0.1123 on NQ, for 697 to 2,030 model GFLOP a query.",
-    "zh": "用 Go 实现的混合检索，其中 BM25、用精确搜索的稠密检索和融合各自对照 Pyserini 为 BEIR 公布的数字验收，交叉编码器重排对照 BEIR 自己公布的数字验收。BM25 在六个数据集上的 nDCG@10 和 Recall@100 与公布值四位小数相同。用 gte 重排混合检索的前 20 名，七个数据集中有六个的 nDCG@10 提高，NQ 上提高最多，高 0.1123，每个查询的模型计算量是 697 到 2,030 GFLOP。"
+    "en": "`gate`, a command-line tool in Go, decides whether a new version of your search may go live. It compares what the old and the new search found for queries whose right answers you know, and passes the new one, fails it, or says that the queries cannot tell. Beside it is a study in which hybrid search did not beat a good embedding model alone on any of seven public datasets.",
+    "zh": "`gate` 是一个用 Go 写的命令行工具，判断新版搜索能不能上线。它用一批已知正确答案的查询，比较新旧两版搜索各找到了什么，然后判通过、判不通过，或者说这些查询分辨不出。同一个仓库里还有一项研究：在七个公开数据集上，混合检索没有一个胜过单用一个好的嵌入模型。"
   },
   "tags": [
     {
@@ -75,73 +75,69 @@
     "items": [
       {
         "value": {
+          "en": "1 of 180",
+          "zh": "1 / 180"
+        },
+        "label": {
+          "en": "candidates from this repository's own runs that are significantly better on average are blocked by the gate. A rule that fails a candidate for one query that loses 0.5 blocks 109",
+          "zh": "本仓库自己的运行里，平均显著更好的候选中被 gate 拦下的数量。只要有一个查询下降 0.5 就判不通过的规则会拦下 109 个"
+        }
+      },
+      {
+        "value": {
+          "en": "1.0%",
+          "zh": "1.0%"
+        },
+        "label": {
+          "en": "of tries in which a candidate more than 5% worse passes, with 100 of Wayfair's product searches. One more than 5% better passes in 98%. On Amazon's searches it is 0.6% and 85%",
+          "zh": "用 Wayfair 的 100 个商品搜索查询时，差 5% 以上的候选被放行的比例。好 5% 以上的候选有 98% 通过。在 Amazon 的查询上分别是 0.6% 和 85%"
+        }
+      },
+      {
+        "value": {
+          "en": "0 of 7",
+          "zh": "0 / 7"
+        },
+        "label": {
+          "en": "public datasets on which hybrid search beat the embedding model BGE-base alone. It scored lower on four, and three show no significant difference",
+          "zh": "混合检索胜过单用嵌入模型 BGE-base 的公开数据集数。它在四个数据集上更低，在另外三个上没有显著差别"
+        }
+      },
+      {
+        "value": {
           "en": "6 of 6",
           "zh": "6 / 6"
         },
         "label": {
-          "en": "BEIR test sets on which BM25's nDCG@10 and Recall@100 equal Pyserini's published values to four decimals. The six run files reproduce byte for byte from their committed SHA-256",
-          "zh": "BM25 的 nDCG@10 和 Recall@100 与 Pyserini 公布值四位小数相同的 BEIR 测试集数。六份 run 文件可以按已提交的 SHA-256 逐字节复现"
-        }
-      },
-      {
-        "value": {
-          "en": "−0.243 to +0.148",
-          "zh": "−0.243 到 +0.148"
-        },
-        "label": {
-          "en": "nDCG@10 of Bleve's own BM25 scorer minus the same anchors, with k1 and b set alike. Its rankings are not deterministic across index builds",
-          "zh": "Bleve 自带的 BM25 打分器在 k1 和 b 相同时，nDCG@10 与同一组锚点的差。每次建索引得到的排序结果不保证相同"
-        }
-      },
-      {
-        "value": {
-          "en": "0.0006",
-          "zh": "0.0006"
-        },
-        "label": {
-          "en": "the largest gap in nDCG@10 between BGE-base-en-v1.5 with exact search and Pyserini's flat condition, over six datasets, found on TREC-COVID. On the other five it is at most 0.0004",
-          "zh": "BGE-base-en-v1.5 加精确搜索与 Pyserini 的 flat 条件在六个数据集上 nDCG@10 的最大差距，出现在 TREC-COVID 上。其余五个数据集上不超过 0.0004"
-        }
-      },
-      {
-        "value": {
-          "en": "+0.1123",
-          "zh": "+0.1123"
-        },
-        "label": {
-          "en": "nDCG@10 gained on NQ by reranking the hybrid's top 20 with gte-reranker-modernbert-base, the largest of six gains whose 95% interval lies above 0, at 697 model GFLOP a query",
-          "zh": "用 gte-reranker-modernbert-base 重排混合检索前 20 名，NQ 上 nDCG@10 的增益，是 95% 区间在 0 以上的六个增益里最大的，每个查询的模型计算量 697 GFLOP"
+          "en": "BEIR test sets on which BM25's nDCG@10 and Recall@100 equal Pyserini's published values to four decimals",
+          "zh": "BM25 的 nDCG@10 和 Recall@100 与 Pyserini 公布值四位小数相同的 BEIR 测试集数"
         }
       }
     ],
     "note": {
-      "en": "The anchors are the four-decimal values in Pyserini's `beir.yaml` at one commit, for fusion the numbers of its BEIR fusion page at that commit, and for reranking the three-decimal values of Table 2 of the BEIR paper. The tolerance of 0.005 in nDCG@10 was fixed for BM25 before any BM25 result existed; for BGE it was committed together with the first BGE results, and for BM25 multifield and reranking before any of their results. The BM25 checksums hold on amd64. The BGE, HNSW, fused and reranked figures each come from one machine; the vectors and the rerankers' logits depend on the CPU in their last bits, so exact values can differ on another. Pyserini's own run files were not compared line by line. Approximate search uses vecindex's HNSW graph, first written in recserve, over the same vectors: at ef 200, 400 and 800, it holds on average at least 0.9912 of a query's exact top 10 on every dataset. Fusing the BM25 and BGE runs as Pyserini does, by RRF and by the sum of min-max normalised scores (Normalize), gives nDCG@10 within 0.005 of Pyserini's published fusion numbers on all six datasets; the largest differences, 0.0036 and 0.0043 above, are on ArguAna. Against the BGE run alone, neither fused run's 95% bootstrap interval lies above zero on any dataset; it lies below zero for RRF on FiQA, ArguAna and SCIDOCS and for Normalize on ArguAna and SCIDOCS. BM25 multifield, with title and text as two fields, is within 0.0001 of Pyserini's nDCG@10 and equals its Recall@100 to four decimals on the six datasets and NQ. A reranking gain counts where its 95% interval lies above 0. Reranking's cost is counted in tokens and model FLOPs, and timed on NQ alone: over the hybrid's top 20, 0.726 s a query for MiniLM and 6.807 s for gte on one CPU thread. Pairs are cut to 512 tokens, below gte's 8,192.",
-      "zh": "锚点是 Pyserini 的 `beir.yaml` 在某一个提交上的四位小数值，融合的锚点是同一提交上它的 BEIR 融合页面的数字，重排的锚点是 BEIR 论文表 2 的三位小数值。nDCG@10 的容差 0.005，对 BM25 是在任何 BM25 结果出来之前定下的，对 BGE 是和第一批 BGE 结果一起提交的，对 BM25 multifield 和重排是在它们的任何结果出来之前定下的。BM25 的校验和在 amd64 上成立。BGE、HNSW、融合和重排的数字各自来自一台机器；向量和重排模型输出的 logit 末几位取决于 CPU，换一台机器具体数值可能不同。Pyserini 自己的 run 文件没有逐行比过。近似搜索用 vecindex 的 HNSW 图（最初写在 recserve 里），向量相同：在 ef 为 200、400 和 800 时，每个数据集上 HNSW 的前 10 名平均至少包含精确前 10 名中的 0.9912。融合按 Pyserini 的做法把 BM25 和 BGE 的 run 合起来，用 RRF 和 min-max 归一化后相加（Normalize）两种方法，六个数据集上的 nDCG@10 与 Pyserini 公布的融合结果相差都在 0.005 以内；差得最多的是 ArguAna，分别高 0.0036 和 0.0043。和单独的 BGE run 相比，两种融合在任何数据集上的 95% bootstrap 区间都不在零以上；RRF 在 FiQA、ArguAna 和 SCIDOCS 上、Normalize 在 ArguAna 和 SCIDOCS 上，区间整体在零以下。BM25 multifield 把标题和正文作为两个字段，在六个数据集和 NQ 上，nDCG@10 与 Pyserini 的相差不超过 0.0001，Recall@100 四位小数相同。重排的增益只在 95% 区间整体在 0 以上时才算数。重排的成本按 token 数和模型 FLOPs 计，只在 NQ 上计过时间：重排混合检索的前 20 名，单个 CPU 线程上每个查询 MiniLM 用 0.726 秒，gte 用 6.807 秒。每对查询和文档截到 512 个 token，低于 gte 的 8,192。"
+      "en": "nDCG@10 scores a query's first ten results from 0 to 1. The gate's rule was written down before Wayfair's data was downloaded; Amazon's was looked at when the rule was made. The tolerance of 0.005 for BM25 was fixed before any BM25 result existed. Exact search is within 0.0006 of Pyserini's numbers and fusion within 0.005, on six datasets. The BGE, HNSW, fused and reranked figures come from one machine each, and on another CPU their last digits can differ.",
+      "zh": "nDCG@10 给每个查询的前十个结果打 0 到 1 分。gate 的规则在下载 Wayfair 的数据之前就写定；Amazon 的数据在制定规则时看过。BM25 的容差 0.005 在任何 BM25 结果出来之前定下。在六个数据集上，精确搜索与 Pyserini 的数字相差不超过 0.0006，融合不超过 0.005。BGE、HNSW、融合和重排的数字各自来自一台机器，换一种 CPU 末几位可能不同。"
     },
     "source": {
       "label": {
-        "en": "Benchmarks",
-        "zh": "基准测试"
+        "en": "README",
+        "zh": "README"
       },
-      "url": "https://github.com/sHyanorn/retrieval-lab/blob/5fa01075afdd7d6146209ae4f47d3132feeee721/docs/BENCHMARKS.md"
+      "url": "https://github.com/sHyanorn/retrieval-lab/blob/5b62fa52eb7e21b06f8b5232c6c15a128ec5d7ce/README.md"
     }
   },
   "problem": [
     {
-      "en": "Two implementations of one BM25 configuration still differ in details of tokenization and stemming, and can differ in stop words, in how title and text are joined, in how the document length is encoded and in how tied scores are ordered.",
-      "zh": "同一套 BM25 配置的两个实现，在分词和词干提取的细节上仍然会有差别，在停用词、标题和正文怎么拼接、文档长度怎么编码、同分的结果怎么排序上也可能不同。"
+      "en": "A team changes its search engine, its index or its embedding model and asks whether the new version may go live. An average hides queries that broke, and a rule that allows no broken query blocks most improvements. `gate` reads the results of any engine and compares the two versions query by query. It fails a candidate when queries that break significantly outnumber those that gain as much, when the average falls, or when a query you listed loses its right answers. It passes one when the queries show that the average loses at most 5%, and otherwise says about how many more judged queries would settle it.",
+      "zh": "团队换了搜索引擎、索引或嵌入模型，想知道新版能不能上线。平均值会掩盖变坏的查询，而不允许任何一个查询变坏的规则又会拦下大多数改进。`gate` 读取任何引擎的结果，逐个查询比较两个版本。变坏的查询显著多于同样幅度变好的查询、平均值下降，或者你列出的某个查询丢了正确答案，就判不通过。查询能说明平均值最多损失 5% 时判通过，其余情况给出大约还要判多少个查询才能定下来。"
     },
     {
-      "en": "This project builds its retrieval components in Go. BM25, BM25 multifield, exact dense search and fusion are each accepted against a published number that a third party can reproduce with public commands and data: the BEIR test sets with fewer than 200,000 documents, with NQ for BM25 multifield, and the numbers on Pyserini's BEIR reproducibility page and, for fusion, on its BEIR fusion page. MiniLM reranking BM25 multifield's top 100 is accepted against BEIR's BM25+CE, from Table 2 of the BEIR paper. A dataset outside the tolerance is not tuned toward the anchor. Its cause is found and recorded. HNSW is measured against exact search on the same vectors, and reranking the hybrid against the hybrid, neither with a pass threshold.",
-      "zh": "这个项目用 Go 实现检索的各个组件。BM25、BM25 multifield、用精确搜索的稠密检索和融合各自对照一个已公布的数字验收，第三方用公开的命令和数据就能复现：文档数少于 20 万的 BEIR 测试集，BM25 multifield 另加 NQ；以及 Pyserini 的 BEIR 复现页面上的数字，融合用的是它的 BEIR 融合页面上的数字。MiniLM 重排 BM25 multifield 的前 100 名，对照 BEIR 论文表 2 里的 BM25+CE 验收。超出容差的数据集不朝着锚点去调，要找到原因并记录下来。HNSW 对照同一批向量上的精确搜索来度量，重排混合检索对照混合检索本身来度量，两者都不设通过阈值。"
+      "en": "Hybrid search fuses BGE-base's ranking with BM25's. Alone it did not help. With the reranker gte over its first 20 results it beat BGE-base alone on five of the seven datasets and lost on SCIDOCS, for 6.8 s of CPU time a query on NQ; the smaller MiniLM took 0.7 s, beat it on NQ only and lost on four. The parts are checked first: BM25, exact search, fusion and reranking are each accepted against numbers that Pyserini or BEIR publish.",
+      "zh": "混合检索把 BGE-base 的排序和 BM25 的排序融合起来。单靠融合没有帮助。用 gte 重排它的前 20 个结果后，它在七个数据集中的五个上胜过单用 BGE-base，在 SCIDOCS 上落后，代价是在 NQ 上每个查询 6.8 秒的 CPU 时间；较小的 MiniLM 用 0.7 秒，只在 NQ 上胜出，在四个数据集上落后。各个组件先经过核对：BM25、精确搜索、融合和重排各自对照 Pyserini 或 BEIR 公布的数字验收。"
     },
     {
-      "en": "Done so far: the evaluation harness; BM25 with title and text in one field and, as BM25 multifield, in two; dense retrieval with exact search and with vecindex's HNSW graph; fusion of the BM25 and BGE runs; and cross-encoder reranking. MiniLM over BM25 multifield's top 100 is within 0.0005 of BEIR's BM25+CE on the six datasets and NQ; on ArguAna that first stage keeps each query's own document, and with the standard one MiniLM gives 0.4172 against BEIR's 0.311. Reranking the top 100 of the hybrid, the RRF fusion of BM25 and BGE-base, MiniLM gains on NQ alone and loses on five datasets.",
-      "zh": "目前做完的有：评测台、BM25（标题和正文放在一个字段里，以及作为 BM25 multifield 分成两个字段），用精确搜索和用 vecindex 的 HNSW 图做的稠密检索，BM25 与 BGE 两路 run 的融合，以及交叉编码器重排。MiniLM 重排 BM25 multifield 的前 100 名，在六个数据集和 NQ 上与 BEIR 的 BM25+CE 相差都不超过 0.0005；ArguAna 上这一路第一阶段保留每个查询自己的文档，用标准的第一阶段时 MiniLM 得到 0.4172，BEIR 是 0.311。重排混合检索（BM25 与 BGE-base 的 RRF 融合）的前 100 名时，MiniLM 只在 NQ 上提高，在五个数据集上下降。"
-    },
-    {
-      "en": "On this harness a pre-registered study compared eight embedding models on seven BEIR datasets, searching four HNSW graphs per model and dataset. A model's loss is its nDCG@10 under exact search minus that under HNSW, and a difference below 0.005 counts as negligible. At equal search parameters, ef 40, the loss depends on the model (H1 supported): averaged over the datasets it runs from 0.0040 to 0.0193, and the registered test separates 19 of the 28 pairs of models, 8 of them by more than 0.005. With each graph searched at the smallest ef that finds 0.95 of the exact top 10, it does not (H2 supported): on the six datasets where every model can be matched to that recall within 0.01, the test separates no pair and the 90% interval of the spread between models ends at 0.0047, while each model loses 0.0101 to 0.0120. There HNSW keeps the exact-search order (H3 supported): of the 21 pairs that exact search orders, none is reversed and one is left unordered. At the recall-0.95 setting the build alone moves a model's nDCG@10 on a dataset by 0.005 or more in 15 of 49 cases, by up to 0.0203 across four builds (H4 not supported). Fusing with BM25 by RRF at ef 100 removes 0.24 of the loss, with a 95% interval of 0.16 to 0.33, short of the half that H5 required (not supported).",
-      "zh": "在这套评测台上，一项预注册研究比较了 8 个嵌入模型在 7 个 BEIR 数据集上的表现，每个模型和数据集各搜索 4 张 HNSW 图。模型的损失是精确搜索的 nDCG@10 减去 HNSW 的 nDCG@10，差距小于 0.005 视为可以忽略。搜索参数相同（ef 都是 40）时，损失随模型而变（H1 成立）：按数据集平均，从 0.0040 到 0.0193；登记的检验在 28 对模型中分出了 19 对，其中 8 对相差超过 0.005。每张图都用能找回精确前 10 名中 0.95 的最小 ef 搜索时，损失不再随模型而变（H2 成立）：在每个模型的召回率都能对齐到 0.95（相差不超过 0.01）的 6 个数据集上，检验分不出任何一对模型，模型间极差的 90% 区间上端是 0.0047，而每个模型的损失在 0.0101 到 0.0120 之间。在这一召回率下，HNSW 保持精确搜索给出的模型顺序（H3 成立）：精确搜索分得出先后的 21 对里，没有一对颠倒，有一对分不出先后。在召回率 0.95 的设置下，单是建图这一项，就让某个模型在某个数据集上的 nDCG@10 在 49 种情形中的 15 种里变动 0.005 或更多，4 次建图之间最多相差 0.0203（H4 不成立）。在 ef 为 100 时用 RRF 与 BM25 融合，消除了损失中的 0.24，95% 区间 0.16 到 0.33，不到 H5 要求的一半（不成立）。"
+      "en": "A pre-registered study asked what HNSW, the approximate index, costs eight embedding models. At `ef` 40, the same setting for all, they lost 0.0040 to 0.0193 of nDCG@10 on average, so the loss depends on the model. With `ef` set so that each index finds 95% of the exact top 10, all eight lost about the same on six datasets, 0.0101 to 0.0120, and kept the order that exact search gives them. So set `ef` for each model by what its index finds. Building the graph again moved nDCG@10 by 0.005 or more in 15 of 49 cases, by up to 0.0203. Fusion with BM25 removed 24% of the loss at `ef` 100, where the registration had expected half.",
+      "zh": "一项预注册研究问的是：近似索引 HNSW 让 8 个嵌入模型各损失多少。所有模型都用 `ef` 40 时，nDCG@10 平均损失 0.0040 到 0.0193，损失随模型而变。把 `ef` 调到每个索引都能找回精确前 10 名中的 95% 时，8 个模型在六个数据集上的损失差不多，在 0.0101 到 0.0120 之间，并且保持精确搜索给出的次序。所以 `ef` 要按每个模型的索引实际找回多少来设。重新建图，在 49 种情形中的 15 种里让 nDCG@10 变动 0.005 或更多，最多 0.0203。`ef` 为 100 时，与 BM25 融合消除了 24% 的损失，登记时预期的是一半。"
     }
   ],
   "architecture": {
@@ -228,12 +224,23 @@
       }
     },
     "description": {
-      "en": "`scripts/data.sh` downloads the six BEIR datasets, and NQ for BM25 multifield and reranking, and checks them by SHA-256. `cmd/bm25` indexes the title and text of each document with Bleve, as one field or, for BM25 multifield, as two, and ranks the test queries with Lucene's BM25, computed from Bleve's postings. `cmd/embed` encodes each corpus with BGE-base-en-v1.5 on ONNX Runtime, and `cmd/dense` encodes the queries and searches every vector. `cmd/bm25` and `cmd/dense` each write a TREC run file of the top 1000 per query. `cmd/rerank` takes the top k of a run, BM25 multifield's or the hybrid's, scores each query and document pair with ms-marco-MiniLM-L6-v2 or gte-reranker-modernbert-base on ONNX Runtime, and writes the candidates in their new order as a run file. `cmd/eval` scores a run as `trec_eval -c` does, and `scripts/check-eval.sh` compares its output with trec_eval v10.0 as text. `cmd/table` computes the metric tables from the run files or their per-query measures and sets each figure that has an anchor beside Pyserini's or BEIR's published value; with `-dense` it also compares each document vector of SciFact, NFCorpus and ArguAna with the one in Pyserini's prebuilt index.",
-      "zh": "`scripts/data.sh` 下载六个 BEIR 数据集，BM25 multifield 和重排还要下载 NQ，都按 SHA-256 校验。`cmd/bm25` 用 Bleve 给每篇文档的标题和正文建索引，放在一个字段里，BM25 multifield 则分成两个字段，再用 Lucene 的 BM25 公式在 Bleve 的倒排表上为测试查询排出结果。`cmd/embed` 用 ONNX Runtime 上的 BGE-base-en-v1.5 编码每个语料，`cmd/dense` 编码查询并与每个向量比较。`cmd/bm25` 和 `cmd/dense` 各自写出每个查询前 1000 名的 TREC run 文件。`cmd/rerank` 取一个 run 的前 k 名，来自 BM25 multifield 或混合检索，用 ONNX Runtime 上的 ms-marco-MiniLM-L6-v2 或 gte-reranker-modernbert-base 给每一对查询和文档打分，再按新顺序写成 run 文件。`cmd/eval` 按 `trec_eval -c` 的规则给 run 文件打分，`scripts/check-eval.sh` 把它的输出与 trec_eval v10.0 的输出按文本比较。`cmd/table` 从 run 文件或其逐查询指标算出指标表，有锚点的数字排在 Pyserini 或 BEIR 公布的数值旁边；加上 `-dense` 时，它还把 SciFact、NFCorpus 和 ArguAna 每篇文档的向量与 Pyserini 预建索引里的向量比较。"
+      "en": "`scripts/data.sh` downloads the BEIR datasets and checks them by SHA-256. `cmd/bm25` indexes each document with Bleve and ranks the test queries with Lucene's BM25, computed from Bleve's postings. `cmd/embed` encodes each corpus with BGE-base-en-v1.5 on ONNX Runtime, and `cmd/dense` encodes the queries and searches every vector. Both write a TREC run file of the top 1000 per query. `cmd/rerank` scores the top k of a run again with ms-marco-MiniLM-L6-v2 or gte-reranker-modernbert-base. `cmd/eval` scores a run as `trec_eval -c` does, and `cmd/table` sets each figure that has an anchor beside Pyserini's or BEIR's published value; with `-dense` it also compares document vectors with those in Pyserini's prebuilt index. `cmd/gate`, which the diagram leaves out, reads two run files and the judged answers.",
+      "zh": "`scripts/data.sh` 下载 BEIR 数据集，按 SHA-256 校验。`cmd/bm25` 用 Bleve 给每篇文档建索引，再用 Lucene 的 BM25 公式在 Bleve 的倒排表上为测试查询排出结果。`cmd/embed` 用 ONNX Runtime 上的 BGE-base-en-v1.5 编码每个语料，`cmd/dense` 编码查询并与每个向量比较。两者都写出每个查询前 1000 名的 TREC run 文件。`cmd/rerank` 用 ms-marco-MiniLM-L6-v2 或 gte-reranker-modernbert-base 给一个 run 的前 k 名重新打分。`cmd/eval` 按 `trec_eval -c` 的规则给 run 文件打分，`cmd/table` 把有锚点的数字排在 Pyserini 或 BEIR 公布的数值旁边；加上 `-dense` 时，它还把文档向量与 Pyserini 预建索引里的向量比较。`cmd/gate` 没有画在图里，它读取两个 run 文件和已判定的答案。"
     }
   },
   "decisions": {
     "items": [
+      {
+        "id": "D095",
+        "title": {
+          "en": "Three verdicts, with cannot tell among them",
+          "zh": "三种结论，包括分辨不出"
+        },
+        "body": {
+          "en": "The gate passes a candidate, exit status 0, only when no rule fails it and the 95% interval of the change shows that the average loses at most 5%, or the loss you accept with `-max-loss`. It fails one by its rules, exit status 2. Everything else is `cannot tell`, exit status 3. Before this rule few queries let nearly everything pass: on 100 of Amazon's queries the gate passed a candidate that is 13% worse in 31 of 100 draws.",
+          "zh": "只有在没有规则判不通过、并且变化量的 95% 区间说明平均值最多损失 5%（或你用 `-max-loss` 接受的损失）时，gate 才放行候选，退出状态 0。违反规则的判不通过，退出状态 2。其余都是 `cannot tell`，退出状态 3。没有这条规则时，查询少，几乎什么都能通过：用 Amazon 的 100 个查询，一个差 13% 的候选在 100 次抽样里有 31 次被放行。"
+        }
+      },
       {
         "id": "D004",
         "title": {
@@ -268,17 +275,6 @@
         }
       },
       {
-        "id": "D010",
-        "title": {
-          "en": "Document text and length, read off Pyserini's vectors",
-          "zh": "文档文本和长度，从 Pyserini 的向量上读出来"
-        },
-        "body": {
-          "en": "Pyserini publishes no encoding command for its prebuilt BGE indexes, and its own encoder defaults to 256 tokens. Its indexes hold the document vectors, so the choice was read off them: title and text joined by a space, at most 512 tokens, gave cosines of at least 0.999999 on the first 160 SciFact documents, where 256 tokens gave a lowest of 0.960.",
-          "zh": "Pyserini 没有公布它预建的 BGE 索引是用什么命令编码的，它自己的编码器默认是 256 个 token。它的索引里存着文档向量，所以选择是从向量上读出来的：标题和正文用空格拼接、最多 512 个 token，在 SciFact 的前 160 篇文档上余弦都不低于 0.999999；256 个 token 时最低是 0.960。"
-        }
-      },
-      {
         "id": "D012",
         "title": {
           "en": "CI checks the dense results by tolerance, not by checksum",
@@ -290,7 +286,7 @@
         }
       }
     ],
-    "source": "https://github.com/sHyanorn/retrieval-lab/blob/9195dc36ad39526c1f43fb099757738e11c41b12/docs/DECISIONS.md"
+    "source": "https://github.com/sHyanorn/retrieval-lab/blob/5b62fa52eb7e21b06f8b5232c6c15a128ec5d7ce/docs/DECISIONS.md"
   },
   "challenges": [
     {
@@ -332,19 +328,19 @@
     },
     {
       "title": {
-        "en": "What the study leaves out",
-        "zh": "研究没有覆盖的"
+        "en": "What the gate and the study leave out",
+        "zh": "gate 和研究没有覆盖的"
       },
       "body": {
-        "en": "The study covers one HNSW implementation, corpora of up to 2.7 million documents, English text and these eight models. It does not report latency: equal ef means equal search parameters, not equal cost. The spread of four builds understates that of all builds. The vectors are not archived, so a rerun encodes again and its graphs and runs differ in detail. BEIR's judgements are sparse, and a document nobody judged counts as not relevant.",
-        "zh": "研究只涉及一种 HNSW 实现、文档数不超过 270 万的语料、英文文本和这 8 个模型。它不报告延迟：ef 相同只是搜索参数相同，并不意味着开销相同。4 次建图之间的差距会低估所有可能建图之间的差距。向量没有存档，重跑需要重新编码，建出的图和 run 在细节上会不同。BEIR 的相关性标注是稀疏的，没人标注过的文档按不相关计。"
+        "en": "With 25 queries, the gate's most common verdict is that they cannot tell, so judge 100 or more. Up to five broken queries can pass, unless you list those that matter. A document that nobody judged counts as not relevant, so a new engine can fail for finding good ones. The study covers English text, up to 2.7 million documents, eight models and one HNSW implementation, on BEIR's sparse judgements. At equal `ef` the cost of two models can differ, and reranking is timed on NQ only.",
+        "zh": "只有 25 个查询时，gate 最常给出的结论是分辨不出，所以要判 100 个以上。最多五个变坏的查询可能被放过，除非你把重要的查询列出来。没人判过的文档按不相关计，所以新引擎可能因为找到了好文档而判不通过。研究只涉及英文文本、不超过 270 万篇文档、8 个模型和一种 HNSW 实现，用的是 BEIR 稀疏的标注。`ef` 相同时，两个模型的开销可以不同；重排只在 NQ 上计过时间。"
       },
       "link": {
         "label": {
           "en": "Study results",
           "zh": "研究结果"
         },
-        "url": "https://github.com/sHyanorn/retrieval-lab/blob/9195dc36ad39526c1f43fb099757738e11c41b12/docs/STUDY.md"
+        "url": "https://github.com/sHyanorn/retrieval-lab/blob/5b62fa52eb7e21b06f8b5232c6c15a128ec5d7ce/docs/STUDY.md"
       }
     }
   ],
