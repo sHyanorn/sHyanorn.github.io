@@ -131,7 +131,8 @@ const home = (await getEntry('home', 'home'))!.data
   const begin = () =>
     requestAnimationFrame(async () => {
       await painted()
-      await (able ? live() : plain())
+      // Forced colours hide the field, and then there is nothing to search.
+      if (backdrop.clientWidth) await (able ? live() : plain())
     })
   if (document.readyState === 'complete') begin()
   else addEventListener('load', begin)

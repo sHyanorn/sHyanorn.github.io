@@ -1,17 +1,19 @@
-// Text over the home page background keeps its contrast in light and dark,
-// at several points of the animation and over the CSS fallback (D015). Each
-// check hides the text, screenshots the first screen and compares every
-// pixel behind each text element with its colour: 4.5:1, or 3:1 for large
-// text. The still frame under reduced motion is checked too. axe cannot see
-// through a canvas or a gradient, so it must list this text as needing
-// review, never as passed.
+// Text over the home page's first screen keeps its contrast in light and dark:
+// over the live search (D025) with the pointer near the text, over its still
+// picture, over the plain background (D015) at several points of its animation
+// and over the CSS fallback. Each check hides the text, screenshots the first
+// screen and compares every pixel behind each line of text with its colour:
+// 4.5:1, or 3:1 for large text. Lines, not the boxes of their elements: points
+// fill the room beside a short line. axe cannot see through a canvas or a
+// gradient, so it must list this text as needing review, never as passed.
 //
 // SCREENSHOTS=1 also saves the first screen in each state to
-// artifacts/screens/. BACKGROUND_TIMES sets the points in seconds of
-// animation, 0 being the first frame: BACKGROUND_TIMES=0,30,90.
+// artifacts/screens/. BACKGROUND_TIMES sets the points in seconds of the plain
+// background's animation, 0 being the first frame: BACKGROUND_TIMES=0,30,90.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { openPaused } from './gl'
+import { openPaused, withoutWasm } from './gl'
+import { atRest, live, openSearch, readout } from './search'
 import { BASE } from './site'
 
 const screenshots = !!process.env.SCREENSHOTS
@@ -32,18 +34,18 @@ interface TextBox {
 }
 
 /**
- * Elements with text of their own drawn straight over the background, with
- * no background of their own in between; marks each with data-over-backdrop.
- * Runs in the page.
+ * The lines of text drawn straight over the background, with no background of
+ * their own in between, each 2 px wider on every side; marks their elements
+ * with data-over-backdrop. Runs in the page.
  */
 function textOverBackdrop(): TextBox[] {
   const backdrop = document.querySelector('.backdrop')!.getBoundingClientRect()
   const boxes: TextBox[] = []
   for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
-    const hasText = [...el.childNodes].some(
+    const texts = [...el.childNodes].filter(
       (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim(),
     )
-    if (!hasText) continue
+    if (!texts.length) continue
     let covered = false
     for (
       let a: Element | null = el;
@@ -57,24 +59,30 @@ function textOverBackdrop(): TextBox[] {
       )
         covered = true
     }
-    const r = el.getBoundingClientRect()
-    const top = Math.ceil(Math.max(r.top, backdrop.top, 0))
-    const bottom = Math.floor(Math.min(r.bottom, backdrop.bottom, innerHeight))
-    if (covered || r.width < 1 || bottom <= top) continue
+    if (covered) continue
     const style = getComputedStyle(el)
     const size = parseFloat(style.fontSize)
-    el.dataset.overBackdrop = ''
-    boxes.push({
-      label: `${el.tagName.toLowerCase()} "${el.textContent!.trim().slice(0, 30)}"`,
-      color: style.color,
-      large: size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700),
-      clip: {
-        x: Math.ceil(r.left),
-        y: top,
-        width: Math.floor(r.right) - Math.ceil(r.left),
-        height: bottom - top,
-      },
-    })
+    const range = document.createRange()
+    for (const text of texts) {
+      range.selectNodeContents(text)
+      for (const r of range.getClientRects()) {
+        const left = Math.max(0, Math.floor(r.left - 2))
+        const right = Math.min(innerWidth, Math.ceil(r.right + 2))
+        const top = Math.floor(Math.max(r.top - 2, backdrop.top, 0))
+        const bottom = Math.ceil(
+          Math.min(r.bottom + 2, backdrop.bottom, innerHeight),
+        )
+        if (r.width < 1 || bottom <= top) continue
+        el.dataset.overBackdrop = ''
+        boxes.push({
+          label: `${el.tagName.toLowerCase()} "${el.textContent!.trim().slice(0, 30)}"`,
+          color: style.color,
+          large:
+            size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700),
+          clip: { x: left, y: top, width: right - left, height: bottom - top },
+        })
+      }
+    }
   }
   return boxes
 }
@@ -204,7 +212,37 @@ for (const viewport of viewports) {
         expect(await marked(axe.incomplete), 'left for review').toBe(over)
       }
 
-      test('animation', async ({ page, browser }) => {
+      test('live search', async ({ page, browser }) => {
+        test.slow()
+        const decoder = await browser.newPage()
+        await openSearch(page, BASE)
+        await live(page)
+        const { width, height } = viewport
+        for (const [i, [x, y]] of [
+          [0.5, 0.27],
+          [0.25, 0.52],
+          [0.4, 0.66],
+        ].entries()) {
+          await page.mouse.move(x * width, y * height)
+          // While the trail is lit, then with the ten alone.
+          await page.waitForTimeout(450)
+          await check(page, decoder, `live${i}`)
+          await atRest(page)
+          await check(page, decoder, `rest${i}`)
+        }
+        await checkAxe(page)
+      })
+
+      test('still picture', async ({ page, browser }) => {
+        const decoder = await browser.newPage()
+        // Tests run on SwiftShader, which counts as no GPU.
+        await page.goto(BASE)
+        await expect(readout(page).getByRole('button')).toBeVisible()
+        await check(page, decoder, 'picture')
+        await checkAxe(page)
+      })
+
+      test('plain background', async ({ page, browser }) => {
         test.slow()
         const decoder = await browser.newPage()
         await openPaused(page, BASE)
@@ -219,8 +257,9 @@ for (const viewport of viewports) {
         await checkAxe(page)
       })
 
-      test('still frame', async ({ page, browser }) => {
+      test('plain background, still', async ({ page, browser }) => {
         const decoder = await browser.newPage()
+        await page.addInitScript(withoutWasm)
         await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.goto(BASE)
         await expect(page.locator('.backdrop canvas')).toHaveClass('ready')
