@@ -110,6 +110,11 @@ code {
   font-size: 0.9em;
 }
 
+/* An install command can hold a path wider than a phone. */
+p code {
+  overflow-wrap: anywhere;
+}
+
 /* Shiki writes both themes as variables (D005); the colour scheme picks one. */
 .astro-code,
 .astro-code span {
