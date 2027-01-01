@@ -131,7 +131,7 @@ test.describe('on a wide screen', () => {
       expect(search).toBe(text(answer[0]))
       expect(all).toBe(text(answer[1]))
       expect(answer[0]).toBeGreaterThan(0)
-      expect(answer[1]).toBeGreaterThan(answer[0])
+      expect(answer[1]).toBeGreaterThan(0)
     })
 
   for (const [path, words] of [

@@ -11,7 +11,7 @@ import (
 
 // scattered returns a field over n points drawn from a seed, half of them in
 // one corner, and the generator for queries.
-func scattered(t *testing.T, n int) (*Field, *rand.Rand) {
+func scattered(t testing.TB, n int) (*Field, *rand.Rand) {
 	t.Helper()
 	r := rand.New(rand.NewPCG(1, 2))
 	points := make([]float32, 2*n)
@@ -28,25 +28,68 @@ func scattered(t *testing.T, n int) (*Field, *rand.Rand) {
 	return f, r
 }
 
-// sorted returns the squared distances from the query to all points, nearest
-// first, computed here and not by the package.
-func sorted(f *Field) []float32 {
-	var all []float32
-	for i := 0; i < len(f.points); i += 2 {
-		dx, dy := f.points[i]-f.query[0], f.points[i+1]-f.query[1]
-		all = append(all, dx*dx+dy*dy)
+// byLibrary returns the ten nearest points by the library's own distance, all
+// points scored one at a time and sorted.
+func byLibrary(f *Field) []vec.Hit {
+	all := make([]vec.Hit, len(f.points)/2)
+	for i := range all {
+		d := vec.L2Sq32(f.query[:], f.points[2*i:2*i+2])
+		all[i] = vec.Hit{ID: int32(i), Score: -float64(d)}
 	}
-	slices.Sort(all)
-	return all
+	slices.SortFunc(all, func(a, b vec.Hit) int {
+		if vec.Better(a, b) {
+			return -1
+		}
+		return 1
+	})
+	return all[:Nearest]
 }
 
-func TestAllFindsTheNearest(t *testing.T) {
-	f, r := scattered(t, 2000)
-	for range 50 {
+func TestAllIsTheLibrarysTenToTheBit(t *testing.T) {
+	// 2,003 points leave a rest of three after the last four; the copies tie.
+	f, r := scattered(t, 2003)
+	copy(f.points[2*1500:2*1510], f.points[2*40:2*50])
+	f, err := New(f.points, 8, 60, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range 2003 {
 		f.At(r.Float32()*1000, r.Float32()*1000)
-		if got, want := f.All(), sorted(f)[:Nearest]; !slices.Equal(got[:], want) {
-			t.Fatalf("query %v: got %v, want %v", f.query, got, want)
+		if i%2 == 0 {
+			f.At(f.points[2*i], f.points[2*i+1])
 		}
+		if got, want := f.All(), byLibrary(f); !slices.Equal(got[:], want) {
+			t.Fatalf("query %v:\ngot  %v\nwant %v", f.query, got, want)
+		}
+	}
+}
+
+func TestAllGivesATieToTheLowerID(t *testing.T) {
+	// Twelve points, all 5 from the query: the tenth place is a tie too.
+	f, err := New([]float32{5, 0, 0, 5, -5, 0, 0, -5, 3, 4, 4, 3, -3, 4, -4, 3, 3, -4, 4, -3, -3, -4, -4, -3}, 8, 60, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := f.All(), byLibrary(f); !slices.Equal(got[:], want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+// BenchmarkAll and BenchmarkSearch give the two times that the page shows, when
+// run in WebAssembly.
+func BenchmarkAll(b *testing.B) {
+	f, r := scattered(b, 20000)
+	for b.Loop() {
+		f.At(r.Float32()*1000, r.Float32()*1000)
+		f.All()
+	}
+}
+
+func BenchmarkSearch(b *testing.B) {
+	f, r := scattered(b, 20000)
+	for b.Loop() {
+		f.At(r.Float32()*1000, r.Float32()*1000)
+		f.Search()
 	}
 }
 
