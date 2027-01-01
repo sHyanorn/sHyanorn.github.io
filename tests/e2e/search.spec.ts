@@ -343,6 +343,32 @@ test.describe('on a wide screen', () => {
     expect(errors).toEqual([])
   })
 
+  test('a context lost while a trail is lit raises no error', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page)
+    await openSearch(page, BASE)
+    await live(page)
+    await page.mouse.move(1000, 300)
+    // Half a second after the last question no answer is due, which would take
+    // the next frame back, and the last trail still fades.
+    const lit = await page.evaluate(async () => {
+      for (let quiet = 0, asked = 0; quiet < 30; quiet++) {
+        await new Promise(requestAnimationFrame)
+        if (window.asked.length !== asked) quiet = 0
+        asked = window.asked.length
+      }
+      const lit = window.lit.length
+      window.gl!.getExtension('WEBGL_lose_context')!.loseContext()
+      return lit
+    })
+    expect(lit, 'points lit when the context goes').toBeGreaterThan(10)
+    const button = page.getByRole('button', { name: 'Start the search' })
+    await expect(button).toBeVisible()
+    expect(await ink(page), 'the still picture').toBeGreaterThan(0.005)
+    expect(errors).toEqual([])
+  })
+
   test('a context that does not return brings the button, which opens another', async ({
     page,
   }) => {
