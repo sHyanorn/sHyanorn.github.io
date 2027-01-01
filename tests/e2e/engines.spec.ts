@@ -91,6 +91,11 @@ for (const [screen, device] of [
       await expect(order.locator('.pick span')).toHaveText(
         /^accepted, \d+(st|nd|rd|th) in the queue$/,
       )
+      await page.locator('.tape').scrollIntoViewIfNeeded()
+      await expect(
+        page.locator('.tape b').first(),
+        "the last trade's price",
+      ).toBeInViewport({ ratio: 0.9 })
 
       await press('.plug button')
       await expect(page.locator('.verdict')).toHaveText(
