@@ -1,0 +1,98 @@
+---
+title: "Do nothing to 2% of a shop's customers, and a 95% interval says they spend less in 22% of random draws"
+project: uplift-checks
+date: 2027-01-02
+summary: "In the orders of a British online shop, Welch's 95% interval called a random 2% of the customers worse in 16% to 29% of the draws, depending on the period, where 2.5% is expected. Seven Python packages agree. The interval is narrowest when the group holds no big spender. Cutting the large group to the size of the small one, or a permutation test, removes the alarms; seeing a real gain takes a larger group."
+kind: note
+math: false
+---
+
+import RandomGroups from '../../components/figures/RandomGroups.astro'
+
+Take the customers of a British online gift shop, call a random 2% of them treated, do nothing to them, and compare what the two groups spend in the next 28 days. Welch's 95% interval for the difference lies wholly below 0 in 22% of the draws, where 2.5% is expected. That is the median of 13 periods; the lowest is 16% and the highest 29%. It almost never lies wholly above 0.
+
+A small holdout, or a rollout to 2% of the users, can therefore look harmful when nothing has happened. Two things stop that: cut the large group at random to the size of the small one before you compute the interval, or use a permutation test. Neither finds a 20% gain in so small a group. For that the group has to grow.
+
+The shop is [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii). Each period has 4,314 to 5,739 existing customers, many of them wholesalers, and 12% to 25% of them order. The small group has 86 to 115 customers.
+
+## Why the small group looks worse
+
+A few customers bring much of the revenue: here the top 1% of buyers bring 10% to 28% of it, depending on the period. A random 2% of the customers usually holds none of them, so its mean is low. The width of the interval comes from the same amounts, so without a big spender it is narrow as well, and a low, narrow interval misses 0. When the group does hold a big spender, its mean and the width both jump, and the interval holds 0.
+
+<RandomGroups />
+
+In the period of the figure the small group has 87 customers. In 1,733 of 2,000 draws it held none of the top 1% of buyers. The median width was £105, and 447 intervals lay wholly below 0. In the other 267 draws the median width was £365, and none did.
+
+With equal groups the big spenders fall on both sides alike, and the errors even out.
+
+This is known. [Kohavi et al.](https://www.exp-platform.com/Documents/2014%20experimentersRulesOfThumb.pdf) (2014) ask for 355 times the squared skewness as the number of users in each group, and recommend groups of equal size. The median skewness of this shop is 24, which asks for about 209,000 customers a group. [Gong et al.](https://arxiv.org/abs/2510.23666) (2025) derive how skewness and unequal groups tilt the t-test to one side. This note adds seven packages, real orders and a check for your own data.
+
+## Seven packages, one answer
+
+| Package and call | Its 95% interval | 2% treated | 50% treated |
+|---|---|---:|---:|
+| pingouin 0.7.0 `ttest`; tea-tasting 2.0.0 `Mean`; spotify-confidence 4.1.0 `StudentsTTest` | Welch's | 22.4 (16.3 to 29.4) | 2.2 (1.2 to 3.1) |
+| econml 0.17.1 `LinearDRLearner`, linear models | doubly robust score | 19.6 (14.1 to 27.3) | 2.1 (1.4 to 2.9) |
+| causalml 0.18.0 `LRSRegressor` | linear regression | 22.6 (16.5 to 29.6) | 2.2 (1.1 to 3.0) |
+| obp 0.5.7 self-normalised IPW | bootstrap of the log | 21.9 (13.3 to 31.2) | 4.2 (1.2 to 9.5) |
+| vw-estimators 0.2.2 `gaussian` | normal, on weighted rewards | 24.3 (15.7 to 32.8) | 4.8 (1.0 to 10.2) |
+
+Percent of draws in which the shop's treated group is called worse: the median of the 13 periods, with the lowest and the highest. Every package computes the interval it says it computes. The last two value a policy from a log, here "treat everyone", and the interval is held against the mean amount of the whole log. Equal groups help them less, because there is no second group to balance the first.
+
+More users help slowly. In made-up shops 5% of the users buy, and the amounts are lognormal with sigma 1 or 2, so that the top 1% of buyers bring 9% or 37% of the revenue. Welch's interval calls a 2% group worse in 19% and 41% of the logs with 5,000 users, in 11% and 30% with 20,000, and in 6% and 19% with 200,000, where the small group has 4,000 users.
+
+## What to do
+
+**Check your own metric.** Take last month's amount for every user, zeros included, and the share you plan to treat:
+
+```python
+import numpy as np
+from scipy.stats import ttest_ind_from_stats
+
+
+def false_alarms(amounts, share, draws=2000, seed=0):
+    """How often Welch's 95% interval calls a random group of users worse, and better."""
+    amounts = np.asarray(amounts, dtype=float)
+    rng, users, size = np.random.default_rng(seed), len(amounts), round(len(amounts) * share)
+    groups = (amounts[rng.choice(users, size, replace=False, shuffle=False)] for _ in range(draws))
+    total, squares = np.array([(group.sum(), group @ group) for group in groups]).T
+
+    def describe(total, squares, size):
+        mean = total / size
+        return mean, np.sqrt((squares / size - mean**2) * size / (size - 1)), size
+
+    rest = describe(amounts.sum() - total, amounts @ amounts - squares, users - size)
+    t, p = ttest_ind_from_stats(*describe(total, squares, size), *rest, equal_var=False)
+    return np.mean((p < 0.05) & (t < 0)), np.mean((p < 0.05) & (t > 0))
+```
+
+For the period of the figure it returns 22.9% worse and 0.0% better with 2% treated, and 2.1% and 2.2% with half of the customers treated. For 200,000 users it took less than 15 s.
+
+**Cut the large group, or permute.** The cut is one line, `rest = rng.choice(rest, len(small), replace=False)`, and your package stays as it is. Fix the seed before you look. A permutation test, such as `scipy.stats.permutation_test`, asks how often a random split gives the small group as little money. In each cell: how often the small group is called worse / better, in percent, as the median of the 13 periods for the shop.
+
+| | Welch as it is | Large group cut | Permutation test |
+|---|---:|---:|---:|
+| Nothing changed; shop, 2% | 22.4 / 0.0 | 1.6 / 1.5 | 2.5 / 2.4 |
+| Nothing changed; shop, 10% | 12.5 / 0.1 | 1.7 / 1.5 | 2.6 / 2.6 |
+| Same mean, other pattern; made up, 20,000 users, sigma 2, 2% | 39.6 / 0.0 | 3.6 / 0.2 | 11.2 / 2.7 |
+| Same mean, other pattern; made up, 200,000 users, sigma 1, 2% | 7.1 / 0.6 | 4.0 / 1.9 | 8.8 / 6.9 |
+| 20% more buyers; shop, 2% | 11.1 / 0.1 | 0.4 / 4.0 | 0.6 / 3.5 |
+| 20% more buyers; shop, 10% | 2.1 / 0.8 | 0.2 / 7.2 | 0.1 / 7.1 |
+
+The permutation test is exact when the treatment changes nothing at all. It errs when the treatment keeps the mean and changes the pattern: in those two rows half of the treated buyers stop and the others spend twice as much. The cut holds up better there.
+
+**Make the group larger.** With 2% treated, all three miss the 20% gain in the shop almost always, and Welch as it is calls it a loss in 11% of the draws. In the made-up shop of 20,000 users with sigma 1, the permutation test sees the gain in 5% of the logs with 2% treated, in 20% with 10% and in 46% with half. The cut costs more once the group is large: with 200,000 users, sigma 1 and 10% treated it sees the gain in 74% of the logs, the permutation test in 94%.
+
+Capping the amounts at the 99th percentile of the orders left 16% false alarms in the shop at 2%. It works better with many users, where 19.1% falls to 6.5% (200,000 users, sigma 2), and it answers for the capped money. The percentile bootstrap left 21%, and the corrected p-value of Gong et al. 17%.
+
+## `XGBTRegressor` is another matter
+
+causalml's `XGBTRegressor` raises false alarms to both sides, with equal groups too: in the shop at 50% treated its interval misses 0 in 35% of the draws, where 5% is expected. It takes the standard error from the residuals of the rows its trees were fitted on, and trees leave those too small. With a small group the estimate is off as well, because the model of the small group predicts too much for everyone else. In the made-up shop of 200,000 users with sigma 1 and 2% treated, it calls the group better in 87% of the logs.
+
+I [reported](https://github.com/uber/causalml/issues/1513) the narrow intervals. Since version 0.19.0 the [documentation](https://github.com/uber/causalml/blob/v0.19.0/docs/inference.rst?plain=1#L21-L29) says that they can be too narrow, and advises to fit on one set of rows and estimate on another. The counts at 5,000 users are the same as in 0.18.0. A change has been proposed.
+
+## Limits
+
+This is one shop with many wholesalers, seen 13 times: the periods share customers. With fewer big spenders the alarms are rarer, which is what the check is for. The made-up shops give each user one amount at most. econml and causalml got five features of pure noise, so nothing here speaks about features that predict spending.
+
+The [programs, versions and every count](https://github.com/sHyanorn/sHyanorn.github.io/tree/main/docs/article-sources/small-group-called-worse) are in this site's repository.

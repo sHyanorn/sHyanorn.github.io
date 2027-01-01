@@ -25,6 +25,7 @@ const routes = [
   'articles/per-query-release-check/',
   'articles/push-volume-logging-designs/',
   'articles/recency-penalty-not-detected/',
+  'articles/small-group-called-worse/',
   'articles/training-objectives/',
   'articles/uplift-model-differences/',
   'articles/where-the-frozen-bundle-scored-zero/',
