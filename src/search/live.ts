@@ -479,8 +479,11 @@ export async function mountSearch(
       const next = quiet
         ? goal
         : level + (goal - level) * (1 - Math.exp(-dt / (goal ? 70 : 90)))
-      if (!goal && next < 0.02) lit.delete(point)
-      else lit.set(point, next)
+      if (!goal && next < 0.02) {
+        lit.delete(point)
+        continue
+      }
+      lit.set(point, next)
       if (Math.abs(goal - next) > 0.01) changing = true
       if (goal) line(centre, at(point), 0.55 * next, 1)
       dot(point, 3.4 * (0.4 + 0.6 * next), next)

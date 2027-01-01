@@ -1,9 +1,10 @@
-// The home page background (D015): it draws once WebGL2 is ready, and falls
-// back to the CSS gradient, without errors, when WebGL2 is missing, the
-// shaders fail or the context is lost. A touch screen as the primary pointer
-// keeps the gradient and never loads the WebGL module. Reduced motion and a
-// software renderer get one still frame; a fine pointer moves the glows a
-// little. Tests run as on a hardware renderer unless they name another.
+// The home page's plain background (D015), which a browser without
+// WebAssembly keeps in place of the live search (D025): it draws once WebGL2
+// is ready, and falls back to the CSS gradient, without errors, when WebGL2 is
+// missing, the shaders fail or the context is lost. A touch screen as the
+// primary pointer keeps the gradient and never loads the WebGL module. Reduced
+// motion and a software renderer get one still frame; a fine pointer moves the
+// glows a little. Tests run as on a hardware renderer unless they name another.
 import { expect, test, type Page } from '@playwright/test'
 import {
   draws,
@@ -13,6 +14,7 @@ import {
   instrument,
   openPaused,
   uniform,
+  withoutWasm,
 } from './gl'
 import { BASE } from './site'
 
@@ -40,6 +42,7 @@ async function expectFallback(page: Page) {
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(instrument)
   await page.addInitScript(fakeRenderer, GPU)
+  await page.addInitScript(withoutWasm)
 })
 
 for (const path of homes) {
@@ -120,10 +123,10 @@ test('a lost context hides the canvas until it is restored', async ({
 test('a context lost and restored while the shaders link sets up once', async ({
   page,
 }) => {
-  // Holds animation frames, as a hidden tab does, and counts buffers and links.
+  // Holds animation frames from the first link on, as a hidden tab does, and
+  // counts buffers and links.
   await page.addInitScript(() => {
     window.buffers = 0
-    window.held = []
     window.links = 0
     const gl = WebGL2RenderingContext.prototype
     const { createBuffer, linkProgram } = gl
@@ -132,7 +135,7 @@ test('a context lost and restored while the shaders link sets up once', async ({
       return createBuffer.call(this)
     }
     gl.linkProgram = function (program) {
-      window.links!++
+      if (!window.links!++) window.held = []
       return linkProgram.call(this, program)
     }
     const { requestAnimationFrame } = window

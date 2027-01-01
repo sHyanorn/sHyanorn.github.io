@@ -1,4 +1,5 @@
-// Helpers for the home page background tests (D015).
+// Helpers for the tests of the home page's first screen: the live search
+// (D025), and the plain background of a browser without WebAssembly (D015).
 import { expect, type Page } from '@playwright/test'
 
 declare global {
@@ -90,12 +91,18 @@ export const draws = (page: Page) => page.evaluate(() => window.draws)
 export const uniform = (page: Page, name: string) =>
   page.evaluate((n) => window.uniforms[n], name)
 
+/** Takes WebAssembly away, so that the page keeps its plain background; runs in the page before its scripts. */
+export function withoutWasm() {
+  delete (window as { WebAssembly?: unknown }).WebAssembly
+}
+
 /**
- * Opens a page on a hardware renderer with its clock stopped, then runs it up
- * to the background's first frame.
+ * Opens a page without WebAssembly on a hardware renderer with its clock
+ * stopped, then runs it up to the background's first frame.
  */
 export async function openPaused(page: Page, path: string) {
   await page.addInitScript(fakeRenderer, GPU)
+  await page.addInitScript(withoutWasm)
   await page.clock.install({ time: 0 })
   await page.clock.pauseAt(1000)
   await page.goto(path)

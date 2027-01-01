@@ -162,16 +162,51 @@ for (const colorScheme of ['light', 'dark'] as const)
     }
   })
 
-// An area whose work has no project page yet links to its repository
-// (D022); every area's work has a page now, so no area has a link.
-for (const path of [BASE, `${BASE}zh/`])
-  test(`${path}: three areas, none with a repository link`, async ({
+// Each area is one number, one sentence of at most 20 English words that says
+// what it is, and a link to the project it comes from (D027).
+for (const [path, lang] of [
+  [BASE, 'en'],
+  [`${BASE}zh/`, 'zh'],
+] as const)
+  test(`${path}: three areas, each a number, a sentence and its project`, async ({
     page,
   }) => {
+    const { areas } = JSON.parse(
+      readFileSync('src/content/site/home.json', 'utf8'),
+    )
     await page.goto(path)
-    await expect(page.locator('.areas dt')).toHaveCount(3)
-    await expect(page.locator('.areas dd a')).toHaveCount(0)
+    const shown = page.locator('.areas > div')
+    await expect(shown).toHaveCount(3)
+    for (const [i, area] of areas.entries()) {
+      const one = shown.nth(i)
+      await expect(one.locator('dt')).toHaveText(area.title[lang])
+      await expect(one.locator('strong')).toHaveText(area.value[lang])
+      await expect(one.locator('dd span')).toHaveText(area.label[lang])
+      await expect(one.getByRole('link')).toHaveAttribute(
+        'href',
+        `${path}projects/${area.project}/`,
+      )
+      expect(area.label.en.split(/\s+/).length).toBeLessThanOrEqual(20)
+    }
   })
+
+// On a phone the headline breaks between words, not at the hyphen of
+// server-side.
+test('the headline keeps server-side on one line', async ({ page }) => {
+  await page.goto(BASE)
+  for (const width of [320, 360, 375, 390, 412, 430, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 })
+    const lines = await page.locator('h1').evaluate((h1) => {
+      const text = h1.firstChild!
+      const at = text.textContent!.indexOf('server-side')
+      const range = document.createRange()
+      range.setStart(text, at)
+      range.setEnd(text, at + 'server-side'.length)
+      return new Set([...range.getClientRects()].map((r) => r.top)).size
+    })
+    expect(lines, `at ${width} px`).toBe(1)
+  }
+})
 
 // Two cards a row under the first, so ten projects fill six rows, the last
 // card alone.

@@ -21,10 +21,10 @@ export function paint(
   for (let i = 0; i < dots.length; i += DOT) {
     const x = dots[i] * view.scale + view.dx
     const y = dots[i + 1] * view.scale + view.dy
-    if (x < 0 || y < 0 || x > view.width || y > view.height) continue
+    const r = dots[i + 2]
+    if (x < -r || y < -r || x > view.width + r || y > view.height + r) continue
     const layer = Math.round(dots[i + 3] * open(view, x, y) * STEPS)
     if (!layer) continue
-    const r = dots[i + 2]
     layers[layer - 1].moveTo(x + r, y)
     layers[layer - 1].arc(x, y, r, 0, 7)
   }
