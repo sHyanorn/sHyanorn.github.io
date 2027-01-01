@@ -105,6 +105,7 @@ const tapeItem =
                   type="button"
                   class:list={['row', { open: side === BUY && i === 0 }]}
                   data-price={price}
+                  aria-describedby="live-hint"
                   style={`--i:${i}`}
                 >
                   <span class="price">{number(price)}</span>
@@ -164,7 +165,9 @@ const tapeItem =
         </p>
       </div>
       <div class="mine" role="group" aria-label={t.mine} tabindex="0">
-        <p class="hint">{t.hint}</p>
+        <p class="hint" id="live-hint">
+          {t.hint}
+        </p>
         <ol></ol>
       </div>
       <p class="status sr" role="status"></p>
@@ -204,11 +207,11 @@ const tapeItem =
           </dd>
         </div>
       </dl>
-      <p class="verdict" role="status"></p>
+      <p class="verdict"></p>
     </section>
     <section class="million" aria-label={t.million}>
       <button type="button">{t.million}</button>
-      <p class="result" role="status">
+      <p class="result">
         <b></b>
         <span></span>
       </p>

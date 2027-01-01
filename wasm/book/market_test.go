@@ -72,7 +72,7 @@ func TestOwnOrderFollowsItsEvents(t *testing.T) {
 	if first.done != 15 || first.left != 5 || first.lowest != 101 || first.highest != 102 || first.place != 1 {
 		t.Errorf("first: %+v", first)
 	}
-	if second.done != 0 || second.left != 7 || second.place != 2 || second.before != 5 {
+	if second.done != 0 || second.left != 7 || second.place != 2 {
 		t.Errorf("second: %+v", second)
 	}
 	sell(102, 8)

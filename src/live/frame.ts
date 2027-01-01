@@ -50,16 +50,14 @@ export interface Order {
   reason: number
   lowest: number
   highest: number
-  /** In its price's queue, from 1, and the quantity in front; 0 when it does not rest. */
+  /** In its price's queue, from 1; 0 when it does not rest. */
   place: number
-  ahead: number
 }
 
 export interface Frame {
   /** The highest price of the buyers' rows; the sellers' start one above. */
   centre: number
   orders: number
-  qty: number
   /** Commands in the log so far. */
   commands: number
   hash: string
@@ -73,12 +71,12 @@ export interface Frame {
   log: ArrayLike<number>
 }
 
-const HEADER = 12
+const HEADER = 11
 
 const hex = (n: number) => (n >>> 0).toString(16).padStart(8, '0')
 
 export function readFrame(data: number[] | Int32Array): Frame {
-  const [, centre, orders, qty, commands, ...rest] = data.slice(0, HEADER)
+  const [, centre, orders, commands, ...rest] = data.slice(0, HEADER)
   const [levels, resting, trades, mine, log, high, low] = rest
   let at = HEADER
   const list = <T>(n: number, width: number, read: (v: number[]) => T) =>
@@ -90,7 +88,6 @@ export function readFrame(data: number[] | Int32Array): Frame {
   return {
     centre,
     orders,
-    qty,
     commands,
     hash: hex(high) + hex(low),
     levels: list(levels, 4, ([side, price, qty, orders]) => ({
@@ -112,7 +109,7 @@ export function readFrame(data: number[] | Int32Array): Frame {
       taker,
       own: own === 1,
     })),
-    mine: list(mine, 13, (v) => ({
+    mine: list(mine, 12, (v) => ({
       id: v[0],
       side: v[1],
       type: v[2],
@@ -125,7 +122,6 @@ export function readFrame(data: number[] | Int32Array): Frame {
       lowest: v[9],
       highest: v[10],
       place: v[11],
-      ahead: v[12],
     })),
     log: data.slice(at, at + log),
   }

@@ -39,8 +39,7 @@ type order struct {
 	highest    book.Price
 	state      int32
 	reason     book.Reason
-	place, of  int32 // in the queue, from 1, filled in by frame
-	before     book.Qty
+	place      int32 // in the queue, from 1, filled in by frame
 	hasResting bool
 }
 
@@ -213,15 +212,14 @@ func hash(b *book.Book) uint64 {
 // price levels, the orders, the trades, the visitor's orders and the
 // commands the page has not seen yet. src/live/frame.ts reads it.
 const (
-	headerLen = 12
+	headerLen = 11
 	frameCap  = 1 << 17
 )
 
 func (m *market) frame(out []int32, from int) []int32 {
 	var levels [2 * shown]book.Level
 	sides := [2]book.Side{book.Buy, book.Sell}
-	var resting []book.Order
-	resting = m.book.Orders(resting)
+	resting := m.book.Orders(nil)
 
 	out = append(out, make([]int32, headerLen)...)
 	nLevels, nOrders := 0, 0
@@ -234,22 +232,19 @@ func (m *market) frame(out []int32, from int) []int32 {
 		}
 	}
 	for i := range m.mine {
-		m.mine[i].place, m.mine[i].of, m.mine[i].before = 0, 0, 0
+		m.mine[i].place = 0
 	}
 	var place int32
-	var before, total book.Qty
 	for i, o := range resting {
 		if i == 0 || o.Price != resting[i-1].Price || o.Side != resting[i-1].Side {
-			place, before = 0, 0
+			place = 0
 		}
 		place++
-		total += o.Remaining
 		if o.Owner == visitor {
 			if mine := m.own(o.ID); mine != nil {
-				mine.place, mine.before = place, before
+				mine.place = place
 			}
 		}
-		before += o.Remaining
 		if m.onPage(o.Side, o.Price) {
 			own := int32(0)
 			if o.Owner == visitor {
@@ -269,7 +264,7 @@ func (m *market) frame(out []int32, from int) []int32 {
 	for _, o := range m.mine {
 		out = append(out, int32(o.id), int32(o.side), int32(o.kind), int32(o.price), int32(o.qty),
 			int32(o.done), int32(o.left), o.state, int32(o.reason), int32(o.lowest), int32(o.highest),
-			o.place, int32(o.before))
+			o.place)
 	}
 	nCommands := 0
 	for _, c := range m.log[min(from, len(m.log)):] {
@@ -282,7 +277,7 @@ func (m *market) frame(out []int32, from int) []int32 {
 	}
 	h := hash(m.book)
 	copy(out, []int32{
-		int32(len(out)), int32(m.centre), int32(len(resting)), int32(total), int32(len(m.log)),
+		int32(len(out)), int32(m.centre), int32(len(resting)), int32(len(m.log)),
 		int32(nLevels), int32(nOrders), int32(len(m.tape)), int32(len(m.mine)), int32(nCommands),
 		int32(h >> 32), int32(h),
 	})

@@ -99,9 +99,9 @@ function frame(rebuilding = false): number {
   const at = core.frame(known)
   const [length] = new Int32Array(core.mem.buffer, at, 1)
   const data = new Int32Array(core.mem.buffer, at, length).slice()
-  known = Math.max(known, data[4])
+  known = Math.max(known, data[3])
   self.postMessage({ type: 'frame', data, rebuilding }, [data.buffer])
-  return data[4]
+  return data[3]
 }
 
 function tick(): void {
@@ -119,8 +119,8 @@ function run(on: boolean): void {
 
 const bookHash = () => {
   const at = core.frame(known)
-  const header = new Uint32Array(core.mem.buffer, at, 12)
-  return (BigInt(header[10]) << 32n) | BigInt(header[11])
+  const header = new Uint32Array(core.mem.buffer, at, 11)
+  return (BigInt(header[9]) << 32n) | BigInt(header[10])
 }
 
 let hashBefore = 0n

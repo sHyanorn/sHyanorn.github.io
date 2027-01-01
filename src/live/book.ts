@@ -413,6 +413,7 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
         verdict.textContent = m.same
           ? t.same(number(m.commands), precise(m.ms))
           : t.different
+        status.textContent = verdict.textContent
         plugButton.removeAttribute('aria-disabled')
         return update()
     }
@@ -497,7 +498,6 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
       if (m.type === 'ready')
         second.postMessage({ type: 'send' } satisfies ToWorker)
       if (m.type === 'sending') {
-        result.style.setProperty('--sent', String(m.orders / 1_000_000))
         big.textContent = number(m.orders)
         small.textContent = ''
       }
@@ -507,6 +507,7 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
         sendButton.removeAttribute('aria-disabled')
         big.textContent = t.seconds(precise(m.ms / 1000))
         small.textContent = t.sent(number(m.trades))
+        status.textContent = `${big.textContent} ${small.textContent}`
       }
     }
     second.postMessage({
