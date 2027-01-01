@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { measure, type PageReport } from './js-budget'
+import { measure, programs, type PageReport } from './js-budget'
 
 const files: Record<string, string> = {
   'index.html':
@@ -14,6 +14,14 @@ const files: Record<string, string> = {
     '<link rel="stylesheet" href="/b/_astro/site.css">' +
     '<astro-island component-url="/b/_astro/island.js"></astro-island>',
   'plain/index.html': '<p>No scripts</p>',
+  'program/index.html':
+    '<div data-loader="/b/wasm/x.exec.js" data-wasm="/b/wasm/x.wasm.gz"></div>' +
+    '<script type="module" src="/b/_astro/starts.js"></script>',
+  '_astro/starts.js':
+    'new Worker(new URL(`/b/_astro/worker.js`,``+import.meta.url),{type:`module`})',
+  '_astro/worker.js': 'import"./shared.js";postMessage(1)',
+  'wasm/x.exec.js': 'globalThis.Go=class{}',
+  'wasm/x.wasm.gz': 'packed',
   '_astro/entry.js':
     'import{x}from"./shared.js";import("./later.js");console.log(x)',
   '_astro/shared.js': 'export const x=1',
@@ -24,10 +32,11 @@ const files: Record<string, string> = {
 const gz = (name: string) => gzipSync(files[name], { level: 9 }).length
 
 describe('measure', () => {
+  let dist: string
   let reports: Record<string, PageReport>
 
   beforeAll(async () => {
-    const dist = mkdtempSync(join(tmpdir(), 'js-budget-'))
+    dist = mkdtempSync(join(tmpdir(), 'js-budget-'))
     for (const [name, text] of Object.entries(files)) {
       mkdirSync(dirname(join(dist, name)), { recursive: true })
       writeFileSync(join(dist, name), text)
@@ -59,6 +68,19 @@ describe('measure', () => {
       '_astro/island.js',
       '_astro/shared.js',
     ])
+  })
+
+  it('counts a worker, what it imports and the loader of its program', () => {
+    expect(reports['program/index.html'].files).toEqual([
+      '_astro/shared.js',
+      '_astro/starts.js',
+      '_astro/worker.js',
+      'wasm/x.exec.js',
+    ])
+  })
+
+  it('lists the packed programs', () => {
+    expect(programs(dist)).toEqual([{ file: 'x.wasm.gz', bytes: 6 }])
   })
 
   it('reports pages without scripts as zero', () => {
