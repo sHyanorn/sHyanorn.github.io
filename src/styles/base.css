@@ -16,8 +16,11 @@
 }
 
 /* A link to a place in the page, and keyboard focus, stop 2rem below the
-   sticky header. */
+   sticky header. Without scroll anchoring, a reload returns to the place by
+   its distance from the top: by a block that is still entering, Chrome missed
+   it by up to 192 px (D014). */
 html {
+  overflow-anchor: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-height) + var(--space-4));
