@@ -37,7 +37,7 @@ This is known. [Kohavi et al.](https://www.exp-platform.com/Documents/2014%20exp
 | obp 0.5.7 self-normalised IPW | bootstrap, on weighted rewards | 21.9 (13.3 to 31.2) | 4.2 (1.2 to 9.5) |
 | vw-estimators 0.2.2 `gaussian` | normal, on weighted rewards | 24.3 (15.7 to 32.8) | 4.8 (1.0 to 10.2) |
 
-Percent of draws in which the shop's treated group is called worse: the median of the 13 periods, with the lowest and the highest. The last two packages estimate what a customer would bring if all were treated. A false alarm is an interval wholly below the mean of all customers. Equal groups help them less: no second group balances the first.
+Percent of draws in which the shop's treated group is called worse: the median of the 13 periods, with the lowest and the highest. The last two packages estimate what a customer would bring if all were treated. For them, a false alarm is an interval wholly below the mean of all customers. Equal groups help them less: no second group balances the first.
 
 causalml's `XGBTRegressor` errs for another reason: it takes the standard error from the rows its trees were fitted on, which makes it too small. It raises false alarms to both sides, 42% worse and 30% better in the shop with 2% treated, and 35% in all with half. I [reported this](https://github.com/uber/causalml/issues/1513). Since version 0.19.0 the [documentation](https://github.com/uber/causalml/blob/v0.19.0/docs/inference.rst?plain=1#L21-L29) says so, and advises to fit on one set of rows and estimate on another.
 
@@ -89,7 +89,7 @@ def welch_t(a, b, axis):
 permutation_test((small, rest), welch_t, batch=100).pvalue
 ```
 
-Keep `batch=100`: without it scipy holds all 9,999 splits at once, 9.4 GB for 20,000 users. With it, 200,000 users took about a minute and 1 GB.
+Keep `batch=100`: without it scipy holds all 9,999 splits at once, about 9 GB for 20,000 users. With it, 200,000 users took about a minute and 1 GB.
 
 Each cell is the percent of draws that call the small group worse / better; for the shop, the median of the 13 periods.
 
@@ -102,11 +102,11 @@ Each cell is the percent of draws that call the small group worse / better; for 
 | 20% more buyers; shop, 2% | 11.1 / 0.1 | 0.4 / 4.0 | 0.6 / 7.2 |
 | 20% more buyers; shop, 10% | 2.1 / 0.8 | 0.2 / 7.2 | 0.2 / 13.3 |
 
-The permutation test is exact when the treatment changes nothing. When it keeps the mean and changes the pattern, the test needs enough buyers in the small group. In those two rows half of the treated buyers stop and the others spend twice as much. With about 100 buyers left it errs as much as the cut. With about 10 left it calls the group worse in 8.9% of the draws, the cut in 3.6%. If nine of ten buyers stop and the tenth spends ten times as much, one to three are left in the shop's 2%, and both fail: 28% for the permutation test, 23% for the cut.
+The permutation test is exact when the treatment changes nothing. When the treatment keeps the mean and changes the pattern, the test needs enough buyers in the small group. In those two rows half of the treated buyers stop and the others spend twice as much. With about 100 buyers left it errs as much as the cut. With about 10 left it calls the group worse in 8.9% of the draws, the cut in 3.6%. If nine of ten buyers stop and the tenth spends ten times as much, one to three are left on average in the shop's 2%, and often none, and both fail: 28% for the permutation test, 23% for the cut.
 
 Permuting the difference in means is not enough: with 200,000 users it calls the group worse in 8.8% and better in 6.9% when only the pattern changes. [Chung and Romano](https://arxiv.org/abs/1304.5939) (2013) show why. Groups that differ in size and variance upset it however large they are; with t the error shrinks as they grow.
 
-**Make the group larger.** In the made-up shop of 20,000 users with sigma 1, the permutation test sees the gain in 9% of the draws with 2% treated, in 25% with 10% and in 46% with half. The cut costs more once the group is large: with 200,000 users, sigma 1 and 10% treated it sees the gain in 74% of the draws, the permutation test in 96%.
+**Make the group larger.** In the made-up shop of 20,000 users with sigma 1, the permutation test sees the 20% gain in 9% of the draws with 2% treated, in 25% with 10% and in 46% with half. The cut costs more once the group is large: with 200,000 users, sigma 1 and 10% treated it sees the gain in 74% of the draws, the permutation test in 96%.
 
 Capping at the 99th percentile of the buyers' amounts left 16% false alarms in the shop at 2%. With 200,000 users and sigma 2 it lowers 19.1% to 6.5%. It does not see what changes above the cap. The percentile bootstrap left 21%, and the corrected p-value of Gong et al. 17%.
 

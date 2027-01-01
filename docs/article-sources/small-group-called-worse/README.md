@@ -57,7 +57,7 @@ Added on 2027-01-01 after a reader counted again, and pushed before the first ru
 After that run:
 
 - **All three hold,** so the permutation test of Welch's t has the other one's place in the article.
-- **A correction.** Both permutation tests counted a draw in which no treated user bought as no alarm. They give a p-value there, so such draws now count, and each of them turned out to be called worse. That moves the cells of 5,000 users with 2% treated by at most 0.8 points when nothing changed, and the shop's cells where nine of ten buyers stop by 5.7 to 36.5 points. The three conditions hold before and after.
+- **A correction.** Both permutation tests counted a draw in which no treated user bought as no alarm. They give a p-value there, so such draws now count, and each of them turned out to be called worse. That moves the cells of 5,000 users with 2% treated by at most 0.8 points when nothing changed, and the shop's cells where nine of ten buyers stop by 5.7 to 36.5 points, median 21.6, the percent of draws without a buyer. The three conditions hold before and after.
 
 ## Made-up shops
 
