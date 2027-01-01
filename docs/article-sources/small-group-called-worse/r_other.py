@@ -69,6 +69,26 @@ def permutation(a, b, rng):
     return verdict(p, spent / len(a) - both.mean())
 
 
+def permutation_t(a, b, rng):
+    """The same splits, compared by Welch's t."""
+    buyers = np.concatenate([a, b])
+    buyers = buyers[buyers > 0]
+    counts = rng.hypergeometric(len(a), len(b), len(buyers), RESAMPLES)
+    drawn = rng.permuted(np.tile(buyers, (RESAMPLES, 1)), axis=1)
+    last = np.arange(RESAMPLES), np.maximum(counts, 1) - 1
+    sums, squares = (np.where(counts > 0, np.cumsum(x, axis=1)[last], 0) for x in (drawn, drawn**2))
+
+    def t(total, squared):
+        mean = [total / len(a), (buyers.sum() - total) / len(b)]
+        square = [squared / len(a), (buyers @ buyers - squared) / len(b)]
+        error = [(s - m**2) / (len(g) - 1) for s, m, g in zip(square, mean, (a, b))]
+        return (mean[0] - mean[1]) / np.sqrt(sum(error))
+
+    split, found = t(sums, squares), t(a.sum(), a @ a)
+    p = 2 * (min((split <= found).sum(), (split >= found).sum()) + 1) / (RESAMPLES + 1)
+    return verdict(p, found)
+
+
 def edgeworth(a, b, rng):
     """The corrected p-value of Gong et al., arXiv 2510.23666, equations 1, 2 and 5 to 7."""
     u, v = a.var(ddof=1) / len(a), b.var(ddof=1) / len(b)
@@ -90,6 +110,7 @@ RULES = dict(
     capped=capped,
     bootstrap=bootstrap,
     permutation=permutation,
+    permutation_t=permutation_t,
     edgeworth=edgeworth,
 )
 
@@ -127,10 +148,12 @@ def widths(cell, draws):
 
 if __name__ == "__main__":
     shop.run(call, "other", [dict(c, rule=r) for c in shop.CELLS for r in RULES])
-    changes = dict(shape=1), dict(gain=0.1), dict(gain=0.2), dict(gain=1 / 3)
+    changes = dict(times=2), dict(gain=0.1), dict(gain=0.2), dict(gain=1 / 3)
     changed = [dict(c, **change) for change in changes for c in shop.MADE]
     changed += [dict(c, gain=0.2) for c in shop.REAL if c["share"] < 0.5]
-    shop.run(call, "other", [dict(c, rule=r) for c in changed for r in ("welch", "trimmed", "permutation")])
+    changed += [dict(c, times=k) for k in (2, 10) for c in shop.REAL if c["share"] == 0.02]
+    rules = "welch", "trimmed", "permutation", "permutation_t"
+    shop.run(call, "other", [dict(c, rule=r) for c in changed for r in rules])
     with Pool() as pool, open("out/widths.jsonl", "w") as out:
         for cell in shop.CELLS:
             draws = pool.map(partial(draw, cell), range(2000), 50)

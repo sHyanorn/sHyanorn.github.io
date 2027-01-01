@@ -54,15 +54,15 @@ def ab(cell, log):
             new = (t == 1) & (y == 0)
             new &= rng.random(len(y)) < cell["gain"] * len(buyers) / (len(y) - len(buyers))
             y[new] = rng.choice(buyers, new.sum())
-        return t, y
-    n = cell["users"]
-    t = np.zeros(n, dtype=np.int64)
-    t[: round(n * cell["share"])] = 1
-    buys = rng.random(n) < cell["buyers"] * (1 + cell.get("gain", 0) * t)
-    y = np.zeros(n)
-    y[buys] = orders(rng, cell["sigma"], buys.sum())
-    if cell.get("shape"):  # half as many treated buyers, each spending twice as much: the same mean
-        y[t == 1] *= 2 * (np.random.default_rng([5, log]).random(t.sum()) < 0.5)
+    else:
+        n = cell["users"]
+        t = np.zeros(n, dtype=np.int64)
+        t[: round(n * cell["share"])] = 1
+        buys = rng.random(n) < cell["buyers"] * (1 + cell.get("gain", 0) * t)
+        y = np.zeros(n)
+        y[buys] = orders(rng, cell["sigma"], buys.sum())
+    if "times" in cell:  # one in so many treated buyers stays and spends so many times as much: the same mean
+        y[t == 1] *= cell["times"] * (np.random.default_rng([5, log]).random(t.sum()) < 1 / cell["times"])
     return t, y
 
 

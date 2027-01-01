@@ -32,7 +32,8 @@ def key(name, cell, customers):
         call = f"{name} {call}"
     shop = cell.get("start", "made-up")
     gain = f"{cell['gain']:.0%} more buyers" if "gain" in cell else ""
-    change = gain or ("half the buyers, twice the amount" if "shape" in cell else "none")
+    times = f"1 in {cell['times']} buyers left, {cell['times']} times the amount" if "times" in cell else ""
+    change = gain or times or "none"
     return call, shop, cell.get("users") or customers[shop], cell["share"], cell.get("sigma", ""), change
 
 
@@ -106,7 +107,7 @@ def main():
                 body.append([call] + found)
         table(f"Made-up shops, change: {change}; % worse/better by users, share, sigma", head, body)
     head = ["Call"] + [f"{p} {side}" for p in ("2%", "10%", "50%") for side in SIDES]
-    for change in ("none", "20% more buyers"):
+    for change in dict.fromkeys(r["change"] for r in rows if r["shop"] != "made-up"):
         body = []
         for call in calls:
             row = [call]
