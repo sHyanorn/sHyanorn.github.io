@@ -3,7 +3,7 @@
 # dependencies = ["numpy==2.6.0", "scipy==1.18.1"]
 # tool.uv.exclude-newer = "2027-01-01T00:00:00Z"
 # ///
-"""The same logs under other rules, and the width of Welch's interval with and without a large order."""
+"""The same logs under other rules, and the width of Welch's interval with and without a top buyer."""
 
 import shop
 
@@ -99,30 +99,28 @@ def call(cell, log):
     return *RULES[cell["rule"]](y[t == 1], y[t == 0], np.random.default_rng([9, log])), 0
 
 
-def width(cell, large, log):
-    """Width of Welch's interval, whether the small group holds a large order, whether it is called worse."""
+def draw(cell, log):
+    """Welch's interval, the difference in means, and the largest amount in the small group."""
     t, y = shop.ab(cell, log)
-    low, high = welch(y[t == 1], y[t == 0], None)
-    return high - low, y[t == 1].max() >= large, high < 0
+    a, b = y[t == 1], y[t == 0]
+    low, high = welch(a, b, None)
+    return low, a.mean() - b.mean(), high, a.max()
 
 
-def widths(cell, pool):
-    """An order is large when it is one of the largest that together make half of the shop's revenue."""
+def widths(cell, draws):
+    """What Welch's interval does when the small group holds one of the top 1% of buyers, and when not."""
     if "start" in cell:
         y = np.sort(shop.ab(cell, 0)[1])[::-1]
-        large = y[np.searchsorted(np.cumsum(y), y.sum() / 2)]
+        top = y[round((y > 0).sum() / 100) - 1]
     else:
-        large = np.exp(cell["sigma"] ** 2 / 2)
-    wide, holds, worse = np.array(pool.map(partial(width, cell, large), range(2000), 50)).T
-    holds = holds == 1
-    return dict(
-        cell=cell,
-        without=int((~holds).sum()),
-        width_without=float(np.median(wide[~holds])) if (~holds).any() else None,
-        width_with=float(np.median(wide[holds])) if holds.any() else None,
-        worse_without=int(worse[~holds].sum()),
-        worse_with=int(worse[holds].sum()),
-    )
+        top = np.exp(cell["sigma"] * stats.norm.ppf(0.99) - cell["sigma"] ** 2 / 2)
+    low, _, high, largest = np.array(draws).T
+    row = dict(cell=cell)
+    for name, rows in (("without", largest < top), ("with", largest >= top)):
+        row[name] = int(rows.sum())
+        row["width_" + name] = float(np.median((high - low)[rows])) if rows.any() else None
+        row["worse_" + name] = int((high < 0)[rows].sum())
+    return row
 
 
 if __name__ == "__main__":
@@ -133,4 +131,5 @@ if __name__ == "__main__":
     shop.run(call, "other", [dict(c, rule=r) for c in changed for r in ("welch", "trimmed", "permutation")])
     with Pool() as pool, open("out/widths.jsonl", "w") as out:
         for cell in shop.CELLS:
-            out.write(json.dumps(widths(cell, pool)) + "\n")
+            draws = pool.map(partial(draw, cell), range(2000), 50)
+            out.write(json.dumps(dict(widths(cell, draws), first=draws[:100] if "start" in cell else [])) + "\n")

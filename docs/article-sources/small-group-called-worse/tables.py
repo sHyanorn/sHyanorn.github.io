@@ -56,11 +56,18 @@ def collect():
     write("results.tsv", KEYS + COUNTS, [dict(zip(KEYS + COUNTS, k + tuple(v))) for k, v in total.items()])
     write("shops.tsv", shops[0], [{k: round(v, 4) if isinstance(v, float) else v for k, v in s.items()} for s in shops])
     wide = []
+    first = {}
     for row in lines("out/widths.jsonl"):
+        first[row["cell"].get("start"), row["cell"]["share"]] = row.pop("first")
         _, shop, users, share, sigma, _ = key("", row.pop("cell"), customers)
         row = {k: round(v, 4) if isinstance(v, float) else v for k, v in row.items()}
         wide.append(dict(shop=shop, users=users, share=share, sigma=sigma, **row))
     write("widths.tsv", wide[0], wide)
+    # The figure of the article: 100 draws from the period whose count is the median of the 13.
+    real = [(v[1], k[1]) for k, v in total.items() if k[0] == "welch" and k[1] != "made-up" and k[3] == 0.02]
+    start = sorted((worse, shop) for worse, shop in real)[len(real) // 2][1]
+    draws = [[round(x, 2) for x in d[:3]] for d in sorted(first[start, 0.02], key=lambda d: d[1])]
+    (HERE / "draws.json").write_text(json.dumps(dict(start=start, draws=draws)) + "\n")
 
 
 def read(name):
