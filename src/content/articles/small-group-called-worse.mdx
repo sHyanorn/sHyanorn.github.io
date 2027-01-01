@@ -25,7 +25,7 @@ In the period of the figure the small group has 87 customers. In 1,733 of 2,000 
 
 With equal groups the big spenders fall on both sides alike, and the errors even out.
 
-This is known. [Kohavi et al.](https://www.exp-platform.com/Documents/2014%20experimentersRulesOfThumb.pdf) (2014) ask for 355 times the squared skewness as the number of users in each group, and recommend groups of equal size. The median skewness of this shop is 24, which asks for about 209,000 customers a group. [Gong et al.](https://arxiv.org/abs/2510.23666) (2025) derive how skewness and unequal groups tilt the t-test to one side. This note adds seven packages, real orders and a check for your own data.
+This is known. [Kohavi et al.](https://www.exp-platform.com/Documents/2014%20experimentersRulesOfThumb.pdf) (2014) ask for 355 times the squared skewness as the number of users in each group, unless the groups are equal, which they recommend. The median skewness of this shop is 24.3, which asks for about 209,000 customers a group. [Gong et al.](https://arxiv.org/abs/2510.23666) (2025) derive how skewness and unequal groups tilt the t-test to one side. This note adds seven packages, real orders and a check for your own data.
 
 ## Seven packages, one answer
 
@@ -34,12 +34,14 @@ This is known. [Kohavi et al.](https://www.exp-platform.com/Documents/2014%20exp
 | pingouin 0.7.0 `ttest`; tea-tasting 2.0.0 `Mean`; spotify-confidence 4.1.0 `StudentsTTest` | Welch's | 22.4 (16.3 to 29.4) | 2.2 (1.2 to 3.1) |
 | econml 0.17.1 `LinearDRLearner`, linear models | doubly robust score | 19.6 (14.1 to 27.3) | 2.1 (1.4 to 2.9) |
 | causalml 0.18.0 `LRSRegressor` | linear regression | 22.6 (16.5 to 29.6) | 2.2 (1.1 to 3.0) |
-| obp 0.5.7 self-normalised IPW | bootstrap of the log | 21.9 (13.3 to 31.2) | 4.2 (1.2 to 9.5) |
+| obp 0.5.7 self-normalised IPW | bootstrap, on weighted rewards | 21.9 (13.3 to 31.2) | 4.2 (1.2 to 9.5) |
 | vw-estimators 0.2.2 `gaussian` | normal, on weighted rewards | 24.3 (15.7 to 32.8) | 4.8 (1.0 to 10.2) |
 
-Percent of draws in which the shop's treated group is called worse: the median of the 13 periods, with the lowest and the highest. Every package computes the interval it says it computes. The last two value a policy from a log, here "treat everyone", and the interval is held against the mean amount of the whole log. Equal groups help them less, because there is no second group to balance the first.
+Percent of draws in which the shop's treated group is called worse: the median of the 13 periods, with the lowest and the highest. The last two packages estimate what a customer would bring if all were treated. Their interval is a false alarm when it lies wholly below the mean of all customers. Equal groups help them less, because there is no second group to balance the first.
 
-More users help slowly. In made-up shops 5% of the users buy, and the amounts are lognormal with sigma 1 or 2, so that the top 1% of buyers bring 9% or 37% of the revenue. Welch's interval calls a 2% group worse in 19% and 41% of the logs with 5,000 users, in 11% and 30% with 20,000, and in 6% and 19% with 200,000, where the small group has 4,000 users.
+causalml's `XGBTRegressor` is not in the table, because it errs for another reason. It takes the standard error from the rows its trees were fitted on, which makes it too small, and so it raises false alarms to both sides: 42% worse and 30% better in the shop with 2% treated, and 35% in all with half treated. I [reported this](https://github.com/uber/causalml/issues/1513). Since version 0.19.0 the [documentation](https://github.com/uber/causalml/blob/v0.19.0/docs/inference.rst?plain=1#L21-L29) says so, and advises to fit on one set of rows and estimate on another.
+
+More users help slowly. In made-up shops 5% of the users buy, and the amounts are lognormal with sigma 1 or 2, so that the top 1% of buyers bring 9% or 37% of the revenue. Each draw makes a new shop. Welch's interval calls a 2% group worse in 19% and 41% of the draws with 5,000 users, in 11% and 30% with 20,000, and in 6% and 19% with 200,000, where the small group has 4,000 users.
 
 ## What to do
 
@@ -53,6 +55,8 @@ from scipy.stats import ttest_ind_from_stats
 def false_alarms(amounts, share, draws=2000, seed=0):
     """How often Welch's interval calls a random group worse, and better."""
     rng, y = np.random.default_rng(seed), np.asarray(amounts, dtype=float)
+    if np.isnan(y).any():
+        raise ValueError("an amount is missing; no spending is written as 0")
     users, size = len(y), round(len(y) * share)
     total, squares = np.empty((2, draws))
     for i in range(draws):
@@ -85,15 +89,9 @@ For the period of the figure it returns 22.9% worse and 0.0% better with 2% trea
 
 The permutation test is exact when the treatment changes nothing at all. It errs when the treatment keeps the mean and changes the pattern: in those two rows half of the treated buyers stop and the others spend twice as much. The cut holds up better there.
 
-**Make the group larger.** With 2% treated, all three miss the 20% gain in the shop almost always, and Welch as it is calls it a loss in 11% of the draws. In the made-up shop of 20,000 users with sigma 1, the permutation test sees the gain in 5% of the logs with 2% treated, in 20% with 10% and in 46% with half. The cut costs more once the group is large: with 200,000 users, sigma 1 and 10% treated it sees the gain in 74% of the logs, the permutation test in 94%.
+**Make the group larger.** With 2% treated, all three miss the 20% gain in the shop almost always, and Welch as it is calls it a loss in 11% of the draws. In the made-up shop of 20,000 users with sigma 1, the permutation test sees the gain in 5% of the draws with 2% treated, in 20% with 10% and in 46% with half. The cut costs more once the group is large: with 200,000 users, sigma 1 and 10% treated it sees the gain in 74% of the draws, the permutation test in 94%.
 
-Capping the amounts at the 99th percentile of the orders left 16% false alarms in the shop at 2%. It works better with many users, where 19.1% falls to 6.5% (200,000 users, sigma 2), and it answers for the capped money. The percentile bootstrap left 21%, and the corrected p-value of Gong et al. 17%.
-
-## `XGBTRegressor` is another matter
-
-causalml's `XGBTRegressor` raises false alarms to both sides, with equal groups too: in the shop at 50% treated its interval misses 0 in 35% of the draws, where 5% is expected. It takes the standard error from the residuals of the rows its trees were fitted on, and trees leave those too small. With a small group the estimate is off as well, because the model of the small group predicts too much for everyone else. In the made-up shop of 200,000 users with sigma 1 and 2% treated, it calls the group better in 87% of the logs.
-
-I [reported](https://github.com/uber/causalml/issues/1513) the narrow intervals. Since version 0.19.0 the [documentation](https://github.com/uber/causalml/blob/v0.19.0/docs/inference.rst?plain=1#L21-L29) says that they can be too narrow, and advises to fit on one set of rows and estimate on another. The counts at 5,000 users are the same as in 0.18.0. A change has been proposed.
+Capping the amounts at the 99th percentile of the buyers' amounts left 16% false alarms in the shop at 2%. With 200,000 users and sigma 2 it cuts 19.1% to 6.5%. It does not see what changes above the cap. The percentile bootstrap left 21%, and the corrected p-value of Gong et al. 17%.
 
 ## Limits
 

@@ -12,6 +12,8 @@ from scipy.stats import ttest_ind_from_stats
 def false_alarms(amounts, share, draws=2000, seed=0):
     """How often Welch's interval calls a random group worse, and better."""
     rng, y = np.random.default_rng(seed), np.asarray(amounts, dtype=float)
+    if np.isnan(y).any():
+        raise ValueError("an amount is missing; no spending is written as 0")
     users, size = len(y), round(len(y) * share)
     total, squares = np.empty((2, draws))
     for i in range(draws):
