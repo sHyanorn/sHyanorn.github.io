@@ -2,8 +2,8 @@
   "title": "matching-engine",
   "order": 7,
   "summary": {
-    "en": "A limit order book matching engine in Go, for a small exchange, a simulator or a course: price-time priority, orders over REST, the book and the trades over WebSocket. If the engine crashes, no order, cancel or trade that it answered is lost; a power cut can cost the last 10 ms or more. It takes 25,000 requests a second for one symbol.",
-    "zh": "用 Go 写的限价订单簿撮合引擎，适合小型交易所、模拟器或课程：价格优先、时间优先，订单走 REST，订单簿和成交走 WebSocket。引擎崩溃时，已经应答的下单、撤单和成交一笔都不丢；断电可能丢掉最后 10 ms 或更多。单个交易对每秒能处理 25,000 个请求。"
+    "en": "A limit order book matching engine in Go, for a small exchange, a simulator or a course. If the engine crashes, no order, cancel or trade that it answered is lost; a power cut can cost the last 10 ms or more. It takes 25,000 requests a second for one symbol.",
+    "zh": "用 Go 写的限价订单簿撮合引擎，适合小型交易所、模拟器或课程。引擎崩溃时，已经应答的下单、撤单和成交一笔都不丢；断电可能丢掉最后 10 ms 或更多。单个交易对每秒能处理 25,000 个请求。"
   },
   "tags": [
     { "en": "Go", "zh": "Go" },
