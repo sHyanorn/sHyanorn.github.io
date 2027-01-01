@@ -258,6 +258,8 @@ export async function mountSearch(
       event.preventDefault()
       if (canvas !== stage) return
       renderer = null
+      // Takes back the frame already asked for, which has nothing to draw on.
+      run()
       still()
       patience = window.setTimeout(() => {
         if (!renderer) readout.offer()
