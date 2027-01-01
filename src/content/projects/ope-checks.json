@@ -2,8 +2,8 @@
   "title": "ope-checks",
   "order": 2,
   "summary": {
-    "en": "`ope_checks`, a Python package, tells you how far to trust an off-policy estimate on your own log: it puts a 95% interval around the estimate and tests how often such intervals hold the true value. It grew from four pre-registered studies of Open Bandit logs. The numbers of four published comparisons of estimators reproduce there; scored again by registered rules, three of the four do not hold.",
-    "zh": "`ope_checks` 是一个 Python 包，告诉你在自己的日志上能把一个离策略估计信到什么程度：它给估计加上 95% 区间，再测这样的区间有多少次包含真值。它来自对 Open Bandit 日志的四项预注册研究。四个已发表的估计器比较，论文里的数字都能在这份日志上复现；按登记的规则重新打分，其中三个不成立。"
+    "en": "`ope_checks`, a Python package, tells you how far to trust an off-policy estimate on your own log: it puts a 95% interval around the estimate and tests how often such intervals hold the true value. It grew from four pre-registered studies of Open Bandit logs. The numbers we reran from four published comparisons of estimators reproduce there; scored again by registered rules, three of the four do not hold.",
+    "zh": "`ope_checks` 是一个 Python 包，告诉你在自己的日志上能把一个离策略估计信到什么程度：它给估计加上 95% 区间，再测这样的区间有多少次包含真值。它来自对 Open Bandit 日志的四项预注册研究。四个已发表的估计器比较，重跑过的论文数字都能在这份日志上复现；按登记的规则重新打分，其中三个不成立。"
   },
   "tags": [
     {
@@ -75,8 +75,8 @@
           "zh": "4 个中 3 个"
         },
         "label": {
-          "en": "published comparisons of estimators on Open Bandit logs do not hold when scored again by registered rules, though the papers' numbers reproduce. With each target probability on its own item and position, MIPS over IPS and CHIPS over MIPS flip. \"BLUE remains unbiased\" is contradicted on one campaign of three. Learned MIPS over IPS holds",
-          "zh": "Open Bandit 日志上已发表的估计器比较，论文的数字能复现，但按登记的规则重新打分后不成立。目标的每个概率放在自己的物品和位置上时，MIPS 优于 IPS、CHIPS 优于 MIPS 这两项翻转。“BLUE 保持无偏”在三个活动中的一个上被否定。学习型 MIPS 优于 IPS 成立"
+          "en": "published comparisons of estimators on Open Bandit logs do not hold when scored again by registered rules, though the papers' numbers that were rerun reproduce. With each target probability on its own item and position, MIPS over IPS and CHIPS ML over MIPS flip. \"BLUE remains unbiased\" is contradicted on one campaign of three. Learned MIPS over IPS holds",
+          "zh": "Open Bandit 日志上已发表的估计器比较，重跑过的论文数字能复现，但按登记的规则重新打分后不成立。目标的每个概率放在自己的物品和位置上时，MIPS 优于 IPS、CHIPS ML 优于 MIPS 这两项翻转。“BLUE 保持无偏”在三个活动中的一个上被否定。学习型 MIPS 优于 IPS 成立"
         }
       },
       {
@@ -333,8 +333,8 @@
         "zh": "重新打分的标签适用范围"
       },
       "body": {
-        "en": "The labels hold for resampling within one week, with the references fixed at their full-data values. The registered cell of the MIPS comparison resamples ten-minute blocks and takes `R_IPS` as the reference: MIPS (w/ SLOPE) is closer than IPS in 91 of 500 runs. `contradicted` for BLUE is the result on Men's; on All and Women's the claim is `not contradicted`, which does not show that BLUE is unbiased. The claim of Cief et al. (ECIR 2024) `holds`: each of three learned variants is closer than IPS in 312 to 329 of 500 runs. The claim of Guzmán Olivares et al. (AISTATS 2025) `flips` at 100,000 rows: CHIPS is closer than IPS in 61 of 500 runs and MIPS (w/ SLOPE) in 88. Its published \"+7%\" at 500,000 rows was not run.",
-        "zh": "标签只对一周之内的重采样成立，参照固定在全数据值。MIPS 比较的登记单元按 10 分钟时间块重采样、以 `R_IPS` 为参照：500 次运行中，MIPS (w/ SLOPE) 有 91 次比 IPS 更接近。BLUE 的 `contradicted` 是 Men's 上的结果；在 All 和 Women's 上这个结论是 `not contradicted`，这不能说明 BLUE 无偏。Cief 等人（ECIR 2024）的结论 `holds`：三个学习型变体在 500 次运行中各有 312 到 329 次比 IPS 更接近。Guzmán Olivares 等人（AISTATS 2025）的结论在 10 万行时 `flips`：500 次运行中，CHIPS 有 61 次比 IPS 更接近，MIPS (w/ SLOPE) 有 88 次。论文在 50 万行上的“+7%”没有运行。"
+        "en": "The labels hold for resampling within one week, with the references fixed at their full-data values. The registered cell of the MIPS comparison resamples ten-minute blocks and takes `R_IPS` as the reference: MIPS (w/ SLOPE) is closer than IPS in 91 of 500 runs. `contradicted` for BLUE is the result on Men's; on All and Women's the claim is `not contradicted`, which does not show that BLUE is unbiased. The claim of Cief et al. (ECIR 2024) `holds`: each of three learned variants is closer than IPS in 312 to 329 of 500 runs. The claim of Guzmán Olivares et al. (AISTATS 2025) `flips` at 100,000 rows: CHIPS ML is closer than IPS in 61 of 500 runs and MIPS (w/ SLOPE) in 88. In the same cell its other variant, CHIPS MAP, stays ahead of MIPS (w/ SLOPE), a secondary comparison. Its published \"+7%\" at 500,000 rows was not run.",
+        "zh": "标签只对一周之内的重采样成立，参照固定在全数据值。MIPS 比较的登记单元按 10 分钟时间块重采样、以 `R_IPS` 为参照：500 次运行中，MIPS (w/ SLOPE) 有 91 次比 IPS 更接近。BLUE 的 `contradicted` 是 Men's 上的结果；在 All 和 Women's 上这个结论是 `not contradicted`，这不能说明 BLUE 无偏。Cief 等人（ECIR 2024）的结论 `holds`：三个学习型变体在 500 次运行中各有 312 到 329 次比 IPS 更接近。Guzmán Olivares 等人（AISTATS 2025）的结论在 10 万行时 `flips`：500 次运行中，CHIPS ML 有 61 次比 IPS 更接近，MIPS (w/ SLOPE) 有 88 次。在同一单元里，它的另一个变体 CHIPS MAP 仍然胜过 MIPS (w/ SLOPE)，这是次要比较。论文在 50 万行上的“+7%”没有运行。"
       },
       "link": {
         "label": {

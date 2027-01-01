@@ -58,7 +58,7 @@ Items 5 to 7. All paths are in ope-checks.
 | Number or claim | Source |
 |---|---|
 | `ope_checks`: a 95% interval around an off-policy estimate and a test of how often such intervals hold the true value; grown from four studies | at 4cca416: README.md:5, 147 |
-| The papers' numbers reproduce; of four published comparisons three do not hold by the registered primary labels, MIPS over IPS and CHIPS over MIPS with the own-pair target, "BLUE remains unbiased" on Men's alone | at 4cca416: README.md:152, 153; obd_rescore/README.md:8, 29, 30, 62-64; obd_rescore2/README.md:8, 34, 35 |
+| The papers' numbers that were rerun reproduce; of four published comparisons three do not hold by the registered primary labels, MIPS over IPS and CHIPS ML over MIPS with the own-pair target, "BLUE remains unbiased" on Men's alone | at 4cca416: README.md:152, 153; obd_rescore/README.md:8, 29, 30, 62-64; obd_rescore2/README.md:8, 34, 35 |
 | The IPS estimate pooled over them is 0.974 of the on-policy click rate (0.915 to 1.036 over ten-minute blocks) | README.md:17, 28; obd/results/pooled.json (`quantities["h3.ips"]`) |
 | No shortfall is shown | README.md:29, 70; obd/results/pooled.json (`h3.ips.label`) |
 | One of up to 8.5% is not excluded: 1 minus the lower end of the interval, 0.915 | README.md:28; obd/results/pooled.json (`quantities["h3.ips"].interval`, lower end 0.9146) |
