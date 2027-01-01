@@ -26,7 +26,7 @@ uv run <this folder>/tables.py collect
 uv run <this folder>/tables.py
 ```
 
-A program that is stopped goes on from where it was. On four cores all of them take about six hours, half of that for causalml.
+A program that is stopped goes on from where it was. On four cores all of them take about five hours, half of that for causalml.
 
 ## Plan for the real amounts, written before the first run on them
 
