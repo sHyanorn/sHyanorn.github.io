@@ -16,15 +16,6 @@ import { answered, asked, number, precise, text } from './text'
 import { Wave } from './wave'
 import type { FromWorker, ToWorker } from './worker'
 
-export interface Parts {
-  worker: () => Worker
-  /** Where the loader of the Go version is, and the packed core, or its bytes. */
-  loader: string
-  wasm: string | ArrayBuffer
-  /** Puts the film back when the core does not start. */
-  failed: (reason: unknown) => void
-}
-
 /** As long as the transitions in LiveBook.astro. */
 const LEAVE = 320
 /** How long the queue of an order that has left stays open. */
@@ -44,8 +35,15 @@ function scale(most: number, first: number): number {
   return Math.round(full)
 }
 
-/** Starts the core; `pressed` is the button that asked for it, if one did. */
-export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
+/**
+ * Starts the core; `pressed` is the button that asked for it, if one did, and
+ * `failed` puts the film back when the core does not start.
+ */
+export function mount(
+  root: HTMLElement,
+  failed: (reason: unknown) => void,
+  pressed?: HTMLElement,
+) {
   const lang = root.dataset.lang as Lang
   const t = text[lang]
   const get = <T extends Element = HTMLElement>(selector: string) =>
@@ -64,9 +62,11 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
   const sendButton = get<HTMLButtonElement>('.million button')
   const result = get('.result')
 
-  const worker = parts.worker()
-  const tell = (message: ToWorker, transfer: Transferable[] = []) =>
-    worker.postMessage(message, transfer)
+  const start = () =>
+    new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+  const loader = root.dataset.loader!
+  const worker = start()
+  const tell = (message: ToWorker) => worker.postMessage(message)
 
   let wave = new Wave()
   let last: Frame | undefined
@@ -434,7 +434,7 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
 
   function fail(reason: string): void {
     worker.terminate()
-    parts.failed(reason)
+    failed(reason)
   }
 
   // What the visitor does
@@ -505,7 +505,7 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
     sending = true
     sendButton.setAttribute('aria-disabled', 'true')
     const [big, small] = result.children as HTMLCollectionOf<HTMLElement>
-    const second = parts.worker()
+    const second = start()
     second.onmessage = ({ data: m }: MessageEvent<FromWorker>) => {
       if (m.type === 'ready')
         second.postMessage({ type: 'send' } satisfies ToWorker)
@@ -524,7 +524,7 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
     }
     second.postMessage({
       type: 'load',
-      loader: parts.loader,
+      loader,
       wasm: module,
     } satisfies ToWorker)
   }
@@ -621,7 +621,6 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
   document.addEventListener('visibilitychange', () => module && update())
   reduce.addEventListener('change', () => module && update())
 
-  const bytes = parts.wasm instanceof ArrayBuffer ? [parts.wasm] : []
-  tell({ type: 'load', loader: parts.loader, wasm: parts.wasm }, bytes)
+  tell({ type: 'load', loader, wasm: root.dataset.wasm! })
   runButton.querySelector('span')!.textContent = t.loading
 }

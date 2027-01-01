@@ -248,21 +248,7 @@ const tapeItem =
     )
       start(root, (pressed) =>
         import('../live/book')
-          .then(({ mount }) =>
-            mount(
-              root,
-              {
-                worker: () =>
-                  new Worker(new URL('../live/worker.ts', import.meta.url), {
-                    type: 'module',
-                  }),
-                loader: root.dataset.loader!,
-                wasm: root.dataset.wasm!,
-                failed,
-              },
-              pressed,
-            ),
-          )
+          .then(({ mount }) => mount(root, failed, pressed))
           .catch(failed),
       )
     else failed('no WebAssembly or DecompressionStream')

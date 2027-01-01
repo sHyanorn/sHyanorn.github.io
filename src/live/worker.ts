@@ -21,7 +21,7 @@ export type ToWorker =
   | {
       type: 'load'
       loader: string
-      wasm: string | ArrayBuffer | WebAssembly.Module
+      wasm: string | WebAssembly.Module
     }
   | { type: 'run'; on: boolean }
   | { type: 'step'; n: number }
@@ -49,7 +49,7 @@ interface GoRuntime {
 }
 
 declare const self: {
-  Go?: new () => GoRuntime
+  Go: new () => GoRuntime
   onmessage: (event: MessageEvent<ToWorker>) => void
   postMessage(message: FromWorker, transfer?: Transferable[]): void
 }
@@ -71,16 +71,14 @@ let down = false
 
 async function load(
   loader: string,
-  wasm: string | ArrayBuffer | WebAssembly.Module,
+  wasm: string | WebAssembly.Module,
 ): Promise<WebAssembly.Module> {
-  // A page in one file brings the loader along with this script.
-  if (!self.Go) await import(/* @vite-ignore */ loader)
-  const go = new self.Go!()
+  await import(/* @vite-ignore */ loader)
+  const go = new self.Go()
   let module: WebAssembly.Module
   if (wasm instanceof WebAssembly.Module) module = wasm
   else {
-    const packed =
-      typeof wasm === 'string' ? await fetch(wasm) : new Response(wasm)
+    const packed = await fetch(wasm)
     if (!packed.ok) throw new Error(`${packed.url}: ${packed.status}`)
     module = await WebAssembly.compile(await unpack(packed))
   }
