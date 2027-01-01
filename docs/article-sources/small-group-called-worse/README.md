@@ -13,6 +13,11 @@ Logs in which both groups earn the same go through seven packages. Each program 
 - **False alarm.** The 95% interval lies wholly below 0 ("worse") or wholly above 0 ("better"). For the two packages that value a policy, it lies wholly below or above the mean amount of the log, which is the value of a policy that changes nothing. A rule without an interval alarms when its two-sided p-value is below 0.05. A draw that gives no interval counts as no alarm. Each side should have 2.5%.
 - **Report.** For each call and share the median over the 13 periods, the lowest and the highest, whatever they are. Beside them the share of revenue of the top 1% of buyers and two sigmas: the standard deviation of the log amounts, and the sigma of the lognormal whose top 1% brings the same share.
 
+## Added after the first results on the real amounts
+
+- **A rule.** Cut the larger group at random to the size of the small one, then take Welch's interval: on the same draws, in every cell.
+- **A gain.** 20% more treated buyers, with amounts drawn from those of the buyers, for Welch as it is, the cut and the permutation test: on the real amounts with 2% and 10% treated, and in the made-up shops. There the gains of 10% and a third were planned from the start.
+
 ## Made-up shops
 
 5,000, 20,000 and 200,000 users, of whom 5% buy; lognormal amounts with mean 1 and sigma 1 or 2; 2%, 10% and 50% treated; 2,000 logs a cell. Seeds are fixed.

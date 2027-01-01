@@ -49,6 +49,11 @@ def ab(cell, log):
         y = np.load(f"amounts/{cell['start']}.npy")
         t = np.zeros(len(y), dtype=np.int64)
         t[rng.permutation(len(y))[: round(len(y) * cell["share"])]] = 1
+        if "gain" in cell:  # so many more treated buyers, with amounts drawn from those of the buyers
+            buyers = y[y > 0]
+            new = (t == 1) & (y == 0)
+            new &= rng.random(len(y)) < cell["gain"] * len(buyers) / (len(y) - len(buyers))
+            y[new] = rng.choice(buyers, new.sum())
         return t, y
     n = cell["users"]
     t = np.zeros(n, dtype=np.int64)

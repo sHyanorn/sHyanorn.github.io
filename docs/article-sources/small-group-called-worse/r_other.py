@@ -27,6 +27,11 @@ def pooled(a, b, rng):
     return found.low, found.high
 
 
+def trimmed(a, b, rng):
+    """Welch after the larger group is cut at random to the size of the small one."""
+    return welch(a, rng.choice(b, len(a), replace=False), rng)
+
+
 def capped(a, b, rng):
     both = np.concatenate([a, b])
     top = np.percentile(both[both > 0], 99)
@@ -77,13 +82,19 @@ def edgeworth(a, b, rng):
 
 
 RULES = dict(
-    welch=welch, pooled=pooled, capped=capped, bootstrap=bootstrap, permutation=permutation, edgeworth=edgeworth
+    welch=welch,
+    trimmed=trimmed,
+    pooled=pooled,
+    capped=capped,
+    bootstrap=bootstrap,
+    permutation=permutation,
+    edgeworth=edgeworth,
 )
 
 
 def call(cell, log):
     t, y = shop.ab(cell, log)
-    if cell["rule"] != "welch" and not y[t == 1].any():
+    if cell["rule"] not in ("welch", "trimmed") and not y[t == 1].any():
         return None
     return *RULES[cell["rule"]](y[t == 1], y[t == 0], np.random.default_rng([9, log])), 0
 
@@ -116,8 +127,10 @@ def widths(cell, pool):
 
 if __name__ == "__main__":
     shop.run(call, "other", [dict(c, rule=r) for c in shop.CELLS for r in RULES])
-    changed = [dict(c, **how) for how in (dict(shape=1), dict(gain=0.1), dict(gain=1 / 3)) for c in shop.MADE]
-    shop.run(call, "other", [dict(c, rule=r) for c in changed for r in ("welch", "permutation")])
+    changes = dict(shape=1), dict(gain=0.1), dict(gain=0.2), dict(gain=1 / 3)
+    changed = [dict(c, **change) for change in changes for c in shop.MADE]
+    changed += [dict(c, gain=0.2) for c in shop.REAL if c["share"] < 0.5]
+    shop.run(call, "other", [dict(c, rule=r) for c in changed for r in ("welch", "trimmed", "permutation")])
     with Pool() as pool, open("out/widths.jsonl", "w") as out:
         for cell in shop.CELLS:
             out.write(json.dumps(widths(cell, pool)) + "\n")
