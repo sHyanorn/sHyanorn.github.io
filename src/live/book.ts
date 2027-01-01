@@ -257,7 +257,7 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
     }
     if (fresh.length && !down && !reduce.matches)
       tape.animate(
-        { translate: [`${-7.25 * fresh.length}rem`, '0'] },
+        { translate: ['-7.25rem', '0'] },
         { duration: LEAVE, easing: 'cubic-bezier(0, 0, 0.2, 1)' },
       )
     drawnTrades = f.trades.at(-1)?.seq ?? 0
