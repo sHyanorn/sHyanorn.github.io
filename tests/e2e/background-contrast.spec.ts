@@ -1,26 +1,20 @@
 // Text over the home page's first screen keeps its contrast in light and dark:
 // over the live search (D025) with the pointer near the text, over its still
-// picture, over the plain background (D015) at several points of its animation
-// and over the CSS fallback. Each check hides the text, screenshots the first
-// screen and compares every pixel behind each line of text with its colour:
+// picture and over the gradients alone (D015). Each check hides the text,
+// screenshots the first screen and compares every pixel behind each line of
+// text with its colour:
 // 4.5:1, or 3:1 for large text. Lines, not the boxes of their elements: points
 // fill the room beside a short line. axe cannot see through a canvas or a
 // gradient, so it must list this text as needing review, never as passed.
 //
 // SCREENSHOTS=1 also saves the first screen in each state to
-// artifacts/screens/. BACKGROUND_TIMES sets the points in seconds of the plain
-// background's animation, 0 being the first frame: BACKGROUND_TIMES=0,30,90.
+// artifacts/screens/.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { openPaused, withoutWasm } from './gl'
 import { atRest, live, openSearch, readout } from './search'
 import { BASE } from './site'
 
 const screenshots = !!process.env.SCREENSHOTS
-const times = (process.env.BACKGROUND_TIMES ?? '0,10,20')
-  .split(',')
-  .map(Number)
-  .sort((a, b) => a - b)
 const viewports = [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
@@ -242,31 +236,7 @@ for (const viewport of viewports) {
         await checkAxe(page)
       })
 
-      test('plain background', async ({ page, browser }) => {
-        test.slow()
-        const decoder = await browser.newPage()
-        await openPaused(page, BASE)
-        let at = 0
-        for (const time of times) {
-          await page.clock.runFor((time - at) * 1000)
-          at = time
-          await check(page, decoder, `t${time}`)
-        }
-        // axe waits on timers, which run only while the clock does.
-        await page.clock.resume()
-        await checkAxe(page)
-      })
-
-      test('plain background, still', async ({ page, browser }) => {
-        const decoder = await browser.newPage()
-        await page.addInitScript(withoutWasm)
-        await page.emulateMedia({ reducedMotion: 'reduce' })
-        await page.goto(BASE)
-        await expect(page.locator('.backdrop canvas')).toHaveClass('ready')
-        await check(page, decoder, 'still')
-      })
-
-      test('fallback', async ({ page, browser }) => {
+      test('gradients alone', async ({ page, browser }) => {
         const decoder = await browser.newPage()
         await page.addInitScript(() => {
           const getContext = HTMLCanvasElement.prototype.getContext
@@ -279,7 +249,7 @@ for (const viewport of viewports) {
         })
         await page.goto(BASE)
         await expect(page.locator('.backdrop canvas')).toHaveCount(0)
-        await check(page, decoder, 'fallback')
+        await check(page, decoder, 'gradients')
         await checkAxe(page)
       })
     })

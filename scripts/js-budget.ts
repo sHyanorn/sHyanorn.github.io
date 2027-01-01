@@ -1,8 +1,8 @@
 // Measures the JavaScript each built page loads before any interaction:
 // its scripts, island code, workers and everything they import, and the
 // loader of a WebAssembly program (`data-loader`), gzipped file by file.
-// Dynamic imports count too: the home page loads the WebGL module that way
-// at startup (D015), so a page's total is an upper bound. The programs
+// Dynamic imports count too: the home page loads the live search that way
+// at startup (D025), so a page's total is an upper bound. The programs
 // themselves have a limit of their own, a file.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, posix, relative, sep } from 'node:path'

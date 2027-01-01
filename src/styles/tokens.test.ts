@@ -1,5 +1,6 @@
-// The home page background mixes only its three colour tokens (D015), so text
-// over any frame keeps the contrast these tests find for the palette.
+// The glows at the top of the home page mix only these three colours (D015),
+// so text over any of them keeps the contrast these tests find for the
+// palette.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -35,7 +36,7 @@ function luminance(color: Rgb): number {
 }
 
 const BACKDROP = [
-  '--color-backdrop',
+  '--color-bg',
   '--color-backdrop-tint',
   '--color-backdrop-strong',
 ]
@@ -56,11 +57,11 @@ describe('background palette', () => {
     expect(hex('dark')).toEqual(['111113', '141726', '182449'])
   })
 
-  // A frame mixes these colours and adds under one 8-bit step of dither, so
-  // each channel stays within one step of the palette's range. Luminance
-  // grows with every channel, so the darkest and lightest corners of that
-  // box bound the luminance of any pixel the shader or the fallback draws.
-  it.each(cases)('%s: %s keeps 4.5:1 on any frame', (scheme, text) => {
+  // A gradient mixes these colours and rounds to 8 bits, so each channel
+  // stays within one step of the palette's range. Luminance grows with every
+  // channel, so the darkest and lightest corners of that box bound the
+  // luminance of any pixel the gradients draw.
+  it.each(cases)('%s: %s keeps 4.5:1 on any glow', (scheme, text) => {
     const palette = BACKDROP.map((t) => rgb(t, scheme))
     const corner = (pick: (...c: number[]) => number, step: number) =>
       [0, 1, 2].map((i) =>

@@ -215,7 +215,7 @@ Where each tool appears: site project tags first, then the repositories.
 | CMake | itch-l3 README.md:56-65; docs/DECISIONS.md:113-117 (D018), 150-152 (D024) |
 | GitHub Actions | site:src/content/projects/backtest-lab.json:144; backtest-lab docs/SPEC.md:35; .github/workflows/data.yml:3-4 |
 | This site: Astro | site:docs/SPEC.md:41; site:docs/DECISIONS.md:11-16 (D003); site:README.md:3 |
-| This site: hand-written WebGL2 and GLSL | site:docs/SPEC.md:43; site:docs/DECISIONS.md:3-5 (D001), 108-110 (D015); site:src/gl/shaders/background.frag.glsl; site:README.md:3 |
+| This site: hand-written WebGL2 and GLSL | site:docs/SPEC.md:43; site:docs/DECISIONS.md:3-5 (D001), 209-223 (D025); site:src/search/shaders/; site:README.md:5 |
 
 ### Where the work sits
 

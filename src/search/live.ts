@@ -4,7 +4,6 @@
 // search is ready, and on a touch screen, with Save-Data or without a GPU
 // until the visitor starts it. The still picture also stands in while the
 // WebGL context is lost.
-import { isSoftware } from '../gl/software'
 import { cloud, COUNT, random } from './cloud'
 import { startEngine, type Answer, type Engine } from './engine'
 import {
@@ -19,6 +18,7 @@ import {
 import type { Start } from './protocol'
 import { Readout } from './readout'
 import { Renderer, type Batch, type Color } from './renderer'
+import { isSoftware } from './software'
 import { paint } from './still'
 
 export interface Sources extends Pick<Start, 'loader' | 'program'> {
@@ -558,7 +558,7 @@ export async function mountSearch(
 
   if (!byHand()) {
     const opened = open(false)
-    // Without WebGL2 the gradients stay alone (D015).
+    // Without WebGL2 the gradients stay alone.
     if (opened === 'none') return canvas.remove()
     if (opened === 'open') return start()
   }

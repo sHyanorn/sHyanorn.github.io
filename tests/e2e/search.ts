@@ -1,9 +1,13 @@
 // Helpers for the live search's tests (D025).
 import { expect, type Page } from '@playwright/test'
-import { fakeRenderer, GPU, instrument } from './gl'
 
 declare global {
   interface Window {
+    /** drawArrays calls so far. */
+    draws: number
+    /** The last WebGL2 context that the page opened. */
+    gl?: WebGL2RenderingContext
+    lose?: WEBGL_lose_context
     /** The points, x and y in turn, as the page sent them to the worker. */
     points?: Float32Array
     /** Each query sent: x and y on the plane, whether it was measured, and when. */
@@ -17,8 +21,37 @@ declare global {
   }
 }
 
+/** A hardware renderer's name, for tests that need the search to start by itself. */
+export const GPU =
+  'ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Direct3D11 vs_5_0 ps_5_0, D3D11)'
+
+/**
+ * Makes WebGL report `name` as its renderer; runs in the page before its
+ * scripts. Without a GPU, browsers in tests shade on the CPU, where the search
+ * waits for the button.
+ */
+export function fakeRenderer(name: string) {
+  const { getParameter } = WebGL2RenderingContext.prototype
+  WebGL2RenderingContext.prototype.getParameter = function (pname: number) {
+    // RENDERER, and UNMASKED_RENDERER_WEBGL from WEBGL_debug_renderer_info.
+    return pname === 0x1f01 || pname === 0x9246
+      ? name
+      : getParameter.call(this, pname)
+  }
+}
+
+/** Like fakeRenderer, but RENDERER stays masked as in Chrome and Safari. */
+export function fakeMaskedRenderer(name: string) {
+  const { getParameter } = WebGL2RenderingContext.prototype
+  WebGL2RenderingContext.prototype.getParameter = function (pname: number) {
+    if (pname === 0x1f01) return 'WebKit WebGL'
+    return pname === 0x9246 ? name : getParameter.call(this, pname)
+  }
+}
+
 /** Records what the page and its worker tell each other and which points the last frame lit; runs in the page before its scripts. */
 export function record() {
+  window.draws = 0
   window.asked = []
   window.lit = []
   const Real = window.Worker
@@ -50,6 +83,7 @@ export function record() {
     return bufferData.apply(this, args as never)
   } as typeof bufferData
   gl.drawArrays = function (mode, first, count) {
+    window.draws++
     // A frame draws every resting point first, then the lit ones.
     window.lit =
       count * 5 === upload.length
@@ -59,11 +93,19 @@ export function record() {
         : []
     return drawArrays.call(this, mode, first, count)
   }
+  const { getContext } = HTMLCanvasElement.prototype
+  HTMLCanvasElement.prototype.getContext = function (
+    this: HTMLCanvasElement,
+    ...args: Parameters<typeof getContext>
+  ) {
+    const context = getContext.apply(this, args)
+    if (context instanceof WebGL2RenderingContext) window.gl = context
+    return context
+  } as typeof getContext
 }
 
 /** Opens a page as on a hardware renderer, recording what the search does. */
 export async function openSearch(page: Page, path: string) {
-  await page.addInitScript(instrument)
   await page.addInitScript(fakeRenderer, GPU)
   await page.addInitScript(record)
   await page.goto(path)

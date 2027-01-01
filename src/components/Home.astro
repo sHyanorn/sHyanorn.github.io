@@ -90,8 +90,7 @@ const { loader, wasm } = program('search')
 <script>
   // The first screen's live search (D025) loads once its text has painted, so
   // that the download never competes with it.
-  // Without WebAssembly or WebGL2 the plain background stays (D015), which a
-  // touch screen never fetches: its gradients are enough.
+  // Without WebAssembly or WebGL2 the gradients stay alone.
   const hero = document.querySelector<HTMLElement>('.intro')!
   const backdrop = document.querySelector<HTMLElement>('.backdrop')!
   const { loader, wasm } = backdrop.dataset
@@ -99,14 +98,6 @@ const { loader, wasm } = program('search')
     typeof WebAssembly === 'object' &&
     typeof DecompressionStream === 'function' &&
     typeof WebGL2RenderingContext === 'function'
-
-  async function plain() {
-    const canvas = backdrop.querySelector('canvas')!
-    if (matchMedia('(hover: none) and (pointer: coarse)').matches)
-      return canvas.remove()
-    const { mountBackground } = await import('../gl/background')
-    mountBackground(canvas)
-  }
 
   async function live() {
     const { mountSearch } = await import('../search/live')
@@ -135,20 +126,18 @@ const { loader, wasm } = program('search')
     requestAnimationFrame(async () => {
       await painted()
       // Forced colours hide the field, and then there is nothing to search.
-      if (backdrop.clientWidth) await (able ? live() : plain())
+      if (backdrop.clientWidth) await live()
     })
-  if (document.readyState === 'complete') begin()
+  if (!able) backdrop.querySelector('canvas')!.remove()
+  else if (document.readyState === 'complete') begin()
   else addEventListener('load', begin)
 </script>
 
 <style>
-  /* The background (D015): one screen high at the top of the page, behind
-     the header and the introduction. The shader fades it into the page
-     itself, dithered; a CSS mask would band. The gradients show until the
-     canvas draws, and stay where a touch screen is the primary pointer or
-     WebGL2 is unavailable. They are the shader's glows where they start, each
-     Gaussian drawn as a linear fall to transparent over 1.6 radii, which
-     meets it at one radius. */
+  /* One screen high at the top of the page, behind the header and the
+     introduction: three glows just above the top edge, two in the tint and a
+     smaller one in the strong colour (D015), and over them the canvas of the
+     live search (D025). */
   .backdrop {
     --radius: calc(1.6 * (50vw + 50svh));
 
