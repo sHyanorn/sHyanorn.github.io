@@ -30,6 +30,7 @@ export type ToWorker =
   | { type: 'crash' }
   | { type: 'recover'; slow: boolean }
   | { type: 'send' }
+  | { type: 'restart' }
   | { type: 'log' }
 
 export type FromWorker =
@@ -183,12 +184,20 @@ self.onmessage = async ({ data: m }) => {
       return recover(m.slow)
     case 'send':
       return send()
+    case 'restart':
+      known = 0
+      core.start()
+      return void frame()
   }
   if (down) return
   switch (m.type) {
-    case 'step':
-      for (let i = 0; i < m.n; i++) core.step(now)
-      return void frame()
+    case 'step': {
+      let took = 1
+      for (let i = 0; i < m.n && took; i++) took = core.step(now)
+      frame()
+      if (!took) self.postMessage({ type: 'full' })
+      return
+    }
     case 'place':
       if (!core.place(m.side, m.price, m.qty, now))
         self.postMessage({ type: 'full' })

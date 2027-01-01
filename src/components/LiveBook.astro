@@ -8,6 +8,7 @@ import { number, text } from '../live/text'
 import { COLUMNS, HEIGHT, Wave } from '../live/wave'
 import type { Lang } from '../lib/i18n'
 import { program } from '../lib/wasm'
+import module from '../../wasm/book/go.mod?raw'
 import Text from './Text.astro'
 
 interface Props {
@@ -17,6 +18,9 @@ interface Props {
 const { lang } = Astro.props
 const t = text[lang]
 const { loader, wasm } = program('book')
+// The version the core is built from, so an upgrade changes one place (D028).
+const version = /matching-engine (v\S+)/.exec(module)?.[1]
+if (!version) throw new Error('wasm/book/go.mod names no matching-engine')
 const f = readFrame(opening)
 const wave = new Wave()
 wave.add(f.log)
@@ -45,6 +49,9 @@ const tapeItem =
     <div class="panel rise" style="--rise: 3">
       <div class="top">
         <p class="simulated">{t.simulated}</p>
+        <p class="over" hidden>
+          {t.over}
+        </p>
         <button type="button" class="run" data-state="off">
           <svg viewBox="0 0 12 12" aria-hidden="true">
             <path class="play" d="M2.5 1L11 6L2.5 11z"></path>
@@ -90,7 +97,12 @@ const tapeItem =
       </form>
       <div class="ladder" style="--full: 200">
         {sides.map(({ side, name, title }) => (
-          <div class="side" role="group" aria-label={title}>
+          <div
+            class="side"
+            role="toolbar"
+            aria-orientation="vertical"
+            aria-label={title}
+          >
             <div class="head" aria-hidden="true">
               <span>{title}</span>
               <span>{t.size}</span>
@@ -101,6 +113,7 @@ const tapeItem =
                   type="button"
                   class:list={['row', { open: side === BUY && i === 0 }]}
                   data-price={price}
+                  tabindex={i === 0 ? 0 : -1}
                   aria-describedby="live-hint"
                   style={`--i:${i}`}
                 >
@@ -169,7 +182,7 @@ const tapeItem =
       <p class="status sr" role="status"></p>
     </div>
     <figcaption>
-      <Text value={t.caption} />
+      <Text value={t.caption(version)} />
     </figcaption>
   </figure>
 
@@ -324,8 +337,13 @@ const tapeItem =
     padding: 0.25rem 0.25rem 0 var(--space-2);
   }
 
-  .simulated {
+  .simulated,
+  .over {
     color: var(--color-text-muted);
+  }
+
+  .over {
+    margin-left: auto;
   }
 
   .live .run {
@@ -338,13 +356,8 @@ const tapeItem =
     border-radius: var(--radius-2);
   }
 
-  .live .run:hover:not(:disabled) {
+  .live .run:hover {
     background: var(--color-surface);
-  }
-
-  .run:disabled {
-    color: var(--color-text-muted);
-    cursor: default;
   }
 
   .run svg {
@@ -869,7 +882,8 @@ const tapeItem =
 
   .proof {
     display: grid;
-    gap: 0.25rem;
+    grid-template-columns: max-content max-content;
+    gap: 0.25rem clamp(0.75rem, 8vw - 1rem, var(--space-4));
     margin-top: var(--space-2);
   }
 
@@ -879,9 +893,12 @@ const tapeItem =
   }
 
   .proof div {
-    display: grid;
-    grid-template-columns: 8rem 1fr;
-    align-items: center;
+    display: contents;
+  }
+
+  .proof dt,
+  .proof dd {
+    align-self: center;
   }
 
   .proof dt {
@@ -895,6 +912,7 @@ const tapeItem =
 
   .proof code {
     font-size: 1rem;
+    white-space: nowrap;
   }
 
   .verdict {

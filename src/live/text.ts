@@ -33,6 +33,7 @@ const en = {
   pause: 'Pause',
   step: 'Step',
   over: 'Log full',
+  again: 'Start over',
   side: 'Side',
   buy: 'Buy',
   sell: 'Sell',
@@ -65,12 +66,11 @@ const en = {
     `The same book: ${commands} commands replayed in ${ms} ms.`,
   different: 'The books differ. This is a bug.',
   million: 'Send a million orders',
-  sending: (n: string) => `${n} orders`,
   sent: (trades: string) =>
     `for 1,000,000 made-up orders and ${trades} trades, in a second book on this machine`,
   seconds: (s: string) => `${s} s`,
-  caption:
-    'The matching core of `v0.4.0` runs in this tab, its log in memory; the traders are made up. The network, the disk and the accounts of the real engine are not here.',
+  caption: (version: string) =>
+    `The matching core of \`${version}\` runs in this tab, its log in memory; the traders are made up. The network, the disk and the accounts of the real engine are not here.`,
 }
 
 const zh: typeof en = {
@@ -80,6 +80,7 @@ const zh: typeof en = {
   pause: '暂停',
   step: '走一步',
   over: '日志已满',
+  again: '重新开始',
   side: '方向',
   buy: '买入',
   sell: '卖出',
@@ -112,12 +113,11 @@ const zh: typeof en = {
     `同一本订单簿：重放 ${commands} 条命令，用时 ${ms} ms。`,
   different: '两本订单簿不一样，这是个 bug。',
   million: '发一百万笔订单',
-  sending: (n: string) => `${n} 笔`,
   sent: (trades: string) =>
     `这台机器上的另一本订单簿处理 1,000,000 笔虚构订单，成交 ${trades} 次。`,
   seconds: (s: string) => `${s} 秒`,
-  caption:
-    '`v0.4.0` 的撮合核心就在这个标签页里运行，日志放在内存里，交易者是虚构的。真实引擎的网络、磁盘和账户不在这里。',
+  caption: (version: string) =>
+    `\`${version}\` 的撮合核心就在这个标签页里运行，日志放在内存里，交易者是虚构的。真实引擎的网络、磁盘和账户不在这里。`,
 }
 
 export const text: Record<Lang, typeof en> = { en, zh }

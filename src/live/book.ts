@@ -68,7 +68,7 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
   const tell = (message: ToWorker, transfer: Transferable[] = []) =>
     worker.postMessage(message, transfer)
 
-  const wave = new Wave()
+  let wave = new Wave()
   let last: Frame | undefined
   let held: Frame | undefined
   let holding = false
@@ -165,6 +165,13 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
       const moved =
         (prices[0] - Number(rows[0].dataset.price)) * (side === BUY ? 1 : -1)
       const slide = !still && !reduce.matches && Math.abs(moved) < 4
+      // One stop for the Tab key a side: the price in focus, or the best one. A
+      // price that leaves the page under the focus hands it to the nearest.
+      const focused = rows.find((row) => row === document.activeElement)
+      const at0 = Number(focused?.dataset.price ?? prices[0])
+      const stop = prices.reduce((a, b) =>
+        Math.abs(b - at0) < Math.abs(a - at0) ? b : a,
+      )
       const sizes = new Map(
         f.levels.filter((l) => l.side === side).map((l) => [l.price, l.qty]),
       )
@@ -184,6 +191,7 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
         }
         old.delete(price)
         row.style.setProperty('--i', String(i))
+        row.tabIndex = price === stop ? 0 : -1
         // In the order they are read, which is not the order they arrive in.
         if (box.children[i] !== row && document.activeElement !== row)
           box.insertBefore(row, box.children[i] ?? null)
@@ -202,6 +210,10 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
           price === open.price && side === open.side && f.orders > 0,
         )
       })
+      if (focused && stop !== at0)
+        box
+          .querySelector<HTMLElement>(`[data-price="${stop}"]`)!
+          .focus({ preventScroll: true })
       for (const row of old.values()) {
         if (slide) {
           row.classList.add('gone')
@@ -517,10 +529,26 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
     } satisfies ToWorker)
   }
 
+  /** A new book from the same seed, once the log of this one is full. */
+  function startOver(): void {
+    full = false
+    wave = new Wave()
+    told.clear()
+    tape.textContent = ''
+    drawnTrades = 0
+    open = { side: picked('side'), price: 0, id: 0, until: 0 }
+    get('.proof').hidden = true
+    verdict.textContent = ''
+    tell({ type: 'restart' })
+    update()
+  }
+
   root.addEventListener('click', (event) => {
     const target = event.target as Element
     if (target.closest('.run')) {
-      if (reduce.matches) tell({ type: 'step', n: 10 })
+      if (full) {
+        if (!down) startOver()
+      } else if (reduce.matches) tell({ type: 'step', n: 10 })
       else {
         paused = !paused
         update()
@@ -530,6 +558,26 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
   ticket.addEventListener('submit', (event) => event.preventDefault())
   ticket.addEventListener('change', () => {
     if (last) draw(last)
+  })
+
+  // The arrow keys go from price to price, as in any toolbar.
+  ladder.addEventListener('keydown', (event) => {
+    const row = (event.target as Element).closest<HTMLElement>('.row')
+    if (!row) return
+    const rows = [
+      ...row.parentElement!.querySelectorAll<HTMLElement>('.row:not(.gone)'),
+    ].filter((el) => el.checkVisibility({ visibilityProperty: true }))
+    const to = {
+      ArrowUp: rows[rows.indexOf(row) - 1],
+      ArrowDown: rows[rows.indexOf(row) + 1],
+      Home: rows[0],
+      End: rows.at(-1),
+    }[event.key]
+    if (!to) return
+    event.preventDefault()
+    row.tabIndex = -1
+    to.tabIndex = 0
+    to.focus()
   })
 
   // The rows stand still under a finger or a pressed button, so that the
@@ -553,10 +601,10 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
       type: 'run',
       on: on && inView && document.visibilityState === 'visible',
     })
-    const label = full ? t.over : still ? t.step : on ? t.pause : t.start
+    const label = full ? t.again : still ? t.step : on ? t.pause : t.start
     runButton.querySelector('span')!.textContent = label
     runButton.dataset.state = on ? 'on' : 'off'
-    runButton.disabled = full
+    get('.over').hidden = !full
   }
 
   const seen = new Set<Element>([root])
