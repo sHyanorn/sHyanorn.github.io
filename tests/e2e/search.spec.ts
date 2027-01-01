@@ -233,8 +233,12 @@ test.describe('on a wide screen', () => {
     }) => {
       await openSearch(page, BASE)
       await live(page)
-      await atRest(page)
-      expect(await drawsIn(page, 1500)).toBe(0)
+      await page.waitForTimeout(1200)
+      const places = await page.evaluate(
+        () => new Set(window.asked.map(({ x, y }) => `${x} ${y}`)).size,
+      )
+      expect(places, 'places asked for without a pointer').toBe(1)
+      expect(await drawsIn(page, 1000)).toBe(0)
       await page.mouse.move(1000, 300)
       await atRest(page)
       const { lit, trail } = await page.evaluate(() => ({
