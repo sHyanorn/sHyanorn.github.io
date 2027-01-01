@@ -78,6 +78,7 @@ const ui = {
   searchMissed: { en: '# that it missed', zh: '搜索漏了十个里的 # 个' },
   searchStart: { en: 'Start the search', zh: '开始搜索' },
   searchAgain: { en: 'Search elsewhere', zh: '换个地方搜' },
+  searchLoading: { en: 'Loading', zh: '加载中' },
   searchBuilding: { en: 'Building the index', zh: '正在建索引' },
   // The kinds of article, by their names in the content schema.
   note: { en: 'Note', zh: '短文' },

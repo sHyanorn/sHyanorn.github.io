@@ -1,8 +1,9 @@
 // Runs vecindex, compiled from wasm/search, off the main thread (D025). The
-// first message holds the points and starts it. Then each query arrives as a
-// Float32Array, x, y and whether to measure, and is answered with an
-// Int32Array: HEAD numbers, the nearest points and, if measured, the trail.
-import { HEAD, NEAREST, type Start } from './protocol'
+// first message holds the points and starts it. The worker says BUILDING once
+// it has the program and the version once the graph is built. Then each query
+// arrives as a Float32Array, x, y and whether to measure, and is answered with
+// an Int32Array: HEAD numbers, the nearest points and, if measured, the trail.
+import { BUILDING, HEAD, NEAREST, type Start } from './protocol'
 import { unpack } from '../lib/unpack'
 
 interface Vecindex {
@@ -48,6 +49,7 @@ async function start(s: Start): Promise<void> {
   )
   void go.run(instance)
 
+  self.postMessage(BUILDING)
   const error = vecindex.build(
     new Uint8Array(s.points.buffer),
     s.m,

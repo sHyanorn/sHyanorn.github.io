@@ -234,6 +234,71 @@ test.describe('on a wide screen', () => {
     )
   })
 
+  // Started from the keyboard, the button keeps the focus through every state,
+  // and the first answer is read out once.
+  for (const [path, labels, words] of [
+    [
+      BASE,
+      ['Start the search', 'Loading', 'Building the index', 'Search elsewhere'],
+      /looked at \d+ of 20,000/,
+    ],
+    [
+      `${BASE}zh/`,
+      ['开始搜索', '加载中', '正在建索引', '换个地方搜'],
+      /看了 \d+ 个/,
+    ],
+  ] as const)
+    test(`${path}: the keyboard starts the search and keeps its place`, async ({
+      page,
+    }) => {
+      let send = () => {}
+      const held = new Promise<void>((resolve) => (send = resolve))
+      await page.route('**/search.wasm.gz', async (route) => {
+        await held
+        await route.continue()
+      })
+      // Tests run on SwiftShader, which counts as no GPU, so the button starts it.
+      await page.goto(path)
+      const button = readout(page).getByRole('button')
+      await expect(button).toHaveText(labels[0])
+      await page.evaluate(() => {
+        const seen = { labels: [] as string[], read: [] as string[] }
+        Object.assign(window, { seen })
+        const button = document.querySelector('.readout button')!
+        const heard = document.querySelector('.readout .heard')!
+        const options = { childList: true, characterData: true, subtree: true }
+        new MutationObserver(() =>
+          seen.labels.push(button.textContent!.trim()),
+        ).observe(button, options)
+        new MutationObserver(() => seen.read.push(heard.textContent!)).observe(
+          heard,
+          options,
+        )
+      })
+      await button.focus()
+      await page.keyboard.press('Enter')
+      await expect(button).toHaveText(labels[1])
+      await expect(button).toBeFocused()
+      await expect(button).toHaveAttribute('aria-disabled', 'true')
+      // Nothing to press again meanwhile.
+      await page.keyboard.press('Enter')
+      await page.waitForTimeout(500)
+      await expect(button).toHaveText(labels[1])
+      send()
+      await live(page)
+      await expect(button).toHaveText(labels[3])
+      await expect(button).toBeFocused()
+      await expect(button).toHaveAttribute('aria-disabled', 'false')
+      await expect(page.getByRole('status')).toHaveText(words)
+      // The query wanders on, and its later answers are not read out.
+      await page.waitForTimeout(2000)
+      const seen = await page.evaluate(
+        () => (window as unknown as { seen: Record<string, string[]> }).seen,
+      )
+      expect(seen.labels).toEqual(labels.slice(1))
+      expect(seen.read).toHaveLength(1)
+    })
+
   test.describe('reduced motion', () => {
     test.use({ reducedMotion: 'reduce' })
 
@@ -536,7 +601,7 @@ test.describe('a finger', () => {
     const field = { x: 0, y: 420, width: 390, height: 240 }
     const before = await page.screenshot({ clip: field })
     await readout(page).getByRole('button').tap()
-    await expect(readout(page)).toHaveAttribute('data-state', 'building')
+    await expect(readout(page)).toHaveAttribute('data-state', 'loading')
     await page.waitForTimeout(300)
     expect(await page.evaluate(() => !!window.gl)).toBe(true)
     const after = await page.screenshot({ clip: field })

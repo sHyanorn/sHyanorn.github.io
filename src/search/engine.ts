@@ -1,5 +1,5 @@
 // The page's side of the worker (D025): one query at a time.
-import { HEAD, NEAREST, type Start } from './protocol'
+import { BUILDING, HEAD, NEAREST, type Start } from './protocol'
 
 export interface Answer {
   /** The nearest points, nearest first. */
@@ -25,7 +25,12 @@ export interface Engine {
   ): void
 }
 
-export function startEngine(worker: Worker, start: Start): Promise<Engine> {
+/** Starts the worker; `building` is called once the program has arrived. */
+export function startEngine(
+  worker: Worker,
+  start: Start,
+  building: () => void,
+): Promise<Engine> {
   return new Promise((resolve, reject) => {
     worker.onerror = (event) => {
       event.preventDefault()
@@ -33,6 +38,7 @@ export function startEngine(worker: Worker, start: Start): Promise<Engine> {
       reject(new Error(event.message))
     }
     worker.onmessage = ({ data: version }: MessageEvent<string>) => {
+      if (version === BUILDING) return building()
       let waiting: ((a: Answer) => void) | null = null
       worker.onmessage = ({ data }: MessageEvent<Int32Array>) => {
         const answer = waiting!

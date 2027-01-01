@@ -25,14 +25,13 @@ function fill(key: UiKey): string {
 <div class="readout">
   <p class="line" set:html={fill('searchTrail')} />
   <p class="line" set:html={fill('searchAll')} />
-  <p class="building">{t(lang, 'searchBuilding')}</p>
   <button
     type="button"
-    data-start={t(lang, 'searchStart')}
-    data-again={t(lang, 'searchAgain')}
-  >
-    {t(lang, 'searchStart')}
-  </button>
+    data-offer={t(lang, 'searchStart')}
+    data-loading={t(lang, 'searchLoading')}
+    data-building={t(lang, 'searchBuilding')}
+    data-live={t(lang, 'searchAgain')}
+  ></button>
   <p class="heard" role="status"></p>
 </div>
 
@@ -61,8 +60,7 @@ function fill(key: UiKey): string {
   }
 
   .readout[data-state='live'] .line,
-  .readout[data-state='building'] .building,
-  .readout:is([data-state='offer'], [data-state='live']) button {
+  .readout[data-state] button {
     display: block;
   }
 
@@ -117,6 +115,13 @@ function fill(key: UiKey): string {
 
   button:hover {
     color: var(--color-text);
+  }
+
+  /* While it loads and builds, the button only says so. */
+  button[aria-disabled='true'] {
+    color: inherit;
+    text-decoration: none;
+    cursor: default;
   }
 
   /* Before the search runs the button is the field's one action. */
