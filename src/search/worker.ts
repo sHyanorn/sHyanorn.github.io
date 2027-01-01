@@ -26,6 +26,9 @@ interface GoProgram {
 declare const Go: new () => GoProgram
 declare const vecindex: Vecindex
 
+/** Rounds of both timed ways before the worker says that it is ready. */
+const WARM = 20
+
 /** The step of the browser's clock in milliseconds: the smallest change seen in a few. */
 function clockStep(): number {
   let step = Infinity
@@ -62,6 +65,16 @@ async function start(s: Start): Promise<void> {
   const head = new Int32Array(HEAD)
   // Long enough that the clock's step is at most a tenth of what it times.
   const atLeast = Math.max(2, 10 * clockStep())
+  // Browsers start WebAssembly on code compiled in haste and compile what runs
+  // often again. Before that the search, which is more code than the loop it
+  // stands beside, often took longer. So both run first, for 2 ms a round each
+  // at points spread over the field, and these times are dropped.
+  for (let i = 0; i < WARM; i++) {
+    const at = 2 * Math.floor((i * s.points.length) / (2 * WARM))
+    const [x, y] = s.points.subarray(at)
+    vecindex.search(x, y, new Uint8Array(found.buffer))
+    vecindex.measure(new Uint8Array(head.buffer), 2)
+  }
   self.onmessage = ({ data }: MessageEvent<Float32Array>) => {
     const [x, y, measured] = data
     const looked = vecindex.search(x, y, new Uint8Array(found.buffer))

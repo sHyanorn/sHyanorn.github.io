@@ -167,6 +167,53 @@ test.describe('on a wide screen', () => {
     expect(module).toBeGreaterThan(text)
   })
 
+  // So that neither is timed on code the browser has yet to optimise.
+  test('the search and the plain loop have both run before it is ready', async ({
+    page,
+  }) => {
+    // Runs in the worker, before the program puts `vecindex` there.
+    const count = () => {
+      const places: string[] = []
+      let times = 0
+      let program: Record<string, unknown>
+      Object.defineProperty(self, 'vecindex', {
+        get: () => program,
+        set({ search, measure, ...rest }) {
+          program = {
+            ...rest,
+            search(...args: number[]) {
+              places.push(`${args[0]}, ${args[1]}`)
+              return search(...args)
+            },
+            measure(...args: number[]) {
+              if (args[1] >= 2) times++
+              return measure(...args)
+            },
+          }
+        },
+      })
+      const post = self.postMessage.bind(self)
+      self.postMessage = (message: unknown, ...rest: []) => {
+        // The version, which says that it is ready.
+        if (typeof message === 'string' && message !== 'building')
+          Object.assign(self, { warmed: [new Set(places).size, times] })
+        post(message, ...rest)
+      }
+    }
+    await page.route('**/search.exec.js', async (route) => {
+      const response = await route.fetch()
+      const body = `${await response.text()};(${count})()`
+      await route.fulfill({ response, body })
+    })
+    const started = page.waitForEvent('worker')
+    await openSearch(page, BASE)
+    await live(page)
+    const warmed = await (
+      await started
+    ).evaluate(() => (self as unknown as { warmed: number[] }).warmed)
+    expect(warmed).toEqual([20, 20])
+  })
+
   test('no two trails start within a third of a second', async ({ page }) => {
     await openSearch(page, BASE)
     await live(page)
