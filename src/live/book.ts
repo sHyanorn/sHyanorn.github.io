@@ -397,6 +397,8 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
         update()
         if (pressed) act(pressed)
         return
+      case 'failed':
+        return fail(m.reason)
       case 'frame':
         return receive(m.data, m.rebuilding)
       case 'full':
@@ -415,10 +417,11 @@ export function mount(root: HTMLElement, parts: Parts, pressed?: HTMLElement) {
         return update()
     }
   }
-  worker.onerror = (event) => {
-    event.preventDefault()
+  worker.onerror = (event) => fail(event.message)
+
+  function fail(reason: string): void {
     worker.terminate()
-    parts.failed(event.message)
+    parts.failed(reason)
   }
 
   // What the visitor does

@@ -34,13 +34,6 @@ const tapeItem =
   '<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M4 1L8 7H0z"/></svg><span class="sr"></span><b></b><span class="of"></span>'
 ---
 
-<script is:inline>
-  if (
-    typeof WebAssembly === 'object' &&
-    typeof DecompressionStream === 'function'
-  )
-    document.documentElement.classList.add('has-wasm')
-</script>
 <div class="film rise" style="--rise: 3">
   <noscript>
     <slot />
@@ -222,48 +215,46 @@ const tapeItem =
     </section>
   </div>
 </div>
-<script is:inline>
-  {
-    const film = document.querySelector('.film')
-    const text = film.querySelector('noscript').textContent
-    if (!document.documentElement.classList.contains('has-wasm'))
-      film.innerHTML = text
-  }
-</script>
 
 <script>
   import { start } from '../live/start'
 
   const root = document.querySelector<HTMLElement>('.live')
-  const html = document.documentElement
-  const film = document.querySelector('.film')
 
+  // The film, which is plain text in its noscript, takes the book's place.
   function failed(reason: unknown) {
     console.warn('The live order book did not start:', reason)
-    html.classList.remove('has-wasm')
-    film!.innerHTML = film!.querySelector('noscript')!.textContent!
+    const film = document.querySelector('.film')!
+    film.innerHTML = film.querySelector('noscript')!.textContent!
+    film.classList.add('shown')
   }
 
-  if (root && html.classList.contains('has-wasm'))
-    start(root, (pressed) =>
-      import('../live/book')
-        .then(({ mount }) =>
-          mount(
-            root,
-            {
-              worker: () =>
-                new Worker(new URL('../live/worker.ts', import.meta.url), {
-                  type: 'module',
-                }),
-              loader: root.dataset.loader!,
-              wasm: root.dataset.wasm!,
-              failed,
-            },
-            pressed,
-          ),
-        )
-        .catch(failed),
+  if (root) {
+    if (
+      typeof WebAssembly === 'object' &&
+      typeof DecompressionStream === 'function'
     )
+      start(root, (pressed) =>
+        import('../live/book')
+          .then(({ mount }) =>
+            mount(
+              root,
+              {
+                worker: () =>
+                  new Worker(new URL('../live/worker.ts', import.meta.url), {
+                    type: 'module',
+                  }),
+                loader: root.dataset.loader!,
+                wasm: root.dataset.wasm!,
+                failed,
+              },
+              pressed,
+            ),
+          )
+          .catch(failed),
+      )
+    else failed('no WebAssembly or DecompressionStream')
+  }
 </script>
 
 <style>
@@ -273,13 +264,20 @@ const tapeItem =
     margin-top: var(--space-5);
   }
 
-  :global(html.has-wasm) .film,
-  :global(html:not(.has-wasm)) .live {
+  .film:not(.shown),
+  .film.shown + .live {
     display: none;
   }
 
   .live {
     display: contents;
+  }
+
+  /* The entrance (D014) moves an inherited length, which would restyle every
+     order of the book on each of its frames; no link leads in here. */
+  .panel > :global(*),
+  .machine > :global(*) {
+    --lift: 0px;
   }
 
   /* Elements the script makes have no scope of their own, hence :global. */
@@ -458,6 +456,8 @@ const tapeItem =
     position: relative;
     height: calc(10 * var(--row));
     overflow: hidden;
+    /* On a phone they are below the first screen, and can wait. */
+    content-visibility: auto;
   }
 
   .live .row {
@@ -978,9 +978,12 @@ const tapeItem =
        is thrown away: the caption comes last, and the visitor's orders take
        no room before there are any. The hint stands by the queue. */
     .live {
-      display: flex;
       flex-direction: column;
       margin-top: var(--space-5);
+    }
+
+    .film:not(.shown) + .live {
+      display: flex;
     }
 
     .book {
@@ -1053,6 +1056,19 @@ const tapeItem =
     .live :global(*) {
       transition: none !important;
       animation: none !important;
+    }
+  }
+
+  /* Without JavaScript the film, and no book. No script chooses before the
+     first paint: one in the body would wait for the stylesheets and split
+     that paint in two. */
+  @media (scripting: none) {
+    .film:not(.shown) {
+      display: block;
+    }
+
+    .film:not(.shown) + .live {
+      display: none;
     }
   }
 </style>

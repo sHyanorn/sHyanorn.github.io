@@ -33,6 +33,7 @@ export type ToWorker =
 
 export type FromWorker =
   | { type: 'ready'; module: WebAssembly.Module }
+  | { type: 'failed'; reason: string }
   | { type: 'frame'; data: Int32Array<ArrayBuffer>; rebuilding: boolean }
   | { type: 'full' }
   | { type: 'recovered'; commands: number; ms: number; same: boolean }
@@ -170,15 +171,18 @@ function send(): void {
 self.onmessage = async ({ data: m }) => {
   const now = performance.now()
   switch (m.type) {
-    case 'load': {
-      const module = await load(m.loader, m.wasm)
-      // The second book needs no market.
-      if (!(m.wasm instanceof WebAssembly.Module)) {
-        core.start()
-        frame()
+    case 'load':
+      try {
+        const module = await load(m.loader, m.wasm)
+        // The second book needs no market.
+        if (!(m.wasm instanceof WebAssembly.Module)) {
+          core.start()
+          frame()
+        }
+        return self.postMessage({ type: 'ready', module })
+      } catch (error) {
+        return self.postMessage({ type: 'failed', reason: String(error) })
       }
-      return self.postMessage({ type: 'ready', module })
-    }
     case 'run':
       return run(m.on)
     case 'recover':
