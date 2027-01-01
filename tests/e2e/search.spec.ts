@@ -668,15 +668,31 @@ test.describe('a finger', () => {
   test('the field does not jump when it comes alive', async ({ page }) => {
     // The program is held back, so the renderer's first frame stays.
     await page.route('**/search.wasm.gz', () => {})
+    // The picture is drawn while the text has yet to rise, and must leave
+    // room for where the text will stand.
+    const browser = await page.context().newCDPSession(page)
+    const speed = (playbackRate: number) =>
+      browser.send('Animation.setPlaybackRate', { playbackRate })
+    await browser.send('Animation.enable')
+    await speed(0)
     await openSearch(page, BASE)
     await expect(readout(page).getByRole('button')).toBeVisible()
-    await page.waitForTimeout(1500)
+    const risen = () =>
+      page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter((a) => a.timeline === document.timeline)
+          .every((a) => a.playState === 'finished'),
+      )
+    expect(await risen()).toBe(false)
+    await speed(1)
+    await expect.poll(risen).toBe(true)
     const field = { x: 0, y: 420, width: 390, height: 240 }
     const before = await page.screenshot({ clip: field })
     await readout(page).getByRole('button').tap()
     await expect(readout(page)).toHaveAttribute('data-state', 'loading')
-    await page.waitForTimeout(300)
     expect(await page.evaluate(() => !!window.gl)).toBe(true)
+    await expect.poll(risen).toBe(true)
     const after = await page.screenshot({ clip: field })
     const pixels = (png: Buffer) =>
       sharp(png).greyscale().blur(2).raw().toBuffer()
