@@ -58,7 +58,7 @@ Items 5 to 7. All paths are in ope-checks.
 | Number or claim | Source |
 |---|---|
 | `ope_checks`: a 95% interval around an off-policy estimate and a test of how often such intervals hold the true value; grown from four studies | at 4cca416: README.md:5, 147 |
-| Of four published comparisons three do not hold, by the registered primary labels | at 4cca416: README.md:152, 153; obd_rescore/README.md:29, 30; obd_rescore2/README.md:34, 35 |
+| The papers' numbers reproduce; of four published comparisons three do not hold by the registered primary labels, MIPS over IPS and CHIPS over MIPS with the own-pair target, "BLUE remains unbiased" on Men's alone | at 4cca416: README.md:152, 153; obd_rescore/README.md:8, 29, 30, 62-64; obd_rescore2/README.md:8, 34, 35 |
 | The IPS estimate pooled over them is 0.974 of the on-policy click rate (0.915 to 1.036 over ten-minute blocks) | README.md:17, 28; obd/results/pooled.json (`quantities["h3.ips"]`) |
 | No shortfall is shown | README.md:29, 70; obd/results/pooled.json (`h3.ips.label`) |
 | One of up to 8.5% is not excluded: 1 minus the lower end of the interval, 0.915 | README.md:28; obd/results/pooled.json (`quantities["h3.ips"].interval`, lower end 0.9146) |
@@ -102,7 +102,7 @@ All paths are in recserve.
 | Number or claim | Source |
 |---|---|
 | A ranker of 300 small trees, or a linear score for a shop with few customers | at 267612f: docs/DECISIONS.md:1730, 1734 (D160) |
-| New items bought over the best of three simple methods, offline: 8% to 16% at three Amazon categories, reviews counted as orders, level at a fourth; BM25 0.4% ahead at a supermarket | at 267612f: README.md:7, 12-16 |
+| New items bought over the best of three simple methods, offline: 8% to 16% at three Amazon categories, reviews counted as orders, level at a fourth; BM25 0.4% ahead at a supermarket and 20% at a grocery on orders used before | at 267612f: README.md:7, 12-18 |
 | 1,100 requests a second on one 4-vCPU VM for 25,612 items, cache off, without a stream window; 550 with one of 14 days and an event after each request | at 267612f: README.md:105; docs/BENCHMARKS.md:25, 146-148 |
 | A recommendation serving system in Go: retrieval, features and ranking behind one HTTP API | at 0344676: README.md:5; docs/SPEC.md:5, 61 |
 | The user encoder run through ONNX Runtime, the ranker's trees in Go | docs/DECISIONS.md:173 (D026); at 0344676: docs/DECISIONS.md:2414 (D210) |
@@ -141,12 +141,12 @@ Paths are in matching-engine, except in the itch-l3 rows at the end, which are i
 
 | Number or claim | Source |
 |---|---|
-| 25,000 requests a second for one symbol with p99 under 5 ms, engine and load generator on one rented machine with 8 vCPUs | at 305f0d2: README.md:9, 94, 99; docs/BENCHMARKS.md:13, 41 |
+| 25,000 requests a second for one symbol with the median p99 of five runs under 5 ms, engine and load generator on one rented machine with 8 vCPUs | at 305f0d2: README.md:9, 94, 99; docs/BENCHMARKS.md:13, 26, 34, 41 |
 | A crash of the engine loses nothing that it answered, which `TestKillUnderLoad` checks; a power cut can cost the last 10 ms or more | at 305f0d2: README.md:7, 82, 84; cmd/engine/kill_test.go:155-164 |
 | itch-l3: a Python package, a C++20 library and a program | itch-l3 at f55e5af: README.md:3 |
 | itch-l3: 23 of 23.3 million executions in 1.1 billion messages of four day files not at the best price, all on 2025-11-28, which fails by the criteria fixed before it was read | itch-l3 at f55e5af: README.md:5, 167-170, 172 |
 | itch-l3: the top five levels agree with martinobdl/ITCH and MeatPy for ten symbols a day, and with groovg/itch-book and bbalouki/itchcpp for every symbol on two days | itch-l3 at f55e5af: README.md:165-170, 174 |
-| itch-l3: 3.8 to 6.7 million messages a second on one vCPU of a rented machine, unpacking on top; charles-cooper/itch-order-book the fastest of five on every file | itch-l3 at f55e5af: README.md:176 |
+| itch-l3: 3.8 to 6.7 million messages a second on one vCPU at each of three rented machines, two order indexes, unpacking on top; charles-cooper/itch-order-book the fastest of five on every file | itch-l3 at f55e5af: README.md:176; docs/RESULTS.md:37-42 |
 | Limit order book matching engine in Go | README.md:3; docs/DECISIONS.md:5-8 (D001) |
 | Price-time priority | README.md:3; docs/SPEC.md:5 |
 | REST and WebSocket APIs | README.md:3, 24 |
