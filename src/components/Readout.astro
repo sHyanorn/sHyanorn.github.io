@@ -10,15 +10,15 @@ interface Props {
 }
 
 const { lang, mode } = Astro.props
-/** The sentence with an element for each name in braces. One string, since a line break between elements would show as a space. */
+/** The sentence with an element for each name in braces, as wide as it will be with its numbers. One string, since a line break between elements would show as a space. */
 function fill(key: UiKey): string {
   const project = getRelativeLocaleUrl(lang, 'projects/vecindex/')
   const parts: Record<string, string> = {
     vecindex: `<a href="${project}">vecindex <span data-version></span></a>`,
     looked: '<b data-looked></b>',
-    search: '<span><b data-search></b> <span data-search-unit></span></span>',
-    all: '<span><b data-all></b> <span data-all-unit></span></span>',
-    same: `<span data-same="${t(lang, 'searchSame')}" data-missed="${t(lang, 'searchMissed')}"></span>`,
+    search: '<span><b data-search></b> <span data-search-unit>µs</span></span>',
+    all: '<span><b data-all></b> <span data-all-unit>µs</span></span>',
+    same: `<span data-same="${t(lang, 'searchSame')}" data-missed="${t(lang, 'searchMissed')}">${t(lang, 'searchSame')}</span>`,
   }
   return t(lang, key).replace(/\{(\w+)\}/g, (_, name) => parts[name]!)
 }
