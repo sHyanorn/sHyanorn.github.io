@@ -7,7 +7,7 @@ import opening from '../live/opening.json'
 import { number, text } from '../live/text'
 import { COLUMNS, HEIGHT, Wave } from '../live/wave'
 import type { Lang } from '../lib/i18n'
-import { withBase } from '../lib/paths'
+import { program } from '../lib/wasm'
 import Text from './Text.astro'
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
 
 const { lang } = Astro.props
 const t = text[lang]
+const { loader, wasm } = program('book')
 const f = readFrame(opening)
 const wave = new Wave()
 wave.add(f.log)
@@ -39,12 +40,7 @@ const tapeItem =
     <slot />
   </noscript>
 </div>
-<div
-  class="live"
-  data-lang={lang}
-  data-loader={withBase('wasm/book.exec.js')}
-  data-wasm={withBase('wasm/book.wasm.gz')}
->
+<div class="live" data-lang={lang} data-loader={loader} data-wasm={wasm}>
   <figure class="book">
     <div class="panel rise" style="--rise: 3">
       <div class="top">

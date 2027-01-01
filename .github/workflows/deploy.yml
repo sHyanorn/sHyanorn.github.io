@@ -20,6 +20,13 @@ jobs:
       - uses: actions/checkout@v7
       - id: pages
         uses: actions/configure-pages@v6
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: wasm/book/go.mod
+          cache-dependency-path: wasm/*/go.sum
+      # The build stops without the programs for the browser.
+      - run: scripts/build-wasm.sh
+      - run: scripts/check-wasm.sh
       - uses: withastro/action@v6
         env:
           # Where GitHub Pages serves the site from (D007).

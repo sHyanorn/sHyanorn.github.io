@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"os"
 	"slices"
 	"testing"
 
@@ -100,5 +102,20 @@ func TestLogEnds(t *testing.T) {
 	}
 	if m.place(book.Buy, 1, 1, 0) {
 		t.Error("an order was taken after the end of the log")
+	}
+}
+
+func TestPageOpensOnThisBook(t *testing.T) {
+	raw, err := os.ReadFile("../../src/live/opening.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var page []int32
+	if err := json.Unmarshal(raw, &page); err != nil {
+		t.Fatal(err)
+	}
+	m, _ := open()
+	if !slices.Equal(page, m.frame(nil, 0)) {
+		t.Error("src/live/opening.json is out of date: go run . opening > ../../src/live/opening.json")
 	}
 }
