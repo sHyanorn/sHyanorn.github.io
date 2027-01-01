@@ -31,8 +31,8 @@
           "zh": "`ope_checks`，一个 Python 包，给离策略估计加上 95% 区间，再测在像你这样的日志上这种区间有多少次包含真值；它来自对 Open Bandit 数据集的四项预注册研究。"
         },
         {
-          "en": "Of four published comparisons of estimators on those logs, three do not hold by the registered primary labels: MIPS over IPS and CHIPS over MIPS flip, and \"BLUE remains unbiased\" is contradicted; learned MIPS over IPS holds.",
-          "zh": "在这份日志上，四个已发表的估计器比较里有三个按登记的主标签不成立：MIPS 优于 IPS、CHIPS 优于 MIPS 翻转，“BLUE 保持无偏”被否定；学习型 MIPS 优于 IPS 成立。"
+          "en": "The numbers of four published comparisons of estimators on those logs reproduce, and scored again by registered rules three do not hold: with each target probability on its own item and position, MIPS over IPS and CHIPS over MIPS flip, and \"BLUE remains unbiased\" is contradicted on one campaign of three; learned MIPS over IPS holds.",
+          "zh": "四个已发表的估计器比较，论文的数字都能在这份日志上复现，按登记的规则重新打分后有三个不成立：目标的每个概率放在自己的物品和位置上时，MIPS 优于 IPS、CHIPS 优于 MIPS 翻转，“BLUE 保持无偏”在三个活动中的一个上被否定；学习型 MIPS 优于 IPS 成立。"
         },
         {
           "en": "On the two confirmatory campaigns the benchmark's shortfall is not shown: the pooled IPS estimate is 0.974 of the real click rate (0.915 to 1.036 over ten-minute blocks), and one of up to 8.5% is not excluded.",
@@ -98,8 +98,8 @@
           "zh": "按实验名和用户 ID 的哈希把用户分到 A/B 实验组，并写曝光日志；速率和在途请求数超限时立刻回 503；OpenTelemetry 追踪从网关的接口经每个阶段一直到副本上的搜索。"
         },
         {
-          "en": "A ranker of 300 small trees, or a linear score for a shop with few customers, whose bundle carries golden features that the gateway recomputes at load. Offline, with reviews counted as orders, customers at three Amazon categories bought 8% to 16% more of the new items that recserve picked than of those of the best of three simple methods; at a fourth it was level, and at a supermarket BM25 found 0.4% more.",
-          "zh": "排序模型是 300 棵小树，顾客少的店铺用一个线性打分；模型包带着黄金特征，网关加载时重算核对。离线评测里（把评论当作订单），在 Amazon 的三个品类上，顾客买下 recserve 推荐的新商品比三种简单方法中最好的一种多 8% 到 16%；第四个品类上持平，在一家超市 BM25 多找到 0.4%。"
+          "en": "A ranker of 300 small trees, or a linear score for a shop with few customers, whose bundle carries golden features that the gateway recomputes at load. Offline, with reviews counted as orders, customers at three Amazon categories bought 8% to 16% more of the new items that recserve picked than of those of the best of three simple methods; at a fourth it was level, at a supermarket BM25 found 0.4% more, and at a grocery, on orders used before, 20% more.",
+          "zh": "排序模型是 300 棵小树，顾客少的店铺用一个线性打分；模型包带着黄金特征，网关加载时重算核对。离线评测里（把评论当作订单），在 Amazon 的三个品类上，顾客买下 recserve 推荐的新商品比三种简单方法中最好的一种多 8% 到 16%；第四个品类上持平，BM25 在一家超市多找到 0.4%，在一家杂货店（订单以前用过）多找到 20%。"
         },
         {
           "en": "One 4-vCPU VM answers 1,100 requests a second for 25,612 items with p99 within 50 ms and at most 1% of answers lacking a part, with the result cache off and no stream window, and 550 with a window of 14 days and an event after each request.",
@@ -115,8 +115,8 @@
       },
       "items": [
         {
-          "en": "Limit order book matching engine in Go: price-time priority, REST and WebSocket APIs, and 25,000 requests a second for one symbol with a p99 under 5 ms from order to trade push, on a rented machine with 8 vCPUs that the load generator shares.",
-          "zh": "用 Go 写的限价订单簿撮合引擎：价格优先、时间优先，提供 REST 和 WebSocket 接口；单个交易对每秒处理 25,000 个请求时，从下单到收到成交推送的 p99 低于 5 ms，在一台租用的 8 vCPU 机器上测得，压测程序也在上面。"
+          "en": "Limit order book matching engine in Go: price-time priority, REST and WebSocket APIs, and 25,000 requests a second for one symbol with a p99 from order to trade push, median of five runs, under 5 ms, on a rented machine with 8 vCPUs that the load generator shares.",
+          "zh": "用 Go 写的限价订单簿撮合引擎：价格优先、时间优先，提供 REST 和 WebSocket 接口；单个交易对每秒处理 25,000 个请求时，从下单到收到成交推送的 p99 在五次运行中的中位数低于 5 ms，在一台租用的 8 vCPU 机器上测得，压测程序也在上面。"
         },
         {
           "en": "Durability by a write-ahead command log, fsynced every 10 ms: a crash of the engine loses no order, cancel or trade that it answered, which a test checks by killing it under load, and a power cut can cost the commands of the last 10 ms or more.",
@@ -143,8 +143,8 @@
           "zh": "在四个日文件的 11 亿条消息里，2,330 万笔成交除 23 笔外都落在重建的订单簿的最优价上；这 23 笔都在 2025-11-28，按读取之前就打了标签的标准，这一天没有通过。每条订单消息之后，前五档在每天十个股票上与 martinobdl/ITCH 和 MeatPy 一致，其中两天在每个股票上与 groovg/itch-book 和 bbalouki/itchcpp 一致。"
         },
         {
-          "en": "3.8 to 6.7 million messages a second through decoding and the book on the day of 2025-11-28, on one vCPU of a rented machine, with unpacking on top. In a comparison of five programs, charles-cooper/itch-order-book, which keeps no queue of orders, was the fastest on every file.",
-          "zh": "在一台租用机器的一个 vCPU 上，处理 2025-11-28 这一天时，解码加订单簿每秒处理 380 万到 670 万条消息，解压另计。在五个程序的对比中，不保留订单队列的 charles-cooper/itch-order-book 在每个文件上都最快。"
+          "en": "3.8 to 6.7 million messages a second through decoding and the book on the day of 2025-11-28, on one vCPU at each of three rented machines, with either of two order indexes and unpacking on top. In a comparison of five programs, charles-cooper/itch-order-book, which keeps no queue of orders, was the fastest on every file.",
+          "zh": "处理 2025-11-28 这一天时，在三台租用机器上各用一个 vCPU，两种订单索引，解码加订单簿每秒处理 380 万到 670 万条消息，解压另计。在五个程序的对比中，不保留订单队列的 charles-cooper/itch-order-book 在每个文件上都最快。"
         }
       ],
       "projects": ["matching-engine", "itch-l3"]
