@@ -582,7 +582,9 @@ const tapeItem =
     white-space: nowrap;
   }
 
+  /* Without a width, Safari's engine makes it as wide as the trade. */
   .tape :global(svg) {
+    width: 0.5rem;
     fill: currentColor;
   }
 
