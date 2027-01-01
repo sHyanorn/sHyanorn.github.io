@@ -75,6 +75,8 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
   let inView = true
   let down = false
   let full = false
+  /** Commands in the log. */
+  let total = 0
   /** The open queue, and the visitor's order it follows, if any. */
   let open = { side: BUY, price: 0, id: 0, until: 0 }
 
@@ -151,7 +153,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
       else at.set(o.price, [o])
     }
     const most = Math.max(0, ...f.levels.map((l) => l.qty))
-    ladder.style.setProperty('--full', String(scale(most, 240)))
+    ladder.style.setProperty('--full', String(scale(most, 200)))
     for (const side of [BUY, SELL]) {
       const box = sides[side as 1 | 2]
       const rows = [...box.children] as HTMLElement[]
@@ -172,7 +174,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
         let row = old.get(price)
         if (!row) {
           row = rows[0].cloneNode(true) as HTMLElement
-          row.classList.remove('open', 'gone')
+          row.classList.remove('open', 'gone', 'holds-own')
           row.dataset.price = String(price)
           row.querySelector('.price')!.textContent = number(price)
           row.querySelector('.bar')!.textContent = ''
@@ -199,6 +201,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
           at.get(price) ?? [],
           traded.has(price),
         )
+        row.classList.toggle('holds-own', !!at.get(price)?.some((o) => o.own))
         row.classList.toggle(
           'open',
           price === open.price && side === open.side && f.orders > 0,
@@ -239,8 +242,8 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
       li.innerHTML = item
       li.querySelector('svg')!.classList.toggle('down', !up)
       li.querySelector('.sr')!.textContent = up ? t.bought : t.sold
-      li.querySelector('b')!.textContent = number(trade.qty)
-      li.querySelector('span:last-child')!.textContent = number(trade.price)
+      li.querySelector('b')!.textContent = number(trade.price)
+      li.querySelector('.of')!.textContent = `× ${trade.qty}`
       tape.prepend(li)
       if (tape.children.length > TAPE) tape.lastElementChild!.remove()
     }
@@ -314,6 +317,8 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     for (const li of [...mine.children] as HTMLElement[])
       if (!here.has(li.dataset.id!)) li.remove()
     get('.hint').hidden = shown.length > 0
+    const latest = shown.find((o) => o.id === open.id) ?? shown.at(-1)
+    get('.said').textContent = latest ? answered(lang, latest) : t.hint
     for (const o of shown) {
       let li = mine.querySelector<HTMLElement>(`[data-id="${o.id}"]`)
       if (!li) {
@@ -351,7 +356,6 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
     drawQueue(f)
     drawTape(f)
     drawMine(f)
-    get('.commands').textContent = t.commands(number(f.commands))
   }
 
   function drawWave(f: Frame): void {
@@ -362,9 +366,16 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
 
   function receive(data: Int32Array, rebuilding: boolean): void {
     const f = readFrame(data)
-    if (rebuilding && !f.commands && last)
+    if (rebuilding && !f.commands && last) {
       before.textContent = spaced(last.hash)
+      get('.proof').hidden = false
+    }
     if (f.log.length) drawWave(f)
+    if (!rebuilding) total = f.commands
+    get('.commands').textContent =
+      rebuilding && f.commands
+        ? t.replayed(number(f.commands), number(total))
+        : t.commands(number(total))
     veil.style.setProperty(
       '--reach',
       String(rebuilding || down ? wave.reach(f.commands) : 1),
@@ -432,8 +443,16 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
   function place(price: number): void {
     if (down || full) return
     const side = picked('side')
-    // The queue opens on the new order as soon as the book has it.
-    open = { side, price: price || open.price, id: 0, until: 0 }
+    // The queue opens on the new order as soon as the book has it. One that
+    // trades at once first opens the queue it takes from.
+    const other = side === BUY ? SELL : BUY
+    const best = last?.levels.find((l) => l.side === other)?.price
+    const takes =
+      best !== undefined &&
+      (!price || (side === BUY ? price >= best : price <= best))
+    open = takes
+      ? { side: other, price: best, id: 0, until: performance.now() + LINGER }
+      : { side, price, id: 0, until: 0 }
     tell({ type: 'place', side, price, qty: picked('qty') })
   }
 
@@ -513,7 +532,7 @@ export function mount(root: HTMLElement, parts: Parts, first?: HTMLElement) {
         holding = false
         if (held) draw(held)
         held = undefined
-      }),
+      }, 60),
     )
 
   // ---- when it runs
