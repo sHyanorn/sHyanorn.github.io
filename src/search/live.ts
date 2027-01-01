@@ -124,6 +124,12 @@ export async function mountSearch(
   const dots: Batch = { data: new Float32Array(DOT * 4096), length: 0 }
   const lines: Batch = { data: new Float32Array(LINE * 1024), length: 0 }
 
+  /** How far a block still has to rise in its entrance (D014). Points keep clear of where the text will stand. */
+  function lift(element: Element): number {
+    const block = element.closest('.rise') ?? element
+    return parseFloat(getComputedStyle(block).translate.split(' ')[1]) || 0
+  }
+
   /** The canvas, the plane on it, and the text that points keep clear of. */
   function measure(): View {
     const { clientWidth: width, clientHeight: height } = backdrop
@@ -134,7 +140,7 @@ export async function mountSearch(
       '.header .name, .header .links a, .intro h1, .intro .lede, .readout > :not(.heard)',
     )) {
       // The header is sticky: its boxes are measured from the viewport's top.
-      const from = element.closest('.header') ? 0 : top
+      const from = (element.closest('.header') ? 0 : top) + lift(element)
       range.selectNodeContents(element)
       const lines = new Map<number, Box>()
       for (const r of range.getClientRects()) {
@@ -152,8 +158,10 @@ export async function mountSearch(
       }
       boxes.push(...lines.values())
     }
-    const edge = (selector: string, side: 'top' | 'bottom') =>
-      hero.querySelector(selector)!.getBoundingClientRect()[side] - top
+    const edge = (selector: string, side: 'top' | 'bottom') => {
+      const element = hero.querySelector(selector)!
+      return element.getBoundingClientRect()[side] - top - lift(element)
+    }
     // The field ends at the three numbers, or on a phone at the readout.
     const tall = width < height * 0.9
     const foot = Math.min(
