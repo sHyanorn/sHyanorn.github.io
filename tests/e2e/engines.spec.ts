@@ -15,6 +15,9 @@ function watchErrors(page: Page): string[] {
   return errors
 }
 
+const hasWebGL2 = (page: Page) =>
+  page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
+
 async function expectFits(page: Page): Promise<void> {
   const { page: wider, rows } = await page.evaluate(measureOverflow)
   expect(wider, 'pixels wider than the screen').toBe(0)
@@ -45,6 +48,15 @@ for (const [screen, device] of [
       // the button. WebKit names none.
       if (browserName !== 'webkit') await page.addInitScript(fakeRenderer, GPU)
       await page.goto(BASE)
+      // Firefox draws WebGL on a display alone, which a server may not have.
+      if (browserName === 'firefox' && !(await hasWebGL2(page))) {
+        console.log('No WebGL2 in Firefox here: the gradients stand alone')
+        await expect(page.locator('.backdrop canvas')).toHaveCount(0)
+        await expect(readout(page).getByRole('button')).toBeHidden()
+        await expect(page.locator('.line').first()).toBeHidden()
+        await expectFits(page)
+        return expect(errors).toEqual([])
+      }
       if (hasTouch) await readout(page).getByRole('button').tap()
       await live(page)
 
