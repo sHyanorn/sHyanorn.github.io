@@ -15,48 +15,48 @@
           "zh": "基于公开数据的推送推荐管线：双塔召回配 faiss 索引，粗排加 LightGBM 精排，增益模型，以及决定发不发、何时发、发什么文案的投放策略。"
         },
         {
-          "en": "Off-policy evaluation (IPS, DR) checked against a known answer on the Open Bandit Dataset; on the full campaign no estimator passed with the registered intervals over impressions, so the project reports no result that rests on one. Post hoc, over ten-minute blocks, the intervals of both contain the known value, and the registered verdict stands.",
-          "zh": "离策略评估（IPS、DR）先在 Open Bandit 数据集上对照已知答案检验；在完整活动数据上，按登记的曝光重采样区间没有估计器通过，因此项目不报告依赖它的结果。事后按 10 分钟时间块重采样，两者的区间都包含已知值，登记的判定不变。"
+          "en": "`push-lab-ope`, a Python package for off-policy evaluation (IPS, DR) that says from a push log whether a new rule for what to send would beat the one in use. In the lab behind it no estimator passed the registered check against a known click rate on the full Men's campaign of the Open Bandit Dataset, so the project reports no result that rests on one.",
+          "zh": "`push-lab-ope`，一个做离策略评估（IPS、DR）的 Python 包，从推送日志判断一条新的选文案规则会不会胜过现在用的。在它背后的实验室里，Open Bandit 数据集完整的男装活动上没有估计器通过对照已知点击率的登记检验，因此项目不报告依赖它的结果。"
         },
         {
-          "en": "A simulator fitted on KuaiRand random exposures, with results labelled by evidence tier (A real data, B checked estimator, C simulator only). On Duolingo's randomized notification logs, the project's template bandit beats uniform choice by 0.00174 (0.00126 to 0.00221) in two-hour completion per notification (Tier A, resting on the logged template choice being uniform).",
-          "zh": "在 KuaiRand 随机曝光上拟合的模拟器；每个结果按证据等级标注（A 真实数据，B 经检验的估计器，C 仅在模拟器中成立）。在 Duolingo 随机化的通知日志上，该项目的模板 bandit 比均匀选择使每条通知两小时内的完成率高 0.00174（0.00126 到 0.00221）（A 级，依赖于日志中的模板选择是均匀的）。"
+          "en": "A simulator fitted on KuaiRand random exposures, with results labelled by evidence tier (A real data, B checked estimator, C simulator only). On 114,486,159 logged Duolingo reminders, a bandit that picks the text raises the share followed by a completed session within two hours from 12.95% to 13.12%, by 0.00174 (0.00126 to 0.00221) (Tier A, resting on the logged choice of text being uniform).",
+          "zh": "在 KuaiRand 随机曝光上拟合的模拟器；每个结果按证据等级标注（A 真实数据，B 经检验的估计器，C 仅在模拟器中成立）。在 114,486,159 条 Duolingo 提醒的日志上，用 bandit 挑选文案，使两小时内带来完成练习的提醒占比从 12.95% 升到 13.12%，提高 0.00174（0.00126 到 0.00221）（A 级，依赖于日志中的文案选择是均匀的）。"
         },
         {
           "en": "Comparisons registered before the simulations and reported as they came out, including a pre-registered ranking result that went the other way.",
           "zh": "比较方案在模拟之前预注册，结果原样报告，包括一个与预期方向相反的预注册排序结果。"
         },
         {
-          "en": "A pre-registered recheck of the Open Bandit benchmark: propositions, statistics and decision rules committed before any outcome of the confirmatory campaigns was computed, with one campaign to develop on and two for the verdicts.",
-          "zh": "对 Open Bandit 基准的预注册复核：命题、统计量和判定规则在两个确认性活动的任何结果算出之前提交，一个活动用来开发，两个活动用于判定。"
+          "en": "`ope_checks`, a Python package that puts a 95% interval around an off-policy estimate and tests how often such intervals hold the true value on a log like yours, grown from four pre-registered studies of the Open Bandit Dataset.",
+          "zh": "`ope_checks`，一个 Python 包，给离策略估计加上 95% 区间，再测在像你这样的日志上这种区间有多少次包含真值；它来自对 Open Bandit 数据集的四项预注册研究。"
         },
         {
-          "en": "On the two confirmatory campaigns the published prior is not the distribution the BTS log shows (distance 0.53 against a noise floor of 0.11 to 0.14), and the IPS estimate pooled over them is 0.974 of the on-policy click rate (0.915 to 1.036 over ten-minute blocks): no shortfall is shown, and one of up to 8.5% is not excluded.",
-          "zh": "在两个确认性活动上，公开的先验与 BTS 日志实际展示的分布不一致（距离 0.53，噪声底 0.11 到 0.14）；合并的 IPS 估计是在线点击率的 0.974（按 10 分钟时间块，区间 0.915 到 1.036）：没有显示出偏低，最多 8.5% 的偏低也排除不了。"
+          "en": "Of four published comparisons of estimators on those logs, three do not hold by the registered primary labels: MIPS over IPS and CHIPS over MIPS flip, and \"BLUE remains unbiased\" is contradicted; learned MIPS over IPS holds.",
+          "zh": "在这份日志上，四个已发表的估计器比较里有三个按登记的主标签不成立：MIPS 优于 IPS、CHIPS 优于 MIPS 翻转，“BLUE 保持无偏”被否定；学习型 MIPS 优于 IPS 成立。"
         },
         {
-          "en": "Post hoc, on all three campaigns: the standard deviation of that ratio with ten-minute blocks as resampling units is 1.31 to 1.47 times the one with rows or impressions.",
-          "zh": "事后分析，三个活动都是如此：按 10 分钟时间块重采样时，这个比值的标准差是按行或按曝光重采样时的 1.31 到 1.47 倍。"
+          "en": "On the two confirmatory campaigns the benchmark's shortfall is not shown: the pooled IPS estimate is 0.974 of the real click rate (0.915 to 1.036 over ten-minute blocks), and one of up to 8.5% is not excluded.",
+          "zh": "在两个确认性活动上，没有显示出这个基准的偏低：合并的 IPS 估计是真实点击率的 0.974（按 10 分钟时间块，区间 0.915 到 1.036），最多 8.5% 的偏低也排除不了。"
         },
         {
-          "en": "A pre-registered study of how uplift models are compared, on the randomised test sets of Criteo, Lazada and Hillstrom: nine models tuned by validation R-loss, fourteen versions of the Qini, uplift and RATE statistics, and, for eight of those versions, simultaneous intervals over half-samples.",
-          "zh": "对增益模型怎样比较做的预注册研究，用 Criteo、Lazada 和 Hillstrom 的随机化测试集：九个按验证集 R-loss 调参的模型，Qini、uplift 和 RATE 统计量的十四个版本，其中八个版本带有对半样本重采样得到的联合区间。"
+          "en": "`uplift-compare`, a Python tool that says from one randomised test which uplift model ranks customers better and which share of them it pays to treat, grown from a pre-registered study of nine models on Criteo, Lazada and Hillstrom.",
+          "zh": "`uplift-compare`，一个 Python 工具，用一次随机化测试判断哪个增益模型把顾客排得更好、对多大比例的顾客施加处理划算；它来自在 Criteo、Lazada 和 Hillstrom 上比较九个模型的预注册研究。"
         },
         {
-          "en": "On Criteo's 4,195,534 test rows the intervals separate 10 of 36 model pairs, on Lazada and Hillstrom none; each deep model, as implemented here, is undecided against the best non-deep one on all three. 78 of 78 gaps in Table 4 of Liu et al. (2024) on Lazada are smaller than the difference a test set of that size detects with 80% power, with the detectable difference taken from our nine models' pairs.",
-          "zh": "在 Criteo 的 4,195,534 行测试数据上，区间分开了 36 对模型中的 10 对，在 Lazada 和 Hillstrom 上一对也没有；三个深度模型（按这里的实现）在三个数据集上对最好的非深度模型都没有定论。Liu et al.（2024）表 4 在 Lazada 上的 78 个模型间差距，全部小于该规模测试集在 80% 功效下能检出的差异，可检出差异由这里九个模型的各对算出。"
+          "en": "Criteo's 4,195,534 test rows tell 10 of 36 pairs of models apart, Lazada and Hillstrom none, and no deep model, as implemented here, is shown to beat the best simpler one. On Lazada, a test of the published size would miss 84 of 85 differences from two papers more than one time in five.",
+          "zh": "Criteo 的 4,195,534 行测试数据分开了 36 对模型中的 10 对，Lazada 和 Hillstrom 一对也没有；没有哪个深度模型（按这里的实现）显示出胜过最好的较简单模型。在 Lazada 上，两篇论文发表的 85 个差异里有 84 个，同等规模的测试有五分之一以上的机会检不出。"
         },
         {
-          "en": "BM25 retrieval in Go, with Lucene's scoring computed from a Bleve index: on six BEIR test sets its nDCG@10 and Recall@100 equal Pyserini's published BM25 numbers to all four decimals, and the run files reproduce byte for byte from committed checksums.",
-          "zh": "用 Go 实现的 BM25 检索，在 Bleve 的索引上按 Lucene 的公式打分：在六个 BEIR 测试集上，nDCG@10 和 Recall@100 与 Pyserini 公布的 BM25 数字四位小数全部一致，结果文件可以按已提交的校验和逐字节复现。"
+          "en": "`gate`, a command-line tool in Go that decides whether a new version of a search may go live: of 180 candidates from the project's own runs that are significantly better on average, it blocks 1.",
+          "zh": "`gate`，一个用 Go 写的命令行工具，判断新版搜索能不能上线：项目自己的运行里有 180 个平均显著更好的候选，它只拦下 1 个。"
         },
         {
-          "en": "Dense retrieval with BGE-base-en-v1.5 on ONNX Runtime and exact search: on six BEIR test sets its nDCG@10 is within 0.0006 of Pyserini's, and within 0.0004 on all but TREC-COVID. Comparing every document vector of SciFact and ArguAna with Pyserini's found 28 documents below a cosine of 0.9999, each holding Unicode format characters that Pyserini's tokenizer removes and the Go library kept.",
-          "zh": "稠密检索用 ONNX Runtime 上的 BGE-base-en-v1.5 加精确搜索：在六个 BEIR 测试集上，nDCG@10 与 Pyserini 的相差不超过 0.0006，除 TREC-COVID 外不超过 0.0004。把 SciFact 和 ArguAna 每篇文档的向量与 Pyserini 的逐一比较，查出 28 篇余弦低于 0.9999，每一篇都含有 Unicode 格式字符：Pyserini 的分词器会删掉它们，Go 的分词库没有删。"
+          "en": "On six BEIR test sets, BM25 in Go equals Pyserini's published nDCG@10 and Recall@100 to four decimals, and exact search over BGE-base-en-v1.5 is within 0.0006 of its nDCG@10. A hybrid of the two did not beat BGE-base alone on any of seven public datasets.",
+          "zh": "在六个 BEIR 测试集上，用 Go 实现的 BM25 与 Pyserini 公布的 nDCG@10 和 Recall@100 四位小数一致，BGE-base-en-v1.5 加精确搜索的 nDCG@10 与它相差不超过 0.0006。两者的混合检索在七个公开数据集上没有一个胜过单用 BGE-base。"
         },
         {
-          "en": "An HNSW library in Go, split out of recserve into a module that retrieval-lab imports: over rows that all differ, the float32 search and the `WriteTo` format kept bit for bit since the first version, checked in CI on one configuration by eight SHA-256 values, and Recall@10 of 0.9921 at ef 200 on FiQA's 57,638 documents, also with int8 codes steering the search and every candidate rescored exactly.",
-          "zh": "用 Go 写的 HNSW 库，从 recserve 中拆出来，做成 retrieval-lab 导入的模块：各行互不相同时，float32 搜索和 `WriteTo` 格式从第一个版本起逐位不变，CI 在一种配置上用八个 SHA-256 值检查；在 FiQA 的 57,638 篇文档上，ef 为 200 时 Recall@10 是 0.9921，用 int8 编码引导搜索、每个候选按精确值重打分时也是。"
+          "en": "An HNSW library in Go: on one thread v0.11.0 answered 0.80 to 1.61 times as many queries per second as hnswlib, at recall 0.90 and 0.95 on four public datasets, on a server without AVX-512, and a build on one goroutine gives the same graph, file and hits to the bit on amd64 and arm64.",
+          "zh": "用 Go 写的 HNSW 库：在一台没有 AVX-512 的服务器上，四个公开数据集，召回率 0.90 和 0.95 时，v0.11.0 单线程每秒回答的查询数是 hnswlib 的 0.80 到 1.61 倍；单个 goroutine 建图得到的图、文件和搜索结果在 amd64 和 arm64 上逐位相同。"
         }
       ],
       "projects": [
@@ -98,12 +98,12 @@
           "zh": "按实验名和用户 ID 的哈希把用户分到 A/B 实验组，并写曝光日志；速率和在途请求数超限时立刻回 503；OpenTelemetry 追踪从网关的接口经每个阶段一直到副本上的搜索。"
         },
         {
-          "en": "A ranker whose bundle carries golden features that the gateway recomputes at load. On 680 held-out users the first one, a logistic regression over six features, had a recall@10 of 0.091 against 0.026 for retrieval order, measured before the rerank it had then, and its weight on the vector score was negative.",
-          "zh": "排序模型的模型包带着黄金特征，网关加载时重算核对。第一个排序模型是六个特征上的逻辑回归，在 680 个留出用户上的 recall@10 是 0.091，召回顺序是 0.026，在当时的重排之前测得；它给向量分的权重是负的。"
+          "en": "A ranker of 300 small trees, or a linear score for a shop with few customers, whose bundle carries golden features that the gateway recomputes at load. Offline, with reviews counted as orders, customers at three Amazon categories bought 8% to 16% more of the new items that recserve picked than of those of the best of three simple methods; at a fourth it was level, and at a supermarket BM25 found 0.4% more.",
+          "zh": "排序模型是 300 棵小树，顾客少的店铺用一个线性打分；模型包带着黄金特征，网关加载时重算核对。离线评测里（把评论当作订单），在 Amazon 的三个品类上，顾客买下 recserve 推荐的新商品比三种简单方法中最好的一种多 8% 到 16%；第四个品类上持平，在一家超市 BM25 多找到 0.4%。"
         },
         {
-          "en": "A CPU profile at 400 requests/s put 54% of a replica's CPU in the inner product of exact search. Rewritten in AVX2 with a fixed order of additions, it takes 4.2 to 5.4 times less time, and p99 at 400 requests/s fell from 6.90–7.79 ms to 4.27–4.64 ms; at that rate the gateway's CPU per request is not resolved on this machine.",
-          "zh": "每秒 400 个请求下的 CPU 剖析显示，副本 54% 的 CPU 花在精确搜索的内积上。改用 AVX2 并固定加法顺序后，内积的速度是原来的 4.2 到 5.4 倍，每秒 400 个请求时的 p99 从 6.90–7.79 ms 降到 4.27–4.64 ms；这个速率下网关每个请求的 CPU 时间在这台机器上分辨不了。"
+          "en": "One 4-vCPU VM answers 1,100 requests a second for 25,612 items with p99 within 50 ms and at most 1% of answers lacking a part, with the result cache off and no stream window, and 550 with a window of 14 days and an event after each request.",
+          "zh": "一台 4 vCPU 虚拟机上，25,612 个物品，关闭结果缓存、不带事件流窗口时，每秒应答 1,100 个请求，p99 不超过 50 ms，缺少一部分的应答不超过 1%；带 14 天窗口、每个请求后跟一个事件时是 550 个。"
         }
       ],
       "projects": ["recserve"]
@@ -115,12 +115,12 @@
       },
       "items": [
         {
-          "en": "Limit order book matching engine in Go: price-time priority, REST and WebSocket APIs, a bounded queue per symbol; new orders and cancels get 503 when it is full.",
-          "zh": "用 Go 写的限价订单簿撮合引擎：价格优先、时间优先，提供 REST 和 WebSocket 接口；每个交易对一个有界队列，队列满时下单和撤单直接返回 503。"
+          "en": "Limit order book matching engine in Go: price-time priority, REST and WebSocket APIs, and 25,000 requests a second for one symbol with a p99 under 5 ms from order to trade push, on a rented machine with 8 vCPUs that the load generator shares.",
+          "zh": "用 Go 写的限价订单簿撮合引擎：价格优先、时间优先，提供 REST 和 WebSocket 接口；单个交易对每秒处理 25,000 个请求时，从下单到收到成交推送的 p99 低于 5 ms，在一台租用的 8 vCPU 机器上测得，压测程序也在上面。"
         },
         {
-          "en": "Durability by a write-ahead command log, fsynced every 10 ms on a background goroutine, with a crash test that kills the engine under load.",
-          "zh": "持久化靠预写命令日志，由后台 goroutine 每 10 ms fsync 一次；崩溃测试在压测中途杀掉引擎进程。"
+          "en": "Durability by a write-ahead command log, fsynced every 10 ms: a crash of the engine loses no order, cancel or trade that it answered, which a test checks by killing it under load, and a power cut can cost the commands of the last 10 ms or more.",
+          "zh": "持久化靠预写命令日志，每 10 ms fsync 一次：引擎崩溃时，已经应答的下单、撤单和成交一笔都不丢，有一个测试在负载下杀掉引擎来验证；断电可能丢掉最后 10 ms 或更久的命令。"
         },
         {
           "en": "Price levels in a red-black tree chosen by benchmark over a skip list and a sorted slice (250 ns against 405 ns at 10,000 levels).",
@@ -135,16 +135,16 @@
           "zh": "CPU 剖析把优化的重点从订单簿移开：JSON 键检查从 5.79 µs、79 次内存分配降到 0.51 µs、零分配。"
         },
         {
-          "en": "A C++20 library and program for Nasdaq TotalView-ITCH 5.0: a full trading day decoded as a gzip stream and the order-by-order book of every symbol rebuilt on one thread; by default the library allocates nothing after start.",
-          "zh": "用 C++20 写的 Nasdaq TotalView-ITCH 5.0 库和命令行程序：以 gzip 流解码一整天的消息，在一个线程上重建每个股票的逐笔订单簿；库默认在启动后不再分配内存。"
+          "en": "A Python package, C++20 library and program for Nasdaq TotalView-ITCH 5.0, which rebuilds the order book of every symbol, order by order, from a full trading day.",
+          "zh": "处理 Nasdaq TotalView-ITCH 5.0 的 Python 包、C++20 库和命令行程序，从一整天的行情逐笔重建每个股票的订单簿。"
         },
         {
-          "en": "Checked on the held-out day 2020-01-30 by criteria tagged before its files were decoded, apart from one recorded test on a 2,000,000-byte copy of the main file's start: on 423,285,709 messages of the main market, every execution, cancel, delete and replace named a live order, and all 8,415,610 Order Executed messages hit the best price of their side; for ten symbols, the top five levels agreed with martinobdl/ITCH and MeatPy after every order message. On the later held-out day 2025-11-28, 23 of 8,342,301 Order Executed messages were not at the best price of their side, so the best-price check was not met.",
-          "zh": "在留出日 2020-01-30 上核对，核对标准在解码这天的文件之前就用标签固定，只有一次有记录的测试解码过主市场文件开头 2,000,000 字节的副本：主市场的 423,285,709 条消息里，每条成交、撤单、删除和改单都指向簿上仍有的订单，8,415,610 条 Order Executed 消息全部在本方最优价成交；十个股票在每条订单消息之后，前五档都与 martinobdl/ITCH 和 MeatPy 一致。在更晚的留出日 2025-11-28，8,342,301 条 Order Executed 消息里有 23 条不在本方最优价，最优价这项检查没有通过。"
+          "en": "In 1.1 billion messages from four day files, all but 23 of 23.3 million executions fall at the best price of the rebuilt book; the 23 are on 2025-11-28, which fails by the criteria tagged before it was read. After every order message the top five levels agree with martinobdl/ITCH and MeatPy for ten symbols a day, and on two of the days with groovg/itch-book and bbalouki/itchcpp for every symbol.",
+          "zh": "在四个日文件的 11 亿条消息里，2,330 万笔成交除 23 笔外都落在重建的订单簿的最优价上；这 23 笔都在 2025-11-28，按读取之前就打了标签的标准，这一天没有通过。每条订单消息之后，前五档在每天十个股票上与 martinobdl/ITCH 和 MeatPy 一致，其中两天在每个股票上与 groovg/itch-book 和 bbalouki/itchcpp 一致。"
         },
         {
-          "en": "7,302,258 messages per second through decoding and the book on the held-out main file, on one vCPU of a laptop, `native` build, decompression not counted, and a p99 of 564 ns per message with every message timed. In a comparison on one rented container, charles-cooper/itch-order-book, which keeps no queue of orders, ran 2.9 times as fast on the main-market file of 2019-12-30, and no difference was shown between itch-l3 and groovg/itch-book.",
-          "zh": "在留出主市场文件上，用一台笔记本的一个 vCPU，`native` 构建，解码加订单簿每秒处理 7,302,258 条消息，不含解压；给每条消息单独计时时，每条的 p99 为 564 ns。在一台租用容器上的对比中，不保留订单队列的 charles-cooper/itch-order-book 在 2019-12-30 的主市场文件上的速度是 itch-l3 的 2.9 倍，itch-l3 与 groovg/itch-book 之间没有显示出差别。"
+          "en": "3.8 to 6.7 million messages a second through decoding and the book on the day of 2025-11-28, on one vCPU of a rented machine, with unpacking on top. In a comparison of five programs, charles-cooper/itch-order-book, which keeps no queue of orders, was the fastest on every file.",
+          "zh": "在一台租用机器的一个 vCPU 上，处理 2025-11-28 这一天时，解码加订单簿每秒处理 380 万到 670 万条消息，解压另计。在五个程序的对比中，不保留订单队列的 charles-cooper/itch-order-book 在每个文件上都最快。"
         }
       ],
       "projects": ["matching-engine", "itch-l3"]
