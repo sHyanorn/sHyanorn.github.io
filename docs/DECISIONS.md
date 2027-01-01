@@ -211,7 +211,7 @@
   6. Points fade out within 84 px of text and are gone within 8 px, so the text stands on the background of D015
 - Rationale: the page said what the work is and showed nothing that a visitor could operate. The search is the owner's own code doing its job, with its cost and its correctness on the screen
 - Alternatives: word vectors (D026); showing the points as they are inserted (`Mutable` has no `SearchFunc` and does not turn into an `Index`, so the graph would be built twice; it builds in 0.8 s); drawing in the worker on an offscreen canvas (timing a search would hold up the frames)
-- Borrowed: the visited points lit in order from Zilliz's Feder; the nearest point that follows the pointer from Mike Bostock's quadtree examples; the lens from Sarkar and Brown's graphical fisheye (1992). No code was copied
+- Borrowed: a search's own way through an HNSW graph as the picture, from Zilliz's Feder and Jaskamal Kainth's step-by-step HNSW page; the points a search scanned marked apart from the one it found, under the moving pointer, from Mike Bostock's quadtree examples; the lens from Sarkar and Brown's graphical fisheye views (1992). No code was copied
 - Known limit: in two dimensions a loop written for two values compares all 20,000 points in about a third of the time that `vec.L2Sq32` takes, since that function is made for long vectors. The count of points looked at does not depend on this; the two times do
 
 ## D026 Words as the second version
