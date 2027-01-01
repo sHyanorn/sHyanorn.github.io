@@ -1,8 +1,11 @@
 // Checks a deployed site: every page answers 200, every same-site link and
 // asset keeps the base and answers 200, each page's share image is a
-// 1200×630 PNG, a missing path serves the 404 page, paths without a trailing
-// slash redirect, the sitemap lists every page, and the feed's links all
-// start with the site address. Usage: node scripts/check-live.mjs <site URL>
+// 1200×630 PNG, each program under wasm/ is there with its loader, a missing
+// path serves the 404 page, paths without a trailing slash redirect, the
+// sitemap lists every page, and the feed's links all start with the site
+// address. Usage: node scripts/check-live.mjs <site URL>
+import { readdirSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { pngSize } from './png-size.mjs'
 
 const site = new URL(process.argv[2].replace(/\/?$/, '/'))
@@ -25,6 +28,7 @@ const routes = [
   'articles/per-query-release-check/',
   'articles/push-volume-logging-designs/',
   'articles/recency-penalty-not-detected/',
+  'articles/same-ranker-trained-twice/',
   'articles/small-group-called-worse/',
   'articles/training-objectives/',
   'articles/uplift-model-differences/',
@@ -98,6 +102,23 @@ for (const image of images) {
   report(
     res.status === 200 && size === '1200x630',
     `${res.status} ${image} is ${size ? `a ${size} PNG` : 'not a PNG'}`,
+  )
+}
+
+// The programs for the browser, by the folders of their sources. A server may
+// name the packing of a .gz in its headers, and fetch has unpacked it then.
+for (const name of readdirSync(new URL('../wasm', import.meta.url))) {
+  const loader = await get(new URL(`wasm/${name}.exec.js`, site))
+  report(
+    loader.status === 200 && (await loader.text()).includes('globalThis.Go'),
+    `${loader.status} wasm/${name}.exec.js is Go's loader`,
+  )
+  const file = await get(new URL(`wasm/${name}.wasm.gz`, site))
+  let bytes = Buffer.from(await file.arrayBuffer())
+  if (bytes.readUInt16BE() === 0x1f8b) bytes = gunzipSync(bytes)
+  report(
+    file.status === 200 && bytes.subarray(0, 4).toString() === '\0asm',
+    `${file.status} wasm/${name}.wasm.gz unpacks to WebAssembly`,
   )
 }
 
