@@ -62,8 +62,8 @@
   },
   "problem": [
     {
-      "en": "A matching engine takes orders and cancels, matches them by price and then by time, and streams the results to clients. Matching is sequential, every result has to be reproducible from the log, and an acknowledged order must survive a crash of the process.",
-      "zh": "撮合引擎接收订单和撤单请求，先按价格、再按时间撮合，并把结果实时推给客户端。撮合本身是顺序的，每个结果都要能从日志重放出来，已确认的订单在进程崩溃后也不能丢。"
+      "en": "A matching engine takes orders and cancels, matches them by price and then by time, and streams the results to clients. Matching is sequential, every result has to be reproducible from the log, and an acknowledged order must survive a crash of the process. The service runs from the image `ghcr.io/shyanorn/matching-engine:0.4.0`, and the matching core alone is a Go package: `go get github.com/sHyanorn/matching-engine/book`.",
+      "zh": "撮合引擎接收订单和撤单请求，先按价格、再按时间撮合，并把结果实时推给客户端。撮合本身是顺序的，每个结果都要能从日志重放出来，已确认的订单在进程崩溃后也不能丢。服务以镜像 `ghcr.io/shyanorn/matching-engine:0.4.0` 运行，撮合核心也可以单独当 Go 包用：`go get github.com/sHyanorn/matching-engine/book`。"
     },
     {
       "en": "The project set three targets: more than 1M operations per second in the core on one symbol, a p99 under 5 ms from a REST order to its trade push at 50,000 orders per second, and a measurement of memory use with 1M resting orders. The core meets its target 13 times over. The end-to-end target is 71,429 requests/s in this order flow and is not met: three of five runs at that rate were invalid.",

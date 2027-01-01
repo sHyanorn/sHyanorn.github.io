@@ -19,6 +19,7 @@ The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); eve
 | Targets: more than 1 million operations per second; p99 under 5 ms at 50,000 orders per second; memory with 1 million resting orders | docs/SPEC.md:139-141 |
 | Core target held 13 times over | 305f0d2: docs/BENCHMARKS.md:86 |
 | 50,000 orders/s is 71,429 requests/s, and three of the five runs there are invalid | 305f0d2: docs/BENCHMARKS.md:5, 39, 42 |
+| The image and the Go package of the matching core | 305f0d2: README.md:19, 120 |
 | What it does not do: order types, balances, one process without a replica, TLS, many symbols; CppTrader or Liquibook for stop orders | 305f0d2: README.md:11, 94, 164-167 |
 | 503 at once when the queue is full | README.md:40; docs/DECISIONS.md:148 (D024) |
 | D004: a red-black tree, a skip list and a sorted slice ran the same model tests and benchmarks | bench-results/d004/README.md:12-14; docs/DECISIONS.md:28 (D004) |

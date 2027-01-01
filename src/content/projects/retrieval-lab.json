@@ -2,8 +2,8 @@
   "title": "retrieval-lab",
   "order": 3,
   "summary": {
-    "en": "`gate`, a command-line tool in Go, decides whether a new version of your search may go live. It compares what the old and the new search found for queries whose right answers you know, and passes the new one, fails it, or says that the queries cannot tell. Beside it is a study in which hybrid search did not beat a good embedding model alone on any of seven public datasets.",
-    "zh": "`gate` 是一个用 Go 写的命令行工具，判断新版搜索能不能上线。它用一批已知正确答案的查询，比较新旧两版搜索各找到了什么，然后判通过、判不通过，或者说这些查询分辨不出。同一个仓库里还有一项研究：在七个公开数据集上，混合检索没有一个胜过单用一个好的嵌入模型。"
+    "en": "`gate`, a command-line tool in Go, decides whether a new version of your search may go live: on queries whose right answers you know, it passes the new one, fails it, or says that the queries cannot tell. Install it with `go install github.com/sHyanorn/retrieval-lab/cmd/gate@gate-v0.5.0`. Beside it is a study in which hybrid search did not beat a good embedding model alone on any of seven public datasets.",
+    "zh": "`gate` 是一个用 Go 写的命令行工具，判断新版搜索能不能上线：用一批已知正确答案的查询比较新旧两版，判通过、判不通过，或者说这些查询分辨不出。安装：`go install github.com/sHyanorn/retrieval-lab/cmd/gate@gate-v0.5.0`。同一个仓库里还有一项研究：在七个公开数据集上，混合检索没有一个胜过单用一个好的嵌入模型。"
   },
   "tags": [
     {

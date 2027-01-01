@@ -94,8 +94,8 @@
   },
   "problem": [
     {
-      "en": "A Go program that searches by meaning needs the vectors nearest to a query. vecindex does that inside the program, in Go and assembly without cgo. Package `store` keeps documents on disk, with string IDs, texts, fields to filter by and vectors, and a write that returned is there after a kill. Package `hnsw` is the index alone. If comparing the query with every row is fast enough, do that: it is exact, and `vec.Dot32Rows` does it. If you need a server, replicas or filters by range, take a vector database.",
-      "zh": "按语义搜索的 Go 程序需要找出与查询最近的向量。vecindex 在程序内部完成这件事，用 Go 和汇编写成，不用 cgo。`store` 包把文档存在磁盘上，带字符串 ID、文本、可过滤的字段和向量，写入一旦返回，进程被杀掉后也还在。`hnsw` 包只有索引。如果把查询和每一行都比一遍已经够快，就这样做：结果是精确的，`vec.Dot32Rows` 就做这件事。如果需要服务器、副本或按范围过滤，用向量数据库。"
+      "en": "Install it in a Go module with `go get github.com/sHyanorn/vecindex/store@latest`. A Go program that searches by meaning needs the vectors nearest to a query. vecindex does that inside the program, in Go and assembly without cgo. Package `store` keeps documents on disk, with string IDs, texts, fields to filter by and vectors, and a write that returned is there after a kill. Package `hnsw` is the index alone. If comparing the query with every row is fast enough, do that: it is exact, and `vec.Dot32Rows` does it. If you need a server, replicas or filters by range, take a vector database.",
+      "zh": "在 Go 模块里安装：`go get github.com/sHyanorn/vecindex/store@latest`。按语义搜索的 Go 程序需要找出与查询最近的向量。vecindex 在程序内部完成这件事，用 Go 和汇编写成，不用 cgo。`store` 包把文档存在磁盘上，带字符串 ID、文本、可过滤的字段和向量，写入一旦返回，进程被杀掉后也还在。`hnsw` 包只有索引。如果把查询和每一行都比一遍已经够快，就这样做：结果是精确的，`vec.Dot32Rows` 就做这件事。如果需要服务器、副本或按范围过滤，用向量数据库。"
     },
     {
       "en": "Results are repeatable. A build on one goroutine gives the same graph, file and hits every time, to the bit, on amd64 and arm64. The dot-product kernels in assembly equal their fixed-order definitions to the bit, for vector lengths 0 to 300 and under fuzzing.",
