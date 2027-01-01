@@ -1,0 +1,1078 @@
+---
+// The matching core of matching-engine, running on its own page. The build
+// draws the opening book, which src/live/book.ts then brings to life; the
+// film in the slot takes its place without JavaScript or WebAssembly.
+import { BUY, readFrame, rowPrices, SELL, type Resting } from '../live/frame'
+import opening from '../live/opening.json'
+import { number, text } from '../live/text'
+import { COLUMNS, HEIGHT, Wave } from '../live/wave'
+import type { Lang } from '../lib/i18n'
+import { program } from '../lib/wasm'
+import module from '../../wasm/book/go.mod?raw'
+import Text from './Text.astro'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = text[lang]
+const { loader, wasm } = program('book')
+// The version the core is built from, so an upgrade changes one place (D028).
+const version = /matching-engine (v\S+)/.exec(module)?.[1]
+if (!version) throw new Error('wasm/book/go.mod names no matching-engine')
+const f = readFrame(opening)
+const wave = new Wave()
+wave.add(f.log)
+const ordersAt = (price: number) => f.resting.filter((o) => o.price === price)
+const levelAt = (price: number) => f.levels.find((l) => l.price === price)
+const block = (o: Resting) => ({
+  'data-id': o.id,
+  'data-qty': o.qty,
+  style: `--q:${o.qty}`,
+})
+const sides = [
+  { side: BUY, name: 'buy', title: t.buyers },
+  { side: SELL, name: 'sell', title: t.sellers },
+]
+const tapeItem =
+  '<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M4 1L8 7H0z"/></svg><span class="sr"></span><b></b><span class="of"></span>'
+---
+
+<div class="film rise" style="--rise: 3">
+  <noscript>
+    <slot />
+  </noscript>
+</div>
+<div class="live" data-lang={lang} data-loader={loader} data-wasm={wasm}>
+  <figure class="book">
+    <div class="panel rise" style="--rise: 3">
+      <div class="top">
+        <p class="simulated">{t.simulated}</p>
+        <p class="over" hidden>
+          {t.over}
+        </p>
+        <button type="button" class="run" data-state="off">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path class="play" d="M2.5 1L11 6L2.5 11z"></path>
+            <path class="bars" d="M2 1h3v10H2zM7 1h3v10H7z"></path>
+          </svg>
+          <span>{t.start}</span>
+        </button>
+      </div>
+      <form class="ticket">
+        <fieldset class="choice">
+          <legend class="sr">{t.side}</legend>
+          {sides.map(({ side, name }, i) => (
+            <label>
+              <input
+                type="radio"
+                name="side"
+                value={side}
+                checked={i === 0}
+                autocomplete="off"
+              />
+              <span>{name === 'buy' ? t.buy : t.sell}</span>
+            </label>
+          ))}
+        </fieldset>
+        <button type="button" class="market">
+          {t.market}
+        </button>
+        <fieldset class="choice quantity">
+          <legend class="sr">{t.quantity}</legend>
+          {[10, 20, 50, 100].map((qty) => (
+            <label>
+              <input
+                type="radio"
+                name="qty"
+                value={qty}
+                checked={qty === 20}
+                autocomplete="off"
+              />
+              <span>{qty}</span>
+            </label>
+          ))}
+        </fieldset>
+      </form>
+      <div class="ladder" style="--full: 200">
+        {sides.map(({ side, name, title }) => (
+          <div
+            class="side"
+            role="toolbar"
+            aria-orientation="vertical"
+            aria-label={title}
+          >
+            <div class="head" aria-hidden="true">
+              <span>{title}</span>
+              <span>{t.size}</span>
+            </div>
+            <div class={`rows ${name}`}>
+              {rowPrices(side, f.centre).map((price, i) => (
+                <button
+                  type="button"
+                  class:list={['row', { open: side === BUY && i === 0 }]}
+                  data-price={price}
+                  tabindex={i === 0 ? 0 : -1}
+                  aria-describedby="live-hint"
+                  style={`--i:${i}`}
+                >
+                  <span class="price">{number(price)}</span>
+                  <span class="bar">
+                    {ordersAt(price).map((o) => (
+                      <i {...block(o)} />
+                    ))}
+                  </span>
+                  <span class="size">{levelAt(price)?.qty}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="tape">
+        <p class="sr">{t.trades}</p>
+        <ol data-item={tapeItem}>
+          {[...f.trades].reverse().map((trade) => (
+            <li data-seq={trade.seq}>
+              <svg
+                viewBox="0 0 8 8"
+                aria-hidden="true"
+                class:list={{ down: trade.taker === SELL }}
+              >
+                <path d="M4 1L8 7H0z"></path>
+              </svg>
+              <span class="sr">{trade.taker === BUY ? t.bought : t.sold}</span>
+              <b>{number(trade.price)}</b>
+              <span class="of">{`× ${trade.qty}`}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="queue">
+        <div class="head">
+          <span>
+            {t.queue} <b class="at">{number(f.centre)}</b>
+          </span>
+          <span class="count">{t.orders(levelAt(f.centre)!.orders)}</span>
+        </div>
+        <ol style="--full: 140">
+          {ordersAt(f.centre).map((o) => (
+            <li {...block(o)}>
+              <b>{o.qty}</b>
+            </li>
+          ))}
+        </ol>
+        <p class="said" aria-hidden="true">
+          {t.hint}
+        </p>
+        <p class="next" aria-hidden="true">
+          <svg viewBox="0 0 8 8">
+            <path d="M4 1L8 7H0z"></path>
+          </svg>
+          {t.next}
+        </p>
+      </div>
+      <div class="mine" role="group" aria-label={t.mine} tabindex="0">
+        <p class="hint" id="live-hint">
+          {t.hint}
+        </p>
+        <ol></ol>
+      </div>
+      <p class="status sr" role="status"></p>
+    </div>
+    <figcaption>
+      <Text value={t.caption(version)} />
+    </figcaption>
+  </figure>
+
+  <div class="machine rise" style="--rise: 4">
+    <section class="plug" aria-label={t.plug}>
+      <button type="button">{t.plug}</button>
+      <p class="line">{t.plugLine}</p>
+      <div class="strip" role="img" aria-label={t.log}>
+        <svg
+          class="wave"
+          viewBox={`0 0 ${COLUMNS} ${HEIGHT}`}
+          preserveAspectRatio="none"
+        >
+          <path class="all" d={wave.path(false)}></path>
+          <path class="own" d=""></path>
+        </svg>
+        <div class="veil" style="--reach: 1"></div>
+      </div>
+      <p class="commands">{t.commands(number(f.commands))}</p>
+      <dl class="proof" hidden>
+        <div>
+          <dt>{t.before}</dt>
+          <dd>
+            <code></code>
+          </dd>
+        </div>
+        <div>
+          <dt>{t.after}</dt>
+          <dd>
+            <code></code>
+          </dd>
+        </div>
+      </dl>
+      <p class="verdict"></p>
+    </section>
+    <section class="million" aria-label={t.million}>
+      <button type="button">{t.million}</button>
+      <p class="result">
+        <b></b>
+        <span></span>
+      </p>
+    </section>
+  </div>
+</div>
+
+<script>
+  import { start } from '../live/start'
+
+  const root = document.querySelector<HTMLElement>('.live')
+
+  // The film, which is plain text in its noscript, takes the book's place.
+  function failed(reason: unknown) {
+    console.warn('The live order book did not start:', reason)
+    const film = document.querySelector('.film')!
+    film.innerHTML = film.querySelector('noscript')!.textContent!
+    film.classList.add('shown')
+  }
+
+  if (root) {
+    if (
+      typeof WebAssembly === 'object' &&
+      typeof DecompressionStream === 'function'
+    )
+      start(root, (pressed) =>
+        import('../live/book')
+          .then(({ mount }) => mount(root, failed, pressed))
+          .catch(failed),
+      )
+    else failed('no WebAssembly or DecompressionStream')
+  }
+</script>
+
+<style>
+  .film,
+  .book,
+  .machine {
+    margin-top: var(--space-5);
+  }
+
+  .film:not(.shown),
+  .film.shown + .live {
+    display: none;
+  }
+
+  .live {
+    display: contents;
+  }
+
+  /* The entrance (D014) moves an inherited length, which would restyle every
+     order of the book on each of its frames; no link leads in here. */
+  .panel > :global(*),
+  .machine > :global(*) {
+    --lift: 0px;
+  }
+
+  /* Elements the script makes have no scope of their own, hence :global. */
+  .live :global(.sr) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The panel */
+
+  .book {
+    --row: clamp(1.625rem, 3.3svh, 2.125rem);
+    --target: 2.25rem;
+    --move: 300ms var(--ease-out);
+    min-width: 0;
+  }
+
+  .panel {
+    position: relative;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-3);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25rem;
+    container-type: inline-size;
+  }
+
+  .live :global(button) {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0.25rem 0 var(--space-2);
+  }
+
+  .simulated,
+  .over {
+    color: var(--color-text-muted);
+  }
+
+  .over {
+    margin-left: auto;
+  }
+
+  .live .run {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 5.5rem;
+    min-height: var(--target);
+    padding: 0 0.75rem;
+    border-radius: var(--radius-2);
+  }
+
+  .live .run:hover {
+    background: var(--color-surface);
+  }
+
+  .run svg {
+    width: 0.75rem;
+    fill: currentColor;
+  }
+
+  .run[data-state='off'] .bars,
+  .run[data-state='on'] .play {
+    display: none;
+  }
+
+  /* The ticket */
+
+  .ticket {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem var(--space-2) 0.75rem;
+  }
+
+  .choice {
+    display: flex;
+    min-width: 0;
+    margin: 0;
+    padding: 2px;
+    border: 0;
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+  }
+
+  .choice label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .choice input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .choice span {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: calc(var(--target) - 4px);
+    padding: 0 0.625rem;
+    border-radius: 6px;
+    color: var(--color-text-muted);
+  }
+
+  .choice input:checked + span {
+    background: var(--color-bg);
+    box-shadow: 0 0 0 1px var(--color-border);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .choice input:focus-visible + span {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .live .market {
+    order: 1;
+    min-height: var(--target);
+    margin-left: auto;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-2);
+    box-shadow: inset 0 0 0 1px var(--color-border-strong);
+    font-weight: 500;
+  }
+
+  .live .market:hover {
+    background: var(--color-surface);
+  }
+
+  /* The book */
+
+  .ladder {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding: 0 0.5rem;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .side {
+    container-type: inline-size;
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .ladder .head {
+    padding: 0 0.5rem 0.125rem;
+  }
+
+  .rows {
+    position: relative;
+    height: calc(10 * var(--row));
+    overflow: hidden;
+    /* On a phone they are below the first screen, and can wait. */
+    content-visibility: auto;
+  }
+
+  .live .row {
+    --bar: calc(100cqw - 7rem);
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    grid-template-columns: 3.25rem var(--bar) 2rem;
+    gap: 0.375rem;
+    align-items: center;
+    height: var(--row);
+    padding: 0 0.5rem;
+    border-radius: 6px;
+    text-align: left;
+    translate: 0 calc(var(--i) * var(--row));
+    transition:
+      translate var(--move),
+      opacity var(--move);
+  }
+
+  .row.gone {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .row:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .live .row.open {
+    background: var(--color-surface);
+  }
+
+  .live .row:hover {
+    background: var(--color-accent-subtle);
+  }
+
+  .price {
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .row:global(.holds-own) .price {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .size {
+    color: var(--color-text-muted);
+    text-align: right;
+  }
+
+  .bar {
+    display: flex;
+    gap: 1px;
+    height: 0.75rem;
+    overflow: hidden;
+  }
+
+  /* An order is as wide as its quantity. */
+  .bar :global(i) {
+    flex: none;
+    width: calc(var(--q) * var(--bar) / var(--full) - 1px);
+    border-radius: 1px;
+    background: var(--color-border-strong);
+    transition:
+      width var(--move),
+      margin var(--move),
+      opacity var(--move);
+  }
+
+  .bar :global(i.own) {
+    background: var(--color-accent-solid);
+  }
+
+  .bar :global(i.gone) {
+    width: 0;
+    margin-right: -1px;
+    opacity: 0;
+  }
+
+  .bar :global(i.hit) {
+    animation: hit 600ms var(--ease-out);
+  }
+
+  /* What trades turns dark for a moment; what is canceled only fades. */
+  @keyframes hit {
+    0%,
+    30% {
+      background: var(--color-text);
+      opacity: 1;
+    }
+  }
+
+  /* The trades */
+
+  .tape {
+    height: 1.25rem;
+    margin: 0.5rem var(--space-2) 0.75rem;
+    overflow: hidden;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A trade with no room left wraps out of sight. */
+  .tape ol {
+    display: flex;
+    flex-wrap: wrap;
+    color: var(--color-text-muted);
+  }
+
+  .tape :global(li) {
+    position: relative;
+    display: grid;
+    grid-template-columns: 0.5rem auto 1fr;
+    flex: none;
+    gap: 0.375rem;
+    align-items: center;
+    width: 7.25rem;
+    white-space: nowrap;
+  }
+
+  .tape :global(svg) {
+    fill: currentColor;
+  }
+
+  .tape :global(svg.down) {
+    rotate: 180deg;
+  }
+
+  .tape :global(b) {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .tape :global(li.own),
+  .tape :global(li.own b) {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  /* The open queue */
+
+  .queue {
+    padding: 0.75rem var(--space-2) 0.625rem;
+    border-block: 1px solid var(--color-line);
+    background: var(--color-bg-subtle);
+  }
+
+  .queue .head b {
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  .queue ol {
+    display: flex;
+    gap: 3px;
+    height: 3.5rem;
+    margin-top: 0.5rem;
+    overflow: hidden;
+  }
+
+  .queue :global(li) {
+    display: flex;
+    flex: 0 1 calc(var(--q) * (100cqw - 2rem) / var(--full) - 3px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.625rem;
+    overflow: hidden;
+    border-radius: 4px;
+    background: light-dark(#e0e1e6, #2e3135);
+    line-height: 1.125rem;
+    white-space: nowrap;
+    transition:
+      flex-basis var(--move),
+      min-width var(--move),
+      margin var(--move),
+      opacity var(--move);
+  }
+
+  .queue :global(li b) {
+    font-weight: 500;
+  }
+
+  .queue :global(li.own) {
+    min-width: 2.25rem;
+    background: var(--color-accent-solid);
+    color: #fff;
+  }
+
+  .queue :global(li.own span) {
+    font-size: 0.8125rem;
+  }
+
+  .queue :global(li.gone) {
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: -3px;
+    opacity: 0;
+  }
+
+  @starting-style {
+    .queue :global(li) {
+      flex-basis: 0;
+      min-width: 0;
+      opacity: 0;
+    }
+  }
+
+  .queue :global(li.hit) {
+    animation: hit-block 600ms var(--ease-out);
+  }
+
+  @keyframes hit-block {
+    0%,
+    30% {
+      background: var(--color-text);
+      color: var(--color-bg);
+      opacity: 1;
+    }
+  }
+
+  /* On a phone, where the visitor's orders are further down. */
+  .said {
+    display: none;
+  }
+
+  .next {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    margin: 0.25rem 0 0 0.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .next svg {
+    width: 0.5rem;
+    fill: currentColor;
+  }
+
+  /* The visitor's orders */
+
+  .mine {
+    height: calc(3 * var(--target) + 0.75rem);
+    padding: 0.375rem 0.25rem 0.375rem 0.5rem;
+    overflow-y: auto;
+    border-radius: 0 0 var(--radius-3) var(--radius-3);
+  }
+
+  .hint {
+    display: grid;
+    align-items: center;
+    height: 100%;
+    padding-left: 0.5rem;
+    color: var(--color-text-muted);
+  }
+
+  .hint[hidden] {
+    display: none;
+  }
+
+  .mine :global(li) {
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+
+  .live .mine :global(.pick) {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+    min-width: 0;
+    min-height: var(--target);
+    align-items: center;
+    align-content: center;
+    padding: 0 0.5rem;
+    border-radius: 6px;
+    text-align: left;
+  }
+
+  .mine :global(b) {
+    font-weight: 600;
+  }
+
+  .mine :global(.open b) {
+    color: var(--color-accent);
+  }
+
+  .mine :global(.pick span),
+  .mine :global(.done b) {
+    color: var(--color-text-muted);
+  }
+
+  .live .mine :global(.cancel) {
+    min-height: var(--target);
+    padding: 0 0.75rem;
+    border-radius: 6px;
+  }
+
+  .mine :global(.cancel:disabled) {
+    visibility: hidden;
+  }
+
+  .live .mine :global(button:hover) {
+    background: var(--color-surface);
+  }
+
+  figcaption {
+    max-width: var(--width-prose);
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  /* The machine */
+
+  .machine {
+    display: grid;
+    gap: var(--space-5);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .live .machine button {
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-2);
+    font-weight: 600;
+  }
+
+  .live .plug button {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .million button {
+    box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  }
+
+  .live .million button:hover {
+    background: var(--color-surface);
+  }
+
+  .machine button[aria-disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .line {
+    max-width: var(--width-prose);
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  .strip {
+    position: relative;
+    height: 3rem;
+    margin-top: var(--space-2);
+    overflow: hidden;
+    background: linear-gradient(var(--color-line), var(--color-line)) center /
+      100% 1px no-repeat;
+  }
+
+  .wave {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: 0.7;
+  }
+
+  .wave .own {
+    stroke: var(--color-accent-solid);
+  }
+
+  .veil {
+    position: absolute;
+    inset: 0 0 0 calc(var(--reach) * 100%);
+    border-left: 2px solid var(--color-text);
+    background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+    display: none;
+  }
+
+  /* A replay changes the whole book at a time. */
+  .live:global(.down) :global(.row) {
+    transition: none;
+  }
+
+  .live:global(.down) .hint {
+    visibility: hidden;
+  }
+
+  .live:global(.down) .veil {
+    display: block;
+    transition: left 170ms linear;
+  }
+
+  .commands {
+    margin-top: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  .proof {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    gap: 0.25rem clamp(0.75rem, 8vw - 1rem, var(--space-4));
+    margin-top: var(--space-2);
+  }
+
+  /* Keeps its place until there is something to prove. */
+  .proof[hidden] {
+    visibility: hidden;
+  }
+
+  .proof div {
+    display: contents;
+  }
+
+  .proof dt,
+  .proof dd {
+    align-self: center;
+  }
+
+  .proof dt {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  .proof dd {
+    height: 1.75rem;
+  }
+
+  .proof code {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .verdict {
+    min-height: 1.6em;
+    margin-top: var(--space-1);
+    font-weight: 500;
+  }
+
+  /* The time stands beside the button, what it is the time of under both. */
+  .million {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  .result {
+    display: contents;
+  }
+
+  .result b {
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .result span {
+    flex: 1 0 100%;
+    min-height: 3.2em;
+    max-width: var(--width-prose);
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  /* A phone */
+
+  @media (pointer: coarse), (max-width: 40rem) {
+    .book {
+      --row: 2.75rem;
+      --target: 2.75rem;
+    }
+  }
+
+  /* Eight prices a side, so that the book and its open queue share a screen. */
+  @media (max-width: 40rem) {
+    .rows {
+      height: calc(8 * var(--row));
+    }
+
+    .row:nth-child(n + 9) {
+      visibility: hidden;
+    }
+
+    .live .market {
+      order: 0;
+    }
+
+    /* The queue above the prices: a finger on a price leaves it in view. */
+    .panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top,
+    .ticket,
+    .queue {
+      order: -1;
+    }
+
+    .queue {
+      margin-bottom: 0.5rem;
+    }
+
+    .tape {
+      margin-bottom: 0.5rem;
+    }
+
+    /* The plug close under the prices, so that the book is in view when it
+       is thrown away: the caption comes last, and the visitor's orders take
+       no room before there are any. The hint stands by the queue. */
+    .live {
+      flex-direction: column;
+      margin-top: var(--space-5);
+    }
+
+    .film:not(.shown) + .live {
+      display: flex;
+    }
+
+    .book {
+      display: contents;
+    }
+
+    .machine {
+      margin-top: var(--space-4);
+    }
+
+    .verdict {
+      min-height: 2lh;
+    }
+
+    figcaption {
+      order: 1;
+      margin-top: var(--space-4);
+    }
+
+    .mine {
+      height: auto;
+      max-height: calc(3 * var(--target) + 0.75rem);
+      border-top: 1px solid var(--color-line);
+    }
+
+    .mine:has(.hint:not([hidden])) {
+      display: none;
+    }
+
+    .said {
+      display: block;
+      min-height: 1.25rem;
+      margin-top: 0.25rem;
+      overflow: hidden;
+      color: var(--color-text-muted);
+      font-size: 0.8125rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .said + .next {
+      display: none;
+    }
+
+    .quantity {
+      flex: 1 0 100%;
+    }
+
+    .quantity label {
+      flex: 1;
+    }
+  }
+
+  /* The book beside the intro, as tall as both; the machine under the intro,
+     so that the book is in view when it is thrown away. */
+  @media (min-width: 64rem) {
+    .film,
+    .book {
+      grid-row: span 2;
+      margin-top: var(--space-4);
+    }
+
+    .machine {
+      grid-column: 1;
+      margin-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live :global(*) {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  /* Without JavaScript the film, and no book. No script chooses before the
+     first paint: one in the body would wait for the stylesheets and split
+     that paint in two. */
+  @media (scripting: none) {
+    .film:not(.shown) {
+      display: block;
+    }
+
+    .film:not(.shown) + .live {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,409 @@
+// matching-engine's own core on its page (D028 to D030): the book on the
+// screen is the one the core holds, the film takes its place wherever the
+// core cannot run, and every state of it is accessible. Needs Go, which
+// replays the page's log outside the browser.
+import { AxeBuilder } from '@axe-core/playwright'
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { expect, test, type Page } from '@playwright/test'
+import { BUY, readFrame, rowPrices, SELL } from '../../src/live/frame'
+import { measureOverflow } from './overflow'
+import { BASE } from './site'
+
+const EN = `${BASE}projects/matching-engine/`
+const ZH = `${BASE}zh/projects/matching-engine/`
+/** book.Command in memory. */
+const COMMAND = 48
+
+const number = (text: string) => Number(text.replace(/,/g, ''))
+
+async function open(page: Page, path = EN): Promise<void> {
+  await page.goto(path)
+  await expect(page.locator('.live')).toHaveClass(/ready/)
+}
+
+/** Waits until the book is rebuilt after the plug. */
+async function recovered(page: Page): Promise<void> {
+  await expect(page.locator('.plug button')).not.toHaveAttribute(
+    'aria-disabled',
+  )
+}
+
+/** The book as it stands on the page: each price, its size and its orders. */
+const onScreen = (page: Page) =>
+  page.locator('.live .row:not(.gone)').evaluateAll((rows) =>
+    rows.map((row) => ({
+      price: Number((row as HTMLElement).dataset.price),
+      shown: row.querySelector('.price')!.textContent,
+      size: row.querySelector('.size')!.textContent,
+      orders: [...row.querySelectorAll<HTMLElement>('.bar i:not(.gone)')].map(
+        (i) => ({
+          id: Number(i.dataset.id),
+          qty: Number(i.style.getPropertyValue('--q')),
+          own: i.classList.contains('own'),
+        }),
+      ),
+    })),
+  )
+
+/** The log in the tab, as it lies in the core's memory. */
+async function logOf(page: Page): Promise<Buffer> {
+  const bytes = await page.workers()[0].evaluate(
+    () =>
+      new Promise<number[]>((done) => {
+        const post = self.postMessage
+        self.postMessage = (message: { type: string; data: ArrayBuffer }) => {
+          if (message.type !== 'log') return post.call(self, message)
+          self.postMessage = post
+          done([...new Uint8Array(message.data)])
+        }
+        self.dispatchEvent(
+          new MessageEvent('message', { data: { type: 'log' } }),
+        )
+      }),
+  )
+  return Buffer.from(bytes)
+}
+
+test('the book on the page is the one the core holds', async ({ page }) => {
+  test.setTimeout(90_000)
+  // With reduced motion the made-up traders move only when asked to.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  let seed = 7
+  const below = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31
+    return Math.floor(seed / 65536) % n
+  }
+  for (let i = 0; i < 220; i++) {
+    const turn = below(10)
+    await page.evaluate(
+      ([turn, side, qty, row]) => {
+        const click = (selector: string, n = 0) =>
+          document
+            .querySelectorAll<HTMLElement>(`.live ${selector}`)
+            [n]?.click()
+        if (turn < 5) return click('.run')
+        if (turn === 9) return click('.cancel:not(:disabled)')
+        click('[name=side]', side)
+        click('[name=qty]', qty)
+        if (turn === 8) click('.market')
+        else click('.row', row)
+      },
+      [turn, below(2), below(4), below(20)],
+    )
+    if (i === 110) {
+      await page.locator('.plug button').click()
+      await recovered(page)
+    }
+  }
+
+  // Read before the plug is pulled again, which draws everything anew.
+  const screen = await onScreen(page)
+  await page.locator('.plug button').click()
+  await recovered(page)
+  expect(await onScreen(page), 'after the replay').toEqual(screen)
+  const log = await logOf(page)
+  const core = readFrame(
+    JSON.parse(
+      execFileSync('go', ['run', '.', 'replay'], {
+        cwd: 'wasm/book',
+        input: log,
+        encoding: 'utf8',
+        maxBuffer: 1e8,
+      }),
+    ) as number[],
+  )
+  expect(core.commands).toBe(log.length / COMMAND)
+  expect(core.commands).toBeGreaterThan(5000)
+  expect(core.mine.length, "the visitor's orders").toBeGreaterThan(10)
+  expect(
+    screen.map(({ shown, size, ...row }) => ({
+      ...row,
+      shown: number(shown!),
+      size: number(size || '0'),
+    })),
+  ).toEqual(
+    [BUY, SELL].flatMap((side) =>
+      rowPrices(side, core.centre).map((price) => ({
+        price,
+        shown: price,
+        size: core.levels.find((l) => l.price === price)?.qty ?? 0,
+        orders: core.resting
+          .filter((o) => o.price === price)
+          .map(({ id, qty, own }) => ({ id, qty, own })),
+      })),
+    ),
+  )
+  const hashes = await page.locator('.proof code').allTextContents()
+  expect(hashes.map((h) => h.replace(/ /g, ''))).toEqual([core.hash, core.hash])
+})
+
+test('the caption names the version the core is built from', async ({
+  page,
+}) => {
+  const version = /^require \S+\/matching-engine (v\d\S*)$/m.exec(
+    readFileSync('wasm/book/go.mod', 'utf8'),
+  )![1]
+  for (const path of [EN, ZH]) {
+    await page.goto(path)
+    await expect(page.locator('.live figcaption code')).toHaveText(version)
+  }
+})
+
+test.describe('the film takes the place of the book', () => {
+  async function expectFilm(page: Page): Promise<void> {
+    await expect(page.locator('main video')).toBeVisible()
+    for (const part of ['.panel', '.machine', 'figcaption'])
+      await expect(page.locator(`.live ${part}`)).toBeHidden()
+  }
+
+  test('without JavaScript', async ({ browser, baseURL }) => {
+    for (const width of [1440, 390]) {
+      const context = await browser.newContext({
+        baseURL,
+        javaScriptEnabled: false,
+        viewport: { width, height: 844 },
+      })
+      const page = await context.newPage()
+      await page.goto(EN)
+      await expectFilm(page)
+      await context.close()
+    }
+  })
+
+  for (const name of ['WebAssembly', 'DecompressionStream'])
+    test(`without ${name}`, async ({ page }) => {
+      await page.addInitScript(
+        (name) => Reflect.deleteProperty(globalThis, name),
+        name,
+      )
+      await page.goto(EN)
+      await expectFilm(page)
+    })
+
+  test('when the core does not load', async ({ page }) => {
+    await page.route('**/book.wasm.gz', (route) =>
+      route.fulfill({ status: 404 }),
+    )
+    await page.goto(EN)
+    await expectFilm(page)
+  })
+})
+
+test('a page that runs the core asks for no film', async ({ page }) => {
+  const asked: string[] = []
+  page.on('request', (request) => asked.push(request.url()))
+  await open(page)
+  await page.waitForLoadState('networkidle')
+  expect(asked.filter((url) => url.endsWith('/book.wasm.gz'))).toHaveLength(1)
+  expect(asked.filter((url) => /\.mp4$|poster/.test(url))).toEqual([])
+})
+
+test('a phone loads the core at the first tap, which places its order', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await context.newPage()
+  const asked: string[] = []
+  page.on('request', (request) => asked.push(request.url()))
+  await page.goto(EN)
+  await page.waitForLoadState('networkidle')
+  expect(asked.filter((url) => url.includes('/wasm/'))).toEqual([])
+  const row = page.locator('.rows.buy .row').nth(2)
+  const price = await row.locator('.price').textContent()
+  await row.tap()
+  await expect(page.locator('.mine li b')).toHaveText(`Buy 20 at ${price}`)
+  await context.close()
+})
+
+test('with reduced motion nothing moves until it is asked to', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  const before = await onScreen(page)
+  await page.waitForTimeout(1500)
+  expect(await onScreen(page)).toEqual(before)
+  await page.locator('.run').click()
+  await expect(page.locator('.commands')).toHaveText(
+    '4,106 commands in the log',
+  )
+})
+
+test('each side is one tab stop, and arrows move between its prices', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  const focused = () =>
+    page.evaluate(() => {
+      const el = document.activeElement as HTMLElement
+      return el.dataset.price
+        ? `${el.closest('.rows')!.classList[1]} ${el.dataset.price}`
+        : el.className || el.tagName
+    })
+  const prices = (side: string) =>
+    page
+      .locator(`.rows.${side} .row`)
+      .evaluateAll((rows) => rows.map((r) => (r as HTMLElement).dataset.price))
+  const [buy, sell] = [await prices('buy'), await prices('sell')]
+  await page.locator('.market').focus()
+  const stops: string[] = []
+  // The quantities, both sides, then the visitor's orders.
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab')
+    stops.push(await focused())
+  }
+  expect(stops.slice(1)).toEqual([`buy ${buy[0]}`, `sell ${sell[0]}`, 'mine'])
+
+  await page.keyboard.press('Shift+Tab')
+  for (const [key, price] of [
+    ['ArrowDown', sell[1]],
+    ['ArrowDown', sell[2]],
+    ['ArrowUp', sell[1]],
+    ['End', sell[9]],
+    ['ArrowDown', sell[9]],
+    ['Home', sell[0]],
+  ] as const) {
+    await page.keyboard.press(key)
+    expect(await focused(), key).toBe(`sell ${price}`)
+  }
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.mine li b')).toHaveText(
+    `Buy 20 at ${Number(buy[1]).toLocaleString('en')}`,
+  )
+  // The focus and the one stop stay with the price while the book moves.
+  for (let i = 0; i < 40; i++)
+    await page.evaluate(() =>
+      document.querySelector<HTMLElement>('.run')!.click(),
+    )
+  await expect(page.locator('.commands')).toHaveText(
+    '4,497 commands in the log',
+  )
+  expect(await focused()).toMatch(/^buy /)
+  expect(await page.locator('.rows.buy .row[tabindex="0"]').count()).toBe(1)
+  expect(await page.locator('.rows.sell .row[tabindex="0"]').count()).toBe(1)
+})
+
+test('a full log ends the book, and a new one starts over', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  const opening = await onScreen(page)
+  await page.locator('.rows.buy .row').nth(1).click()
+  await page
+    .workers()[0]
+    .evaluate(() =>
+      self.dispatchEvent(
+        new MessageEvent('message', { data: { type: 'step', n: 70_000 } }),
+      ),
+    )
+  const commands = page.locator('.commands')
+  await expect(commands).toHaveText('65,536 commands in the log')
+  await expect(page.locator('.over')).toBeVisible()
+  await page.getByRole('button', { name: 'Start over' }).click()
+  await expect(commands).toHaveText('4,096 commands in the log')
+  await expect(page.locator('.over')).toBeHidden()
+  await expect(page.locator('.mine li')).toHaveCount(0)
+  expect(await onScreen(page)).toEqual(opening)
+  await page.getByRole('button', { name: 'Step' }).click()
+  await expect(commands).toHaveText('4,106 commands in the log')
+})
+
+for (const path of [EN, ZH])
+  test(`${path}: the two hashes fit a 320 px phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page, path)
+    await page.locator('.plug button').click()
+    await recovered(page)
+    await expect(page.locator('.proof')).toBeVisible()
+    const lines = await page
+      .locator('.proof code, .verdict')
+      .evaluateAll((els) =>
+        els.map((el) => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          const rects = [...range.getClientRects()]
+          return {
+            lines: new Set(rects.map((r) => Math.round(r.top))).size,
+            top: Math.min(...rects.map((r) => r.top)),
+            bottom: Math.max(...rects.map((r) => r.bottom)),
+          }
+        }),
+      )
+    expect(lines.slice(0, 2).map((l) => l.lines)).toEqual([1, 1])
+    for (let i = 1; i < lines.length; i++)
+      expect(lines[i].top).toBeGreaterThanOrEqual(lines[i - 1].bottom)
+    const { page: wider, rows } = await page.evaluate(measureOverflow)
+    expect(wider).toBe(0)
+    expect(rows.filter((r) => r.kind !== 'scroll')).toEqual([])
+  })
+
+for (const colorScheme of ['light', 'dark'] as const)
+  for (const [path, width] of [
+    [EN, 1440],
+    [ZH, 390],
+  ] as const)
+    test(`${path} ${width} ${colorScheme}: no axe violations with orders, without a book, and after the replay`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.emulateMedia({ colorScheme })
+      // Keeps the book down until the test has looked at it.
+      await page.addInitScript(() => {
+        const post = Worker.prototype.postMessage
+        Worker.prototype.postMessage = function (message, ...rest: []) {
+          if (message.type !== 'recover')
+            return post.call(this, message, ...rest)
+          Object.assign(globalThis, {
+            recover: () => post.call(this, message),
+          })
+        }
+      })
+      await open(page, path)
+      const violations = async () => {
+        const { violations } = await new AxeBuilder({ page })
+          .withTags([
+            'wcag2a',
+            'wcag2aa',
+            'wcag21a',
+            'wcag21aa',
+            'wcag22aa',
+            'best-practice',
+          ])
+          .include('.live')
+          .analyze()
+        return violations.map((v) => `${v.id}: ${v.nodes[0].target}`)
+      }
+      await page.locator('.live .row').nth(1).click()
+      await page.locator('.market').click()
+      await expect(page.locator('.mine li')).toHaveCount(2)
+      // The pause lets a fade end, which axe would read as low contrast.
+      await page.locator('.run').click()
+      await page.waitForTimeout(700)
+      expect(await violations(), 'with orders').toEqual([])
+
+      await page.locator('.plug button').click()
+      await expect(page.locator('.queue li')).toHaveCount(0)
+      await page.waitForFunction(() => 'recover' in globalThis)
+      expect(await violations(), 'without a book').toEqual([])
+
+      await page.evaluate(() =>
+        (globalThis as unknown as { recover(): void }).recover(),
+      )
+      await recovered(page)
+      await expect(page.locator('.mine li')).toHaveCount(2)
+      await page.waitForTimeout(700)
+      expect(await violations(), 'after the replay').toEqual([])
+    })

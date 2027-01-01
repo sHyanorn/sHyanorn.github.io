@@ -1,8 +1,6 @@
-module search
+module github.com/sHyanorn/shyanorn.github.io/wasm/search
 
-go 1.27
-
-toolchain go1.27.5
+go 1.27.5
 
 require github.com/sHyanorn/vecindex v0.12.0
 

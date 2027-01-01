@@ -1,13 +1,16 @@
 // Measures the JavaScript each built page loads before any interaction:
-// its scripts, island code and everything they import, gzipped file by file.
+// its scripts, island code, workers and everything they import, and the
+// loader of a WebAssembly program (`data-loader`), gzipped file by file.
 // Dynamic imports count too: the home page loads the WebGL module that way
-// at startup (D015), so a page's total is an upper bound.
-import { readFileSync, readdirSync } from 'node:fs'
+// at startup (D015), so a page's total is an upper bound. The programs
+// themselves have a limit of their own, a file.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, posix, relative, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { init, parse } from 'es-module-lexer'
 
 export const LIMIT = 150_000
+export const WASM_LIMIT = 850_000
 
 export interface PageReport {
   page: string
@@ -60,7 +63,11 @@ export async function measure(dist: string, base = '/'): Promise<PageReport[]> {
       }
     }
 
-    // Follow static imports, and dynamic ones whose specifier is a literal.
+    for (const [, url] of html.matchAll(/\sdata-loader="([^"]+)"/g))
+      entries.push(url)
+
+    // Follow static imports, dynamic ones whose specifier is a literal, and
+    // workers, which Vite writes as `new Worker(new URL("/…"`.
     const seen = new Set<string>()
     const queue = entries.map((url) => toDistPath(url, base))
     while (queue.length) {
@@ -77,6 +84,10 @@ export async function measure(dist: string, base = '/'): Promise<PageReport[]> {
         if (followed && imp.specifier?.startsWith('.'))
           queue.push(posix.join(posix.dirname(path), imp.specifier))
       }
+      for (const [, url] of code.matchAll(
+        /new Worker\(\s*new URL\(\s*[`"'](\/[^`"']+)[`"']/g,
+      ))
+        queue.push(toDistPath(url, base))
     }
 
     return {
@@ -87,15 +98,29 @@ export async function measure(dist: string, base = '/'): Promise<PageReport[]> {
   })
 }
 
+/** The packed WebAssembly programs in dist, by name, with their sizes. */
+export function programs(dist: string): { file: string; bytes: number }[] {
+  const dir = join(dist, 'wasm')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter((file) => file.endsWith('.wasm.gz'))
+    .map((file) => ({ file, bytes: statSync(join(dir, file)).size }))
+}
+
 if (import.meta.main) {
   const reports = await measure('dist', process.env.BASE_PATH || '/')
   for (const r of reports.sort((a, b) => a.page.localeCompare(b.page)))
     console.log(`${(r.bytes / 1000).toFixed(1).padStart(7)} kB  ${r.page}`)
-  const over = reports.filter((r) => r.bytes > LIMIT)
+  const over = reports
+    .filter((r) => r.bytes > LIMIT)
+    .map((r) => `${r.page} is over ${LIMIT / 1000} kB`)
+  for (const { file, bytes } of programs('dist')) {
+    console.log(`${(bytes / 1000).toFixed(1).padStart(7)} kB  wasm/${file}`)
+    if (bytes > WASM_LIMIT)
+      over.push(`wasm/${file} is over ${WASM_LIMIT / 1000} kB`)
+  }
   if (over.length) {
-    console.error(
-      `Over the ${LIMIT / 1000} kB budget: ${over.map((r) => r.page).join(', ')}`,
-    )
+    console.error(over.join('\n'))
     process.exit(1)
   }
 }
