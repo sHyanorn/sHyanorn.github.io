@@ -68,7 +68,7 @@ At 1440×900 ([D019](docs/DECISIONS.md)).
 
 ## How it works
 
-- Home: a headline, a one-sentence introduction and the three areas of the work over the WebGL2 background (CSS gradients on touch screens), then the projects as picture cards and the earlier projects as text entries ([D015](docs/DECISIONS.md), [D017](docs/DECISIONS.md), [D020](docs/DECISIONS.md), [D022](docs/DECISIONS.md)).
+- Home: a headline and a one-sentence introduction over a field of 20,000 points that [vecindex](https://github.com/sHyanorn/vecindex), compiled to WebAssembly, searches in the visitor's tab and WebGL2 draws ([D025](docs/DECISIONS.md)), one number for each of the three areas of the work ([D027](docs/DECISIONS.md)), then the projects as picture cards and the earlier projects as text entries ([D015](docs/DECISIONS.md), [D017](docs/DECISIONS.md), [D020](docs/DECISIONS.md), [D022](docs/DECISIONS.md)).
 - `/projects/<slug>/`: one page per project, from `src/content/projects/<slug>.json` ([D012](docs/DECISIONS.md), [D013](docs/DECISIONS.md)). Each project's numbers are traced to its repository in `docs/project-sources/<slug>.md`.
 - `/articles/` and `/articles/<slug>/`: articles about the projects, in MDX, each labelled a note or a paper, and the full-text feed at `/rss.xml` ([D005](docs/DECISIONS.md), [D016](docs/DECISIONS.md), [D022](docs/DECISIONS.md)).
 - `/about/`: the three areas with what each project built and measured, the earlier projects, and the tools, from `src/content/site/about.json` ([D017](docs/DECISIONS.md)). Each statement is traced in `docs/project-sources/about.md`.
@@ -77,10 +77,11 @@ Every page but the 404 page also exists in Chinese under `/zh/` ([D011](docs/DEC
 
 ## Run it
 
-Requires Node.js 22.23.4 or later.
+Requires Node.js 22.23.4 or later, and Go 1.21 or later, which fetches the version that `wasm/search/go.mod` names.
 
 ```bash
 npm install
+sh scripts/build-wasm.sh               # the WebAssembly programs, into public/wasm/
 npm run dev                            # http://localhost:4321
 npm run build && npm run preview
 npm test                               # unit tests
