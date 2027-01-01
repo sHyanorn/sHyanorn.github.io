@@ -9,8 +9,6 @@ const viewports = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]
-// Slack for the frame on which a change is first seen.
-const FRAME = 20
 
 interface Block {
   top: number
@@ -43,11 +41,13 @@ async function sample(page: Page, path: string) {
     const blocks = [...document.querySelectorAll('.rise, .reveal')]
     // Frames from before the last block was parsed do not line up.
     const full = frames.filter((f) => f.opacity.length === blocks.length)
+    const paint = performance.getEntriesByName('first-contentful-paint')[0]
     return {
       height: innerHeight,
-      paint: performance.getEntriesByName('first-contentful-paint')[0]
-        .startTime,
-      times: full.map((f) => f.t),
+      // The first frame after the first paint, counted from the first full one.
+      painted:
+        frames.findIndex((f) => f.t >= paint.startTime) -
+        frames.indexOf(full[0]),
       blocks: blocks.map((b, i) => {
         // Its place without the 8 px that it still has to rise: a block whose
         // place is on the screen enters, though it may be painted below it.
@@ -63,11 +63,12 @@ async function sample(page: Page, path: string) {
   })
 }
 
+/** Judges by frames and not by the clock: a machine that pauses for a moment draws none meanwhile. */
 function check(result: Awaited<ReturnType<typeof sample>>) {
-  const { height, paint, times, blocks } = result
+  const { height, painted, blocks } = result
   const at = (b: Block, test: (o: number) => boolean) => {
     const i = b.opacity.findIndex(test)
-    return i < 0 ? Infinity : times[i]
+    return i < 0 ? Infinity : i
   }
   const visible = blocks
     .filter((b) => b.top < height && b.bottom > 0)
@@ -83,16 +84,20 @@ function check(result: Awaited<ReturnType<typeof sample>>) {
     if (b.top < height - 96)
       expect(done[i], `block at ${b.top} ends`).toBeLessThan(Infinity)
   })
-  // The header paints first; the first block follows within a few frames.
-  expect(start[0] - paint, 'wait before the first block').toBeLessThan(150)
+  // The header paints first; the first block follows within a few frames. By
+  // design it waits for 55 ms at most, which is four of them.
+  expect(
+    start[0] - painted,
+    'frames before the first block',
+  ).toBeLessThanOrEqual(6)
   for (let i = 1; i < visible.length; i++) {
     if (visible[i].top - visible[i - 1].top < 1) continue
     const where = `blocks at ${visible[i - 1].top} and ${visible[i].top}`
     expect(start[i - 1], `${where} start in order`).toBeLessThanOrEqual(
-      start[i] + FRAME,
+      start[i] + 1,
     )
     expect(done[i - 1], `${where} end in order`).toBeLessThanOrEqual(
-      done[i] + FRAME,
+      done[i] + 1,
     )
   }
   for (const b of blocks.filter((b) => b.top >= height))
