@@ -75,8 +75,8 @@
           "zh": "0 / 3"
         },
         "label": {
-          "en": "shops on whose orders a trained network was shown to beat the best simple model. The differences in NDCG@10 are −36.5%, −27.5% and −6.4%, one seed a network, and the last interval contains 0",
-          "zh": "在其订单上看到训练的网络胜过最好的简单模型的店铺数。NDCG@10 的差是 −36.5%、−27.5% 和 −6.4%，每个网络一个种子，最后一个的区间包含 0"
+          "en": "shops on whose orders a trained network was shown to beat the best simple model. The differences in NDCG@10 are −36.5%, −27.5% and −6.4%, one seed a network, and the last interval contains 0. At two shops the networks had one setting only, and at one of them stopped at the limit of 80 epochs, so longer training may raise them",
+          "zh": "在其订单上看到训练的网络胜过最好的简单模型的店铺数。NDCG@10 的差是 −36.5%、−27.5% 和 −6.4%，每个网络一个种子，最后一个的区间包含 0。其中两家店的网络只用了一组设置，一家停在 80 轮的上限，训练更久可能更高"
         }
       },
       {

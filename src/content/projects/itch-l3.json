@@ -95,8 +95,8 @@
           "zh": "380 万–670 万"
         },
         "label": {
-          "en": "messages a second through decoding and the book, on one vCPU of a rented machine, on the day of 2025-11-28. Unpacking the file comes on top",
-          "zh": "解码加订单簿每秒处理的消息数，在一台租用机器的单个 vCPU 上，文件是 2025-11-28。解压另计"
+          "en": "messages a second through decoding and the book on the day of 2025-11-28, on one vCPU at each of three rented machines, with either of two order indexes. Unpacking the file comes on top",
+          "zh": "解码加订单簿每秒处理的消息数，文件是 2025-11-28，在三台租用机器上各用一个 vCPU，两种订单索引。解压另计"
         }
       },
       {
@@ -105,8 +105,8 @@
           "zh": "2.6 秒"
         },
         "label": {
-          "en": "in Python for a day of 29 million messages with the book of every symbol, at a peak of 61 MiB, on a 4-vCPU cloud machine",
-          "zh": "在 Python 里读完一天 2,900 万条消息并维护每个股票的订单簿所用的时间，峰值内存 61 MiB，4 vCPU 云主机"
+          "en": "in Python for one day of Nasdaq BX, 29 million messages, with the book of every symbol, at a peak of 61 MiB, on a 4-vCPU cloud machine",
+          "zh": "在 Python 里读完 Nasdaq BX 的一天、2,900 万条消息并维护每个股票的订单簿所用的时间，峰值内存 61 MiB，4 vCPU 云主机"
         }
       }
     ],

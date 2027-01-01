@@ -21,8 +21,8 @@
           "zh": "报告中的折线图，标题为“Carryover sweep (D048): DR bias against simulator truth, active-day share”，横轴是从 0 到 0.1 的厌烦程度。三条线都从 0 附近出发：每天两条推送升到约 +0.035，减半发送降到约 −0.018，不发送降到约 −0.036。"
         },
         "caption": {
-          "en": "Per-day DR against the simulator's truth: the more sending annoys users, the more it overrates two pushes a day and underrates fewer. Tier C, a sweep of one parameter.",
-          "zh": "按天计算的 DR 与模拟器真值之差：发送越让用户厌烦，它就越高估每天两条推送、越低估更少的推送。C 级证据，只扫描一个参数。"
+          "en": "How far DR, an estimate from a daily log that combines an outcome model with weights, lies from the share of active users that the simulator really has: the more sending annoys users, the more it overrates two pushes a day and underrates fewer. Tier C, a sweep of one parameter.",
+          "zh": "DR 是用每天的日志、把结果模型和加权结合起来的估计；图中是它与模拟器里真实的活跃用户占比之差：发送越让用户厌烦，它就越高估每天两条推送、越低估更少的推送。C 级证据，只扫描一个参数。"
         }
       },
       {

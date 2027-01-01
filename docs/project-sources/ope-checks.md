@@ -9,9 +9,10 @@ Rows whose source starts with "at 4cca416:" are at commit 4cca416db1dd198e02612d
 | Number or claim | Source |
 |---|---|
 | Summary: what the package does; it grew from four studies, their rules committed before their results | at 4cca416: README.md:5, 147 |
-| Summary, first metric: of four published comparisons of estimators three do not hold. MIPS over IPS `flips` and "BLUE remains unbiased" is `contradicted`; learned MIPS over IPS `holds` and CHIPS over MIPS `flips` | at 4cca416: README.md:152, 153; obd_rescore/README.md:8, 29, 30; obd_rescore2/README.md:8, 34, 35 |
+| Summary, first metric: the papers' numbers reproduce; of four published comparisons three do not hold by the registered primary labels. With the own-pair target MIPS over IPS and CHIPS over MIPS `flips`; "BLUE remains unbiased" is `contradicted` on Men's and not on the two other campaigns; learned MIPS over IPS `holds` | at 4cca416: README.md:152, 153; obd_rescore/README.md:8, 29, 30, 62-64; obd_rescore2/README.md:8, 34, 35 |
 | Second metric: rows cover 85% to 87% (0.866 on All, 0.846 on Women's), ten-minute blocks 0.951 on both, with simulated clicks | at 4cca416: README.md:7, 154 |
-| Third metric: MIPS (w/ SLOPE) closer than IPS in 91 of 500 runs, about 80% published | at 4cca416: README.md:152; obd_rescore/README.md:10, 29 |
+| Third metric: MIPS (w/ SLOPE) closer than IPS to `V_on` in 16 of 500 runs, rows resampled, own-pair target; 400 of 500 with the published target; about 80% published; 238 of 240 | at 4cca416: README.md:152; obd_rescore/README.md:10, 38, 40 |
+| Limit, re-scoring item: 91 of 500 in the registered cell, ten-minute blocks against `R_IPS` | at 4cca416: obd_rescore/README.md:29, 41 |
 | Fourth metric: 0.974 (0.915 to 1.036) | at 4cca416: README.md:151 |
 | Metrics note: one week of one site's logs; the labels describe the resampling of each protocol | at 4cca416: README.md:141, 147; obd_rescore/README.md:8; obd_rescore2/README.md:8 |
 | Problem: `block_interval` and `coverage_check`, what they resample, numpy only, push-lab-ope for one policy against another | at 4cca416: README.md:5, 31, 35; pyproject.toml:12; ope_checks/coverage.py:93-108 |

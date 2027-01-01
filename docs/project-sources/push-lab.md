@@ -14,7 +14,7 @@ Rows whose source starts with "at c2a697c:" are at commit c2a697c7e027ffec3b8b27
 | Metrics note: tiers of the four figures; no Tier B result | at c2a697c: README.md:54-59, 70, 73 |
 | Problem: for whom the tool is, its three answers, Python 3.10 and NumPy, what to send and not how often | at c2a697c: README.md:5, 19, 43, 45, 57; USAGE.md:130, 140-141 |
 | Problem: the story holds only in part; a daily push costs active users at the default setting and pays where pushes annoy less or are opened more often | at c2a697c: README.md:25, 55, 61 |
-| Demo, first chart: DR bias against simulator truth along annoyance from 0 to 0.1; overrates two pushes a day, underrates fewer | README.md:28-32 |
+| Demo, first chart: DR bias against simulator truth along annoyance from 0 to 0.1; overrates two pushes a day, underrates fewer; what DR is | README.md:28-32; at c2a697c: docs/METHODS.md:596 |
 | 0.891 for IPS, 0.897 for DR on the full Men's campaign; the registered interval over impressions, 0.815 to 0.966, excludes the known value; no estimator passed | README.md:55; docs/DECISIONS.md:458, 460 (D046) |
 | Post hoc, over ten-minute blocks the interval of IPS is 0.789 to 1.004 | README.md:55; docs/DECISIONS.md:620 (D063); results/ope_obd_blocks.json (`full.validation.IPS.ratio_to_on_policy`) |
 | −2.3% (−2.4% to −2.2%) daily active share, one push a day against none, at the reference | README.md:39 |

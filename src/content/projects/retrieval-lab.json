@@ -53,8 +53,8 @@
           "zh": "点图，BGE-base-en-v1.5 加精确搜索的 nDCG@10 减去 Pyserini 的 flat 条件，阴影是 ±0.005 的容差。TREC-COVID −0.0006，NFCorpus −0.0003，FiQA −0.0003，ArguAna 0.0000，SCIDOCS 0.0000，SciFact −0.0004。"
         },
         "caption": {
-          "en": "nDCG@10 of BGE-base-en-v1.5 with exact search, minus Pyserini's flat condition: 0.0000 on ArguAna and SCIDOCS, −0.0003 on NFCorpus and FiQA, −0.0004 on SciFact and −0.0006 on TREC-COVID, against a tolerance of 0.005.",
-          "zh": "BGE-base-en-v1.5 加精确搜索的 nDCG@10，减去 Pyserini 的 flat 条件：ArguAna 和 SCIDOCS 上是 0.0000，NFCorpus 和 FiQA 上是 −0.0003，SciFact 上是 −0.0004，TREC-COVID 上是 −0.0006；容差是 0.005。"
+          "en": "nDCG@10 of BGE-base-en-v1.5 with exact search, minus Pyserini's flat condition: 0.0000 on ArguAna and SCIDOCS, −0.0003 on NFCorpus and FiQA, −0.0004 on SciFact and −0.0006 on TREC-COVID, against a tolerance of 0.005, which was committed together with the first BGE results.",
+          "zh": "BGE-base-en-v1.5 加精确搜索的 nDCG@10，减去 Pyserini 的 flat 条件：ArguAna 和 SCIDOCS 上是 0.0000，NFCorpus 和 FiQA 上是 −0.0003，SciFact 上是 −0.0004，TREC-COVID 上是 −0.0006；容差是 0.005，与第一批 BGE 结果一起提交。"
         }
       },
       {
@@ -79,8 +79,8 @@
           "zh": "1 / 180"
         },
         "label": {
-          "en": "candidates from this repository's own runs that are significantly better on average are blocked by the gate. A rule that fails a candidate for one query that loses 0.5 blocks 109",
-          "zh": "本仓库自己的运行里，平均显著更好的候选中被 gate 拦下的数量。只要有一个查询下降 0.5 就判不通过的规则会拦下 109 个"
+          "en": "candidates from this repository's own runs that are significantly better on average are blocked by the gate. A rule that fails a candidate for one query that loses 0.5, on a score from 0 to 1, blocks 109",
+          "zh": "本仓库自己的运行里，平均显著更好的候选中被 gate 拦下的数量。分数在 0 到 1 之间，只要有一个查询下降 0.5 就判不通过的规则会拦下 109 个"
         }
       },
       {

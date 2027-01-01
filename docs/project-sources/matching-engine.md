@@ -9,11 +9,11 @@ The Chinese text writes rates and counts in 万 (10k = 1 万, 1M = 100 万); eve
 | Number | Source |
 |---|---|
 | Demo at 2,000 requests per second | README.md:5 |
-| Summary: for a small exchange, a simulator or a course; nothing answered is lost when the engine crashes; 25,000 requests a second for one symbol | 305f0d2: README.md:5, 7, 9 |
+| Summary: for a small exchange, a simulator or a course; nothing answered is lost when the engine crashes, a power cut can cost the last 10 ms or more; 25,000 requests a second for one symbol | 305f0d2: README.md:5, 7, 9, 84 |
 | 0 answered orders, cancels or trades lost when the engine is killed | 305f0d2: README.md:7, 82; cmd/engine/kill_test.go:155-164 (`TestKillUnderLoad`) |
-| 25,000 requests/s, the highest rate with the median p99 under 5 ms | 305f0d2: README.md:9, 99; docs/BENCHMARKS.md:34, 41 |
+| 25,000 requests/s, the highest rate at which the median p99 of five runs is under 5 ms | 305f0d2: README.md:9, 99; docs/BENCHMARKS.md:26, 34, 41 |
 | 13.2M to 18.4M commands/s in the matching core alone on one symbol, version 0.3.0 | 305f0d2: README.md:102; docs/BENCHMARKS.md:79-84 |
-| p99 1.6 ms at 10,000 requests/s, order to trade push | 305f0d2: README.md:98; docs/BENCHMARKS.md:19 |
+| p99 1.6 ms at 10,000 requests/s, order to trade push, median of ten runs | 305f0d2: README.md:98; docs/BENCHMARKS.md:15, 19 |
 | 124 MiB with 1,000,000 resting orders | 305f0d2: README.md:103; docs/BENCHMARKS.md:88 (123.7 MiB) |
 | Note: the machines, four vCPUs each for the engine and the load generator, the core the same in 0.4.0, 0.3.0 under 5 ms up to 50,000 requests/s on the EPYC 9655 | 305f0d2: docs/BENCHMARKS.md:3, 7, 13, 41 |
 | Targets: more than 1 million operations per second; p99 under 5 ms at 50,000 orders per second; memory with 1 million resting orders | docs/SPEC.md:139-141 |
