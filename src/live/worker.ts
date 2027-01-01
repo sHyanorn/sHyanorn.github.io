@@ -161,21 +161,24 @@ function send(): void {
   self.postMessage({ type: 'sent', ms: performance.now() - from, trades })
 }
 
-self.onmessage = async ({ data: m }) => {
+// A core that does not load, or breaks, is of no use to the page any more.
+self.onmessage = ({ data }) =>
+  answer(data).catch((error: unknown) =>
+    self.postMessage({ type: 'failed', reason: String(error) }),
+  )
+
+async function answer(m: ToWorker): Promise<void> {
   const now = performance.now()
   switch (m.type) {
-    case 'load':
-      try {
-        const module = await load(m.loader, m.wasm)
-        // The second book needs no market.
-        if (!(m.wasm instanceof WebAssembly.Module)) {
-          core.start()
-          frame()
-        }
-        return self.postMessage({ type: 'ready', module })
-      } catch (error) {
-        return self.postMessage({ type: 'failed', reason: String(error) })
+    case 'load': {
+      const module = await load(m.loader, m.wasm)
+      // The second book needs no market.
+      if (!(m.wasm instanceof WebAssembly.Module)) {
+        core.start()
+        frame()
       }
+      return self.postMessage({ type: 'ready', module })
+    }
     case 'run':
       return run(m.on)
     case 'recover':

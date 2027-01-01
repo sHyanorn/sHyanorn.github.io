@@ -223,6 +223,143 @@ test('a phone loads the core at the first tap, which places its order', async ({
   await context.close()
 })
 
+// Everything pressed while the page is loading happens once it has loaded, in
+// order and as it was set when it was pressed.
+for (const [what, file] of [
+  ['core', '**/book.wasm.gz'],
+  ['script', '**/_astro/book.*.js'],
+])
+  test(`what is pressed before the ${what} is there happens afterwards`, async ({
+    page,
+  }) => {
+    let arrive = () => {}
+    const arrived = new Promise<void>((done) => (arrive = done))
+    await page.route(file, async (route) => {
+      await arrived
+      await route.continue()
+    })
+    await page.goto(EN)
+    const run = page.locator('.run')
+    await expect(run).toHaveText('Loading')
+    const [plug, million] = [
+      page.locator('.plug button'),
+      page.locator('.million button'),
+    ]
+    const row = page.locator('.rows.buy .row').nth(1)
+    const price = await row.locator('.price').textContent()
+    await run.click()
+    await run.click()
+    await plug.click()
+    await row.click()
+    await page.getByRole('radio', { name: 'Sell', exact: true }).check()
+    await page.getByRole('radio', { name: '50', exact: true }).check()
+    await page.locator('.market').click()
+    await million.click()
+    await page.getByRole('radio', { name: 'Buy', exact: true }).check()
+    for (const button of [plug, row, page.locator('.market'), million])
+      await expect(button).toHaveAttribute('aria-busy', 'true')
+    await expect(run).toHaveText('Loading')
+
+    arrive()
+    await expect(page.locator('.result')).toContainText('for 1,000,000', {
+      timeout: 15_000,
+    })
+    await expect(page.locator('.verdict')).toContainText('The same book', {
+      timeout: 15_000,
+    })
+    await expect(page.locator('.mine li b')).toHaveText([
+      'Sell 50 at market',
+      `Buy 20 at ${price}`,
+    ])
+    await expect(plug).not.toHaveAttribute('aria-disabled')
+    await expect(page.locator('.live [aria-busy]')).toHaveCount(0)
+    await expect(run).toHaveText('Pause')
+    const commands = await page.locator('.commands').textContent()
+    await expect(page.locator('.commands')).not.toHaveText(commands!)
+  })
+
+test('an order and a cancel pressed during the replay follow it', async ({
+  page,
+}) => {
+  await open(page)
+  await page.locator('.rows.buy .row').nth(9).click()
+  await expect(page.locator('.mine li')).toHaveCount(1)
+  // So that the replay brings the order back before its last step, when this
+  // cancels it.
+  await page
+    .workers()[0]
+    .evaluate(() =>
+      self.dispatchEvent(
+        new MessageEvent('message', { data: { type: 'step', n: 60 } }),
+      ),
+    )
+  await page.evaluate(() => {
+    const live = document.querySelector('.live')!
+    const pressed: string[] = []
+    Object.assign(globalThis, { pressed })
+    new MutationObserver(() => {
+      if (!live.classList.contains('down')) return
+      const cancel = live.querySelector<HTMLElement>('.cancel:not(:disabled)')
+      if (!cancel || pressed.length || !document.querySelector('.mine li'))
+        return
+      if (!/replayed$/.test(live.querySelector('.commands')!.textContent!))
+        return
+      pressed.push(live.querySelector('.commands')!.textContent!)
+      cancel.click()
+    }).observe(live, { childList: true, subtree: true, characterData: true })
+  })
+  await page.locator('.plug button').click()
+  await page.locator('.rows.sell .row').nth(8).click()
+  expect(await page.locator('.live').getAttribute('class')).toContain('down')
+  await recovered(page)
+  const pressed = await page.evaluate(
+    () => (globalThis as unknown as { pressed: string[] }).pressed,
+  )
+  expect(pressed, 'the cancel came during the replay').toHaveLength(1)
+  // The newest first: a buy at a seller's price trades at once.
+  await expect(page.locator('.mine .pick span')).toHaveText([
+    /^traded 20 at /,
+    '20 canceled',
+  ])
+})
+
+test('a core that breaks gives way to the film', async ({ page }) => {
+  // No market runs, so the press is what finds it broken.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  await page.workers()[0].evaluate(() => {
+    performance.now = () => {
+      throw new Error('broken on purpose')
+    }
+  })
+  await page.locator('.plug button').click()
+  await expect(page.locator('main video')).toBeVisible()
+  await expect(page.locator('.live .panel')).toBeHidden()
+})
+
+test('a million orders can be sent again after they failed', async ({
+  page,
+}) => {
+  await open(page)
+  let broken = true
+  let refused = 0
+  await page.route('**/book.exec.js', (route) => {
+    if (!broken) return route.continue()
+    refused++
+    return route.fulfill({ status: 404 })
+  })
+  const million = page.locator('.million button')
+  await million.click()
+  await expect.poll(() => refused).toBe(1)
+  await expect(million).not.toHaveAttribute('aria-disabled')
+  await expect(page.locator('.live .panel')).toBeVisible()
+  broken = false
+  await million.click()
+  await expect(page.locator('.result')).toContainText('for 1,000,000', {
+    timeout: 15_000,
+  })
+})
+
 test('with reduced motion nothing moves until it is asked to', async ({
   page,
 }) => {

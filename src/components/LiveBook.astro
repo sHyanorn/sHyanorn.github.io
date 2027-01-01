@@ -44,7 +44,13 @@ const tapeItem =
     <slot />
   </noscript>
 </div>
-<div class="live" data-lang={lang} data-loader={loader} data-wasm={wasm}>
+<div
+  class="live"
+  data-lang={lang}
+  data-loader={loader}
+  data-wasm={wasm}
+  data-loading={t.loading}
+>
   <figure class="book">
     <div class="panel rise" style="--rise: 3">
       <div class="top">
@@ -188,7 +194,9 @@ const tapeItem =
 
   <div class="machine rise" style="--rise: 4">
     <section class="plug" aria-label={t.plug}>
-      <button type="button">{t.plug}</button>
+      <button type="button" data-loading={t.loading}>
+        {t.plug}
+      </button>
       <p class="line">{t.plugLine}</p>
       <div class="strip" role="img" aria-label={t.log}>
         <svg
@@ -219,7 +227,9 @@ const tapeItem =
       <p class="verdict"></p>
     </section>
     <section class="million" aria-label={t.million}>
-      <button type="button">{t.million}</button>
+      <button type="button" data-loading={t.loading}>
+        {t.million}
+      </button>
       <p class="result">
         <b></b>
         <span></span>
@@ -246,10 +256,10 @@ const tapeItem =
       typeof WebAssembly === 'object' &&
       typeof DecompressionStream === 'function'
     )
-      start(root, (pressed) =>
-        import('../live/book')
-          .then(({ mount }) => mount(root, failed, pressed))
-          .catch(failed),
+      start(
+        root,
+        () => import('../live/book').then(({ mount }) => mount(root, failed)),
+        failed,
       )
     else failed('no WebAssembly or DecompressionStream')
   }
@@ -314,6 +324,21 @@ const tapeItem =
     font: inherit;
     cursor: pointer;
     touch-action: manipulation;
+  }
+
+  /* Pressed, and waiting for the core or for the book to be back. */
+  .live :global(button[aria-busy='true']) {
+    cursor: progress;
+  }
+
+  .live .row[aria-busy='true'],
+  .live .market[aria-busy='true'] {
+    background: var(--color-accent-subtle);
+  }
+
+  .machine button[aria-busy='true']::after {
+    content: ' · ' attr(data-loading);
+    font-weight: 400;
   }
 
   .top {
