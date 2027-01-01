@@ -31,8 +31,8 @@
           "zh": "`ope_checks`，一个 Python 包，给离策略估计加上 95% 区间，再测在像你这样的日志上这种区间有多少次包含真值；它来自对 Open Bandit 数据集的四项预注册研究。"
         },
         {
-          "en": "The numbers of four published comparisons of estimators on those logs reproduce, and scored again by registered rules three do not hold: with each target probability on its own item and position, MIPS over IPS and CHIPS over MIPS flip, and \"BLUE remains unbiased\" is contradicted on one campaign of three; learned MIPS over IPS holds.",
-          "zh": "四个已发表的估计器比较，论文的数字都能在这份日志上复现，按登记的规则重新打分后有三个不成立：目标的每个概率放在自己的物品和位置上时，MIPS 优于 IPS、CHIPS 优于 MIPS 翻转，“BLUE 保持无偏”在三个活动中的一个上被否定；学习型 MIPS 优于 IPS 成立。"
+          "en": "The numbers rerun from four published comparisons of estimators on those logs reproduce, and scored again by registered rules three do not hold: with each target probability on its own item and position, MIPS over IPS and CHIPS ML over MIPS flip, and \"BLUE remains unbiased\" is contradicted on one campaign of three; learned MIPS over IPS holds.",
+          "zh": "四个已发表的估计器比较，重跑过的论文数字都能在这份日志上复现，按登记的规则重新打分后有三个不成立：目标的每个概率放在自己的物品和位置上时，MIPS 优于 IPS、CHIPS ML 优于 MIPS 翻转，“BLUE 保持无偏”在三个活动中的一个上被否定；学习型 MIPS 优于 IPS 成立。"
         },
         {
           "en": "On the two confirmatory campaigns the benchmark's shortfall is not shown: the pooled IPS estimate is 0.974 of the real click rate (0.915 to 1.036 over ten-minute blocks), and one of up to 8.5% is not excluded.",
