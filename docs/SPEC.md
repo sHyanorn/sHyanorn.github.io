@@ -8,7 +8,7 @@ Aaron's personal website: a restrained design, a first screen on which the owner
 
 ### Home
 - A headline naming the direction of the work (algorithm engineering and server-side systems), a short introduction, and three areas (recommendation and search, evaluation checks, systems in Go and C++), each with one number, a sentence and a link (D027)
-- Live search: a field of 20,000 points that the vecindex library searches in the visitor's tab, with the pointer or a finger as the query, and a line that says how many points it looked at and how long it took, beside the same for all of them (D025). A plain GLSL background stands in where WebAssembly is missing (D015)
+- Live search: a field of 20,000 points that the vecindex library searches in the visitor's tab, with the pointer or a finger as the query, and a line that says how many points it looked at and how long it took, beside the same for all of them (D025). CSS gradients stand alone where WebAssembly or WebGL2 is missing (D015)
 - Featured project cards that link to detail pages, and under them the earlier projects as text entries
 - Contact details: email and GitHub
 
@@ -38,9 +38,9 @@ Fixed structure:
 
 ## 3. Technical approach
 
-- Astro + TypeScript with static output (D003); no UI framework: the live search and the GLSL background are TypeScript modules and the language toggle is a plain link
+- Astro + TypeScript with static output (D003); no UI framework: the live search is a TypeScript module and the language toggle is a plain link
 - Articles in MDX, rendered at build time (D005): Shiki highlighting with light and dark themes through CSS variables; math through remark-math and rehype-katex, only in articles marked `math: true`, which alone load the KaTeX stylesheet; reading time counted at 230 words per minute. Articles add no client JS
-- Raw WebGL2, with shaders in `src/gl/shaders/*.glsl` and `src/search/shaders/*.glsl`
+- Raw WebGL2, with shaders in `src/search/shaders/*.glsl`
 - Go programs for the browser: one module each under `wasm/`, with a pinned, published version of the library it shows, built by `npm run wasm` into `public/wasm/` and run in a worker after the first paint (D025, D028)
 - Diagrams are SVG, rendered at build time or drawn by hand; Mermaid never runs in the browser, since its runtime alone exceeds the JS budget
 - English and Chinese: English at the site root and Chinese under `/zh/`. The toggle links to the same page in the other language, and every page declares both versions with `hreflang`. Article bodies stay in English (see Articles). Project content files hold both languages for every field a page shows
@@ -50,7 +50,7 @@ Fixed structure:
 
 From the README as of commit 953119e.
 
-`npm run screenshots` saves a full-page screenshot of every page to `artifacts/screens/`, and the home page's first screen as `home-{390,1440}-{light,dark}-{live0,rest0,…,picture,t0,t10,t20,still,fallback}.png`: the live search at three places of the pointer, with its trail and at rest, its still picture, three points of the plain background's animation, its still frame and the CSS fallback. `BACKGROUND_TIMES=0,30,90` picks other points, in seconds. `PERF=1 npx playwright test tests/e2e/background-perf.spec.ts` prints what the live search costs a laptop's and a phone's screen with the CPU slowed 4 and 6 times.
+`npm run screenshots` saves a full-page screenshot of every page to `artifacts/screens/`, and the home page's first screen as `home-{390,1440}-{light,dark}-{live0,rest0,live1,rest1,live2,rest2,picture,gradients}.png`: the live search at three places of the pointer, with its trail and at rest, its still picture, and the gradients alone. `PERF=1 npx playwright test tests/e2e/background-perf.spec.ts` prints what the live search costs a laptop's and a phone's screen with the CPU slowed 4 and 6 times.
 
 `SITE_URL` and `BASE_PATH` set the origin and base path ([D007](DECISIONS.md)). Deploys take both from the GitHub Pages settings, and local builds serve from the root. To check a build under a base path, set `BASE_PATH` for both the build and the checks:
 

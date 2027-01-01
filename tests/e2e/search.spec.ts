@@ -4,7 +4,16 @@
 // cannot run.
 import { expect, test, type Page } from '@playwright/test'
 import sharp from 'sharp'
-import { atRest, hide, live, openSearch, readout, watchProgram } from './search'
+import {
+  atRest,
+  fakeMaskedRenderer,
+  fakeRenderer,
+  hide,
+  live,
+  openSearch,
+  readout,
+  watchProgram,
+} from './search'
 import { BASE } from './site'
 
 const phone = {
@@ -249,24 +258,88 @@ test.describe('on a wide screen', () => {
     })
   })
 
-  test('without WebGL2 the gradients stay alone', async ({ page }) => {
-    const errors = watchErrors(page)
-    const program = watchProgram(page)
+  for (const [what, init] of [
+    [
+      'without WebAssembly',
+      () => {
+        delete (window as { WebAssembly?: unknown }).WebAssembly
+      },
+    ],
+    [
+      'without WebGL2',
+      () => {
+        const { getContext } = HTMLCanvasElement.prototype
+        HTMLCanvasElement.prototype.getContext = function (
+          this: HTMLCanvasElement,
+          ...args: Parameters<typeof getContext>
+        ) {
+          return args[0] === 'webgl2' ? null : getContext.apply(this, args)
+        } as typeof getContext
+      },
+    ],
+    [
+      'when the shaders fail',
+      () => {
+        const { shaderSource } = WebGL2RenderingContext.prototype
+        WebGL2RenderingContext.prototype.shaderSource = function (shader, s) {
+          shaderSource.call(this, shader, s.replace('void main', 'void none'))
+        }
+      },
+    ],
+  ] as const)
+    test(`${what} the gradients stay alone`, async ({ page }) => {
+      const errors = watchErrors(page)
+      const program = watchProgram(page)
+      await page.addInitScript(init)
+      await openSearch(page, BASE)
+      await expect(page.locator('.backdrop canvas')).toHaveCount(0)
+      await expect(page.locator('.backdrop')).toHaveCSS(
+        'background-image',
+        /gradient/,
+      )
+      await expect(readout(page).getByRole('button')).toBeHidden()
+      await expect(page.locator('.line').first()).toBeHidden()
+      expect(program).toEqual([])
+      expect(errors).toEqual([])
+    })
+
+  for (const name of [
+    'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+    'llvmpipe (LLVM 17.0.6, 256 bits)',
+    'softpipe',
+    'ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'Software Rasterizer',
+  ])
+    for (const fake of [fakeRenderer, fakeMaskedRenderer])
+      test(`${name}, ${fake === fakeRenderer ? 'named' : 'masked'}: the search waits for the button`, async ({
+        page,
+      }) => {
+        const program = watchProgram(page)
+        await page.addInitScript(fake, name)
+        await page.goto(BASE)
+        await expect(readout(page)).toHaveAttribute('data-state', 'offer')
+        expect(program).toEqual([])
+      })
+
+  // Firefox names the renderer in RENDERER and warns about the extension.
+  test('a named renderer leaves the debug extension alone', async ({
+    page,
+  }) => {
     await page.addInitScript(() => {
-      const { getContext } = HTMLCanvasElement.prototype
-      HTMLCanvasElement.prototype.getContext = function (
-        this: HTMLCanvasElement,
-        ...args: Parameters<typeof getContext>
-      ) {
-        return args[0] === 'webgl2' ? null : getContext.apply(this, args)
-      } as typeof getContext
+      const gl = WebGL2RenderingContext.prototype
+      const getExtension: (
+        this: WebGL2RenderingContext,
+        name: string,
+      ) => unknown = gl.getExtension
+      gl.getExtension = function (this: WebGL2RenderingContext, name: string) {
+        if (name === 'WEBGL_debug_renderer_info')
+          document.documentElement.dataset.debugInfo = 'asked'
+        return getExtension.call(this, name)
+      } as typeof gl.getExtension
     })
     await openSearch(page, BASE)
-    await expect(page.locator('.backdrop canvas')).toHaveCount(0)
-    await expect(readout(page).getByRole('button')).toBeHidden()
-    await expect(page.locator('.line').first()).toBeHidden()
-    expect(program).toEqual([])
-    expect(errors).toEqual([])
+    await live(page)
+    await expect(page.locator('html')).not.toHaveAttribute('data-debug-info')
   })
 
   test('without a GPU a picture and a button stand in', async ({ page }) => {

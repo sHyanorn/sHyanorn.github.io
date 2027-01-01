@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/sHyanorn/sHyanorn.github.io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sHyanorn/sHyanorn.github.io/actions/workflows/ci.yml?query=branch%3Amain)
 
-Personal website of Aaron Yang, live at [shyanorn.github.io](https://shyanorn.github.io/). Built with Astro and TypeScript, with a hand-written WebGL2 and GLSL background, in English and in Chinese. On the live site at `2d94f25` on 2026-12-02, Lighthouse scored each of the 44 pages in the table 100 in all four categories on the desktop preset; the lowest mobile medians are 96 for performance and 96 for accessibility. It needs Chrome and Edge 123, Firefox 120 or Safari 17.5 or later, with no fallback below them.
+Personal website of Aaron Yang, live at [shyanorn.github.io](https://shyanorn.github.io/). Built with Astro and TypeScript, with a live vector search on its first screen, drawn in hand-written WebGL2 and GLSL, in English and in Chinese. On the live site at `2d94f25` on 2026-12-02, Lighthouse scored each of the 44 pages in the table 100 in all four categories on the desktop preset; the lowest mobile medians are 96 for performance and 96 for accessibility. It needs Chrome and Edge 123, Firefox 120 or Safari 17.5 or later, with no fallback below them.
 
 ## Results
 
