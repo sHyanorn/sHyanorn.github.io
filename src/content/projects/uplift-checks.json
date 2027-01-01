@@ -317,7 +317,7 @@
         "zh": "两项 EFIN 结果"
       },
       "body": {
-        "en": "The label \"published gain contradicted\" stands as registered; it says that two estimates differ by more than sampling error allows, and not which is right. The second registration has limits of its own: its neural T-learner is written from Liu et al. 2024's description, which does not publish the architecture or training; the EFIN behind 0.0167 has 39,950 parameters where the released one has 334,916; the authors' 40-trial search was not run; and the rows come from one split.",
+        "en": "The label \"published gain contradicted\" stands as registered; it says that two estimates differ by more than sampling error allows. It does not say which is right. The second registration has limits of its own: its neural T-learner is written from Liu et al. 2024's description, which does not publish the architecture or training; the EFIN behind 0.0167 has 39,950 parameters where the released one has 334,916; the authors' 40-trial search was not run; and the rows come from one split.",
         "zh": "\"published gain contradicted\" 这个标签按登记保留；它说明两个估计之差超过了抽样误差允许的范围，不说明哪个是对的。第二项预注册有自己的局限：神经网络 T-learner 按 Liu et al. 2024 的描述编写，该文没有公开结构和训练方式；0.0167 出自的 EFIN 有 39,950 个参数，公开的那个有 334,916 个；没有做作者的 40 次试验搜索；数据只来自一次切分。"
       },
       "link": {
