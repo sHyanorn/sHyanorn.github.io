@@ -61,4 +61,7 @@ function show(): void {
 }
 
 form.addEventListener('change', show)
+new MutationObserver(show).observe(document.documentElement, {
+  attributeFilter: ['data-theme'],
+})
 requestAnimationFrame(() => setTimeout(show))

@@ -34,3 +34,10 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+/* The private page names the theme on the root. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
