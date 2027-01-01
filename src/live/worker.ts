@@ -14,7 +14,6 @@ interface Core {
   replayedHash(): bigint
   rebuild(to: number): void
   send(n: number): number
-  logged(): number
 }
 
 export type ToWorker =
@@ -31,7 +30,6 @@ export type ToWorker =
   | { type: 'recover'; slow: boolean }
   | { type: 'send' }
   | { type: 'restart' }
-  | { type: 'log' }
 
 export type FromWorker =
   | { type: 'ready'; module: WebAssembly.Module }
@@ -41,7 +39,6 @@ export type FromWorker =
   | { type: 'recovered'; commands: number; ms: number; same: boolean }
   | { type: 'sending'; orders: number }
   | { type: 'sent'; ms: number; trades: number }
-  | { type: 'log'; data: ArrayBuffer }
 
 interface GoRuntime {
   importObject: WebAssembly.Imports
@@ -88,13 +85,12 @@ async function load(
   return module
 }
 
-function frame(rebuilding = false): number {
+function frame(rebuilding = false): void {
   const at = core.frame(known)
   const [length] = new Int32Array(core.mem.buffer, at, 1)
   const data = new Int32Array(core.mem.buffer, at, length).slice()
   known = Math.max(known, data[3])
   self.postMessage({ type: 'frame', data, rebuilding }, [data.buffer])
-  return data[3]
 }
 
 function tick(): void {
@@ -188,7 +184,7 @@ async function answer(m: ToWorker): Promise<void> {
     case 'restart':
       known = 0
       core.start()
-      return void frame()
+      return frame()
   }
   if (down) return
   switch (m.type) {
@@ -202,21 +198,15 @@ async function answer(m: ToWorker): Promise<void> {
     case 'place':
       if (!core.place(m.side, m.price, m.qty, now))
         self.postMessage({ type: 'full' })
-      return void frame()
+      return frame()
     case 'cancel':
       core.cancel(m.id, now)
-      return void frame()
+      return frame()
     case 'crash':
       down = true
       clearTimeout(timer)
       hashBefore = bookHash()
       core.crash()
-      return void frame(true)
-    case 'log': {
-      const commands = frame()
-      const at = core.logged()
-      const data = core.mem.buffer.slice(at, at + commands * 48) as ArrayBuffer
-      return self.postMessage({ type: 'log', data }, [data])
-    }
+      return frame(true)
   }
 }

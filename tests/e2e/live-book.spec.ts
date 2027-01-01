@@ -46,22 +46,41 @@ const onScreen = (page: Page) =>
     })),
   )
 
+/**
+ * Keeps hold of the core in the page's worker, which shows it to nobody. Call
+ * it before the page opens.
+ */
+async function holdCore(page: Page): Promise<void> {
+  await page.route('**/_astro/worker-*.js', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      body: `{
+        const { instantiate } = WebAssembly
+        WebAssembly.instantiate = async (...args) => {
+          const made = await instantiate(...args)
+          self.core = made.exports
+          return made
+        }
+      }
+      ${await response.text()}`,
+    })
+  })
+}
+
 /** The log in the tab, as it lies in the core's memory. */
 async function logOf(page: Page): Promise<Buffer> {
-  const bytes = await page.workers()[0].evaluate(
-    () =>
-      new Promise<number[]>((done) => {
-        const post = self.postMessage
-        self.postMessage = (message: { type: string; data: ArrayBuffer }) => {
-          if (message.type !== 'log') return post.call(self, message)
-          self.postMessage = post
-          done([...new Uint8Array(message.data)])
-        }
-        self.dispatchEvent(
-          new MessageEvent('message', { data: { type: 'log' } }),
-        )
-      }),
-  )
+  const bytes = await page.workers()[0].evaluate((size) => {
+    const { core } = self as unknown as {
+      core: {
+        mem: WebAssembly.Memory
+        frame(from: number): number
+        logged(): number
+      }
+    }
+    const commands = new Int32Array(core.mem.buffer, core.frame(2 ** 30), 4)[3]
+    return [...new Uint8Array(core.mem.buffer, core.logged(), commands * size)]
+  }, COMMAND)
   return Buffer.from(bytes)
 }
 
@@ -69,6 +88,7 @@ test('the book on the page is the one the core holds', async ({ page }) => {
   test.setTimeout(90_000)
   // With reduced motion the made-up traders move only when asked to.
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await holdCore(page)
   await open(page)
   let seed = 7
   const below = (n: number) => {
@@ -429,6 +449,92 @@ test('each side is one tab stop, and arrows move between its prices', async ({
   expect(await focused()).toMatch(/^buy /)
   expect(await page.locator('.rows.buy .row[tabindex="0"]').count()).toBe(1)
   expect(await page.locator('.rows.sell .row[tabindex="0"]').count()).toBe(1)
+})
+
+test('the focus goes on to the next order when one is canceled', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  for (const row of [7, 8, 9])
+    await page.locator('.rows.buy .row').nth(row).click()
+  const orders = page.locator('.mine li')
+  await expect(orders).toHaveCount(3)
+  const names = await page.locator('.mine li b').allTextContents()
+  const focused = page.locator(':focus')
+  await orders.nth(1).locator('.cancel').focus()
+  for (const next of [`Cancel: ${names[2]}`, `Cancel: ${names[0]}`]) {
+    await page.keyboard.press('Enter')
+    await expect(focused).toHaveAttribute('aria-label', next)
+  }
+  await page.keyboard.press('Enter')
+  await expect(focused).toHaveText('At market')
+  await expect(page.locator('.mine li.done')).toHaveCount(3)
+})
+
+test('every order that waits is listed and can be canceled', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  // Three that are over, then thirty that wait.
+  for (let i = 0; i < 3; i++) await page.locator('.market').click()
+  for (let i = 0; i < 30; i++)
+    await page
+      .locator('.rows.buy .row')
+      .nth(7 + (i % 3))
+      .click()
+  const cancels = page.locator('.mine .cancel:enabled')
+  await expect(cancels).toHaveCount(30)
+  await cancels.last().click()
+  await expect(cancels).toHaveCount(29)
+  await expect(page.locator('.mine li.done').first()).toContainText(
+    '20 canceled',
+  )
+})
+
+test('forced colours keep the orders, the choices and the buttons', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+  await open(page)
+  await page.locator('.rows.buy .row').nth(1).click()
+  await expect(page.locator('.queue li.own')).toBeVisible()
+  // Each colour as the browser paints it, and the page's own behind it.
+  const paint = await page.evaluate(() => {
+    const page = getComputedStyle(document.body).backgroundColor
+    const look = (selector: string) => {
+      const style = getComputedStyle(document.querySelector(selector)!)
+      const fill = style.backgroundColor
+      return {
+        // See-through looks like the page behind it.
+        fill: /^rgba\(.*, 0\)$/.test(fill) ? page : fill,
+        edge: style.borderTopWidth === '0px' ? '' : style.borderTopColor,
+      }
+    }
+    return {
+      page,
+      bar: look('.bar i:not(.own)'),
+      ownBar: look('.bar i.own'),
+      block: look('.queue li:not(.own)'),
+      ownBlock: look('.queue li.own'),
+      picked: look('.choice input:checked + span'),
+      other: look('.choice input:not(:checked) + span'),
+      market: look('.market'),
+      plug: look('.plug button'),
+      million: look('.million button'),
+    }
+  })
+  const stands = ({ fill, edge }: { fill: string; edge: string }) =>
+    fill !== paint.page || (edge !== '' && edge !== paint.page)
+  for (const part of ['bar', 'block', 'market', 'plug', 'million'] as const)
+    expect(stands(paint[part]), part).toBe(true)
+  for (const [mine, others] of [
+    [paint.ownBar, paint.bar],
+    [paint.ownBlock, paint.block],
+    [paint.picked, paint.other],
+  ])
+    expect(mine.fill).not.toBe(others.fill)
 })
 
 test('a full log ends the book, and a new one starts over', async ({

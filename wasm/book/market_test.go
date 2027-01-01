@@ -119,3 +119,29 @@ func TestPageOpensOnThisBook(t *testing.T) {
 		t.Error("src/live/opening.json is out of date: go run . opening > ../../src/live/opening.json")
 	}
 }
+
+func TestOrdersThatRestAreNeverForgotten(t *testing.T) {
+	m := newMarket(nil)
+	place := func(price book.Price) { m.place(book.Buy, price, 1, 0) }
+	for range 5 {
+		place(0) // nobody sells: canceled at once
+	}
+	for i := range book.Price(3 * mineLen) {
+		place(100 + i%7)
+	}
+	if len(m.mine) != 3*mineLen {
+		t.Fatalf("%d orders remembered, want the %d that rest", len(m.mine), 3*mineLen)
+	}
+	for _, o := range m.mine {
+		if _, rests := m.book.Order(o.id); !rests {
+			t.Errorf("order %d is remembered and does not rest", o.id)
+		}
+	}
+	for _, o := range slices.Clone(m.mine) {
+		m.send(book.Command{Kind: book.CommandCancel, OrderID: o.id})
+	}
+	place(0)
+	if len(m.mine) != mineLen {
+		t.Errorf("%d orders remembered once all are over, want %d", len(m.mine), mineLen)
+	}
+}

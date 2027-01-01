@@ -129,8 +129,8 @@ func send(n int32) int32 {
 	return trades
 }
 
-// logged is where the log is, for the check that replays it outside the
-// browser.
+// logged is where the log is. The page never asks: it is for the test that
+// replays the log outside the browser.
 //
 //go:wasmexport logged
 func logged() unsafe.Pointer { return unsafe.Pointer(unsafe.SliceData(live.log)) }

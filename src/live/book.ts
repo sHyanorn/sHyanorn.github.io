@@ -328,14 +328,20 @@ export function mount(
   function drawMine(f: Frame): void {
     const done = f.mine.filter((o) => o.state !== RESTING).slice(-KEEP)
     const shown = f.mine.filter((o) => o.state === RESTING || done.includes(o))
+    const focused = document.activeElement
+    const held = mine.contains(focused) ? focused!.closest('li') : null
     const here = new Set(shown.map((o) => String(o.id)))
+    const listed = new Map<string, HTMLElement>()
+    // The orders under the one in focus, before it goes.
+    const after = held ? [...mine.children].slice(placeOf(held) + 1) : []
     for (const li of [...mine.children] as HTMLElement[])
-      if (!here.has(li.dataset.id!)) li.remove()
+      if (here.has(li.dataset.id!)) listed.set(li.dataset.id!, li)
+      else li.remove()
     get('.hint').hidden = shown.length > 0
     const latest = shown.find((o) => o.id === open.id) ?? shown.at(-1)
     get('.said').textContent = latest ? answered(lang, latest) : t.hint
     for (const o of shown) {
-      let li = mine.querySelector<HTMLElement>(`[data-id="${o.id}"]`)
+      let li = listed.get(String(o.id))
       if (!li) {
         li = document.createElement('li')
         li.dataset.id = String(o.id)
@@ -360,6 +366,23 @@ export function mount(
         if (!down) status.textContent = `${asked(lang, o)}: ${says}`
       }
     }
+    if (held && !focusable(focused!)) pass(after)
+  }
+
+  const placeOf = (li: Element) => [...mine.children].indexOf(li)
+  const focusable = (el: Element) => el.isConnected && !el.matches(':disabled')
+
+  /** The focus of an order that is over goes to the next that can be canceled, else to the market order. */
+  function pass(after: Element[]): void {
+    const next = [...after, ...mine.children]
+      .map((li) => li.querySelector<HTMLElement>('.cancel'))
+      .find((button) => button && focusable(button))
+    // The list scrolls to it, and the page stays: it may be elsewhere by now.
+    ;(next ?? get('.market')).focus({ preventScroll: true })
+    if (!next) return
+    const [row, box] = [next, mineBox].map((el) => el.getBoundingClientRect())
+    if (row.top < box.top) mineBox.scrollTop -= box.top - row.top
+    if (row.bottom > box.bottom) mineBox.scrollTop += row.bottom - box.bottom
   }
 
   // Frames

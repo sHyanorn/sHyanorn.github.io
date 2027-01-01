@@ -1088,6 +1088,53 @@ const tapeItem =
     }
   }
 
+  /* Forced colours take every author colour, and the blocks are nothing but
+     colour. System colours stay, and what must keep its fill opts out. */
+  @media (forced-colors: active) {
+    /* Hollow, and the visitor's filled, whatever the two colours are. */
+    .bar :global(i),
+    .queue :global(li) {
+      border: 1px solid CanvasText;
+    }
+
+    .bar :global(i.own),
+    .queue :global(li.own),
+    .choice input:checked + span {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .live .market,
+    .live .machine button {
+      border: 1px solid ButtonText;
+    }
+
+    .live .row.open {
+      text-decoration: underline;
+    }
+
+    .wave {
+      stroke: CanvasText;
+    }
+
+    .wave .own {
+      stroke: Highlight;
+    }
+
+    /* See through to the log, which is what is left. */
+    .veil {
+      border-color: Highlight;
+      background: none;
+    }
+
+    .bar :global(i.hit),
+    .queue :global(li.hit) {
+      animation: none;
+    }
+  }
+
   /* Without JavaScript the film, and no book. No script chooses before the
      first paint: one in the body would wait for the stylesheets and split
      that paint in two. */
