@@ -44,7 +44,7 @@ const mode = import.meta.env.PUBLIC_SEARCH === 'words' ? 'words' : 'points'
         <div>
           <dt>{title[lang]}</dt>
           <dd>
-            <strong>{figure.value}</strong>
+            <strong>{figure.value[lang]}</strong>
             <span>{figure.label[lang]}</span>
             <a href={getRelativeLocaleUrl(lang, `projects/${figure.project}/`)}>
               {figure.project}

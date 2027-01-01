@@ -50,11 +50,11 @@ export class Renderer {
     const gl = this.#gl
     const program = gl.createProgram()!
     for (const [type, source] of [
-      [gl.VERTEX_SHADER, vertex.replace('#include plane', plane)],
+      [gl.VERTEX_SHADER, vertex],
       [gl.FRAGMENT_SHADER, fragment],
     ] as const) {
       const shader = gl.createShader(type)!
-      gl.shaderSource(shader, source)
+      gl.shaderSource(shader, source.replace('#include plane', plane))
       gl.compileShader(shader)
       gl.attachShader(program, shader)
       gl.deleteShader(shader)

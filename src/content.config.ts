@@ -175,7 +175,7 @@ const home = defineCollection({
           repo: z.url().optional(),
           /** One number from the area, what it is, and the project it comes from (D027). */
           figure: z.strictObject({
-            value: z.string(),
+            value: text,
             label: text,
             project: z.string().refine((id) => projectIds.has(id), {
               message: 'names no project in src/content/projects',
