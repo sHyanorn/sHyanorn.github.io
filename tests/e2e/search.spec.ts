@@ -234,6 +234,32 @@ test.describe('on a wide screen', () => {
     )
   })
 
+  test('a result is read out though its trail left just short of the place', async ({
+    page,
+  }) => {
+    await openSearch(page, BASE)
+    await live(page)
+    await page.mouse.move(1000, 300)
+    await atRest(page)
+    // The next trail leaves a third of a pixel from where the query comes to
+    // rest, too near for another trail to follow.
+    await page.evaluate(() => {
+      window.asked.push = function (query) {
+        if (query.measured) {
+          this.push = Array.prototype.push
+          const [clientX, clientY] = [query.x * 0.9 + 0.35, query.y * 0.9]
+          dispatchEvent(new PointerEvent('pointermove', { clientX, clientY }))
+        }
+        return Array.prototype.push.call(this, query)
+      }
+    })
+    await page.getByRole('button', { name: 'Search elsewhere' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('status')).toContainText(
+      /looked at \d+ of 20,000/,
+    )
+  })
+
   // Started from the keyboard, the button keeps the focus through every state,
   // and the first answer is read out once.
   for (const [path, labels, words] of [
