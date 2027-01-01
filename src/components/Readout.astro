@@ -2,14 +2,12 @@
 /** What the live search on the first screen did, and its button (D025). */
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { t, type Lang, type UiKey } from '../lib/i18n'
-import type { Mode } from '../search/live'
 
 interface Props {
   lang: Lang
-  mode: Mode
 }
 
-const { lang, mode } = Astro.props
+const { lang } = Astro.props
 /** The sentence with an element for each name in braces, as wide as it will be with its numbers. One string, since a line break between elements would show as a space. */
 function fill(key: UiKey): string {
   const project = getRelativeLocaleUrl(lang, 'projects/vecindex/')
@@ -22,19 +20,12 @@ function fill(key: UiKey): string {
   }
   return t(lang, key).replace(/\{(\w+)\}/g, (_, name) => parts[name]!)
 }
-const lines: UiKey[] =
-  mode === 'points'
-    ? ['searchPoints', 'searchAllPoints']
-    : ['searchWords', 'searchAllWords']
 ---
 
 <div class="readout">
-  {lines.map((key) => (
-    <p class="line" set:html={fill(key)} />
-  ))}
-  <p class="building">
-    {t(lang, mode === 'points' ? 'searchBuilding' : 'searchLoading')}
-  </p>
+  <p class="line" set:html={fill('searchTrail')} />
+  <p class="line" set:html={fill('searchAll')} />
+  <p class="building">{t(lang, 'searchBuilding')}</p>
   <button
     type="button"
     data-start={t(lang, 'searchStart')}

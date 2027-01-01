@@ -14,19 +14,15 @@ const all = byOrder(await getCollection('projects'))
 const projects = all.filter((p) => !p.data.early)
 const earlier = all.filter((p) => p.data.early)
 const home = (await getEntry('home', 'home'))!.data
-/** What the first screen searches (D025, D026). */
-const mode = import.meta.env.PUBLIC_SEARCH === 'words' ? 'words' : 'points'
 ---
 
 <Base title="Aaron Yang" description={t(lang, 'description')}>
   <div
     class="backdrop"
     aria-hidden="true"
-    data-mode={mode}
     data-wasm={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/wasm/search`}
   >
     <canvas></canvas>
-    <div class="names"></div>
   </div>
 
   <section class="intro">
@@ -36,18 +32,18 @@ const mode = import.meta.env.PUBLIC_SEARCH === 'words' ? 'words' : 'points'
         {home.intro[lang]}
       </p>
       <div class="field rise" style="--rise: 1">
-        <Readout {lang} {mode} />
+        <Readout {lang} />
       </div>
     </div>
     <dl class="areas rise" style="--rise: 2">
-      {home.areas.map(({ title, figure }) => (
+      {home.areas.map(({ title, value, label, project }) => (
         <div>
           <dt>{title[lang]}</dt>
           <dd>
-            <strong>{figure.value[lang]}</strong>
-            <span>{figure.label[lang]}</span>
-            <a href={getRelativeLocaleUrl(lang, `projects/${figure.project}/`)}>
-              {figure.project}
+            <strong>{value[lang]}</strong>
+            <span>{label[lang]}</span>
+            <a href={getRelativeLocaleUrl(lang, `projects/${project}/`)}>
+              {project}
             </a>
           </dd>
         </div>
@@ -89,12 +85,13 @@ const mode = import.meta.env.PUBLIC_SEARCH === 'words' ? 'words' : 'points'
 </Base>
 
 <script>
-  // The first screen's live search (D025) loads once the page has painted.
+  // The first screen's live search (D025) loads once its text has painted, so
+  // that the download never competes with it.
   // Without WebAssembly or WebGL2 the plain background stays (D015), which a
   // touch screen never fetches: its gradients are enough.
   const hero = document.querySelector<HTMLElement>('.intro')!
   const backdrop = document.querySelector<HTMLElement>('.backdrop')!
-  const { mode, wasm } = backdrop.dataset
+  const { wasm } = backdrop.dataset
   const able =
     typeof WebAssembly === 'object' &&
     typeof DecompressionStream === 'function' &&
@@ -110,7 +107,7 @@ const mode = import.meta.env.PUBLIC_SEARCH === 'words' ? 'words' : 'points'
 
   async function live() {
     const { mountSearch } = await import('../search/live')
-    await mountSearch(hero, backdrop, mode as 'points' | 'words', {
+    await mountSearch(hero, backdrop, {
       loader: new URL(`${wasm}.exec.js`, location.href).href,
       program: new URL(`${wasm}.wasm.gz`, location.href).href,
       worker: () =>
@@ -120,14 +117,24 @@ const mode = import.meta.env.PUBLIC_SEARCH === 'words' ? 'words' : 'points'
     })
   }
 
-  function load() {
-    const begin = () => void (able ? live() : plain())
-    if (typeof requestIdleCallback === 'function')
-      requestIdleCallback(begin, { timeout: 1000 })
-    else setTimeout(begin, 1)
-  }
-  if (document.readyState === 'complete') load()
-  else addEventListener('load', load)
+  /** Resolves when the text is on the screen: 150 ms after the browser last reported a new largest paint, or after half a second where it reports none. */
+  const painted = () =>
+    new Promise<void>((resolve) => {
+      let quiet = setTimeout(resolve, 500)
+      new PerformanceObserver(() => {
+        clearTimeout(quiet)
+        quiet = setTimeout(resolve, 150)
+      }).observe({ type: 'largest-contentful-paint', buffered: true })
+    })
+
+  // No frame comes in a tab opened in the background, so there nothing loads.
+  const begin = () =>
+    requestAnimationFrame(async () => {
+      await painted()
+      await (able ? live() : plain())
+    })
+  if (document.readyState === 'complete') begin()
+  else addEventListener('load', begin)
 </script>
 
 <style>
@@ -229,31 +236,6 @@ const mode = import.meta.env.PUBLIC_SEARCH === 'words' ? 'words' : 'points'
     padding-bottom: var(--space-3);
   }
 
-  .names {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    color: var(--color-text);
-    font-size: 0.8125rem;
-    line-height: 1.3;
-  }
-
-  .names :global(span) {
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding-inline: 0.25em;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--color-bg) 82%, transparent);
-    white-space: nowrap;
-  }
-
-  .names :global(.query) {
-    background: var(--color-accent-solid);
-    color: #fff;
-    font-weight: 600;
-  }
-
   /* Chinese breaks only between phrases, and a phone takes a step down so
      the headline leaves room for the introduction. The Chinese headline is
      one phrase of eleven characters, sized to fit a line at 320 px. */
@@ -267,6 +249,13 @@ const mode = import.meta.env.PUBLIC_SEARCH === 'words' ? 'words' : 'points'
 
   h1:lang(zh) {
     font-size: min(var(--step-4), 8.1vw);
+  }
+
+  /* On a phone, lines of even length would split server-side at its hyphen. */
+  @media (max-width: 27rem) {
+    h1 {
+      text-wrap: wrap;
+    }
   }
 
   /* A wide introduction ends evenly rather than with a word or two, and

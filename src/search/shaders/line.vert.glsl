@@ -3,7 +3,7 @@ precision highp float;
 
 layout(location = 0) in vec2 a_from;
 layout(location = 1) in vec2 a_to;
-layout(location = 2) in vec2 a_alpha;
+layout(location = 2) in float a_alpha;
 layout(location = 3) in float a_width;
 uniform vec3 u_lit;
 out vec4 v_color;
@@ -23,7 +23,7 @@ void main() {
   v_half = 0.5 * a_width;
   v_across = side * (v_half + 1.0);
   vec2 p = mix(from, to, along) + normal * v_across;
-  v_color = vec4(u_lit, 1.0) * mix(a_alpha.x, a_alpha.y, along);
+  v_color = vec4(u_lit, 1.0) * a_alpha;
   v_at = p;
   gl_Position = clip(p);
 }

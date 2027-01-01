@@ -66,28 +66,19 @@ const ui = {
   close: { en: 'Close', zh: '关闭' },
   // The live search on the home page (D025). Names in braces become the
   // numbers that it measures.
-  searchPoints: {
+  searchTrail: {
     en: '{vecindex} in this tab: looked at {looked} of 20,000 made-up points in {search}',
     zh: '{vecindex} 正在这个标签页里搜索：20,000 个生成的点看了 {looked} 个，用时 {search}',
   },
-  searchWords: {
-    en: '{vecindex} in this tab: looked at {looked} of 5,445 words in {search}',
-    zh: '{vecindex} 正在这个标签页里搜索：5,445 个英文词看了 {looked} 个，用时 {search}',
-  },
-  searchAllPoints: {
+  searchAll: {
     en: 'All 20,000 take {all} and give {same}',
     zh: '20,000 个全看一遍要 {all}，{same}',
-  },
-  searchAllWords: {
-    en: 'All 5,445 take {all} and give {same}',
-    zh: '5,445 个全看一遍要 {all}，{same}',
   },
   searchSame: { en: 'the same ten', zh: '最近的十个相同' },
   searchMissed: { en: '# that it missed', zh: '搜索漏了十个里的 # 个' },
   searchStart: { en: 'Start the search', zh: '开始搜索' },
   searchAgain: { en: 'Search elsewhere', zh: '换个地方搜' },
   searchBuilding: { en: 'Building the index', zh: '正在建索引' },
-  searchLoading: { en: 'Loading the words', zh: '正在取词' },
   // The kinds of article, by their names in the content schema.
   note: { en: 'Note', zh: '短文' },
   paper: { en: 'Paper', zh: '论文' },

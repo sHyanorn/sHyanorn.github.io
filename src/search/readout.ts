@@ -42,7 +42,7 @@ export class Readout {
     this.#state('building')
   }
 
-  ready(version: string): void {
+  live(version: string): void {
     this.#set('version', version)
     this.#state('live')
   }
@@ -60,8 +60,8 @@ export class Readout {
     delete this.#root.dataset.state
   }
 
-  show(looked: number, { search, all, missed }: Answer): void {
-    this.#set('looked', String(looked))
+  show({ trail, search, all, missed }: Answer): void {
+    this.#set('looked', String(trail.length))
     for (const [name, ns] of [
       ['search', search],
       ['all', all],

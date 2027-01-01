@@ -1,21 +1,20 @@
-// The page's side of the worker (D025): one query at a time, the newest.
-import type { Start } from './worker'
+// The page's side of the worker (D025): one query at a time.
+import { HEAD, NEAREST, type Start } from './protocol'
 
 export interface Answer {
-  /** The nearest rows, nearest first. */
+  /** The nearest points, nearest first. */
   nearest: Int32Array
-  /** With a measured query: the rows the search looked at, in order. */
+  /** With a measured query: the points that the search looked at, in order. */
   trail: Int32Array
-  /** With a measured query: nanoseconds for the search and for comparing every row, and how many of the nearest the search missed. */
+  /** With a measured query: nanoseconds for the search and for comparing every point, and how many of the nearest the search missed. */
   search: number
   all: number
   missed: number
 }
 
 export interface Engine {
+  /** The version of vecindex that runs. */
   version: string
-  /** Milliseconds the graph took to build. */
-  built: number
   /** Whether the worker is still on the last query. */
   readonly busy: boolean
   ask(
@@ -28,8 +27,12 @@ export interface Engine {
 
 export function startEngine(worker: Worker, start: Start): Promise<Engine> {
   return new Promise((resolve, reject) => {
-    worker.onerror = (event) => reject(new Error(event.message))
-    worker.onmessage = ({ data }) => {
+    worker.onerror = (event) => {
+      event.preventDefault()
+      worker.terminate()
+      reject(new Error(event.message))
+    }
+    worker.onmessage = ({ data: version }: MessageEvent<string>) => {
       let waiting: ((a: Answer) => void) | null = null
       worker.onmessage = ({ data }: MessageEvent<Int32Array>) => {
         const answer = waiting!
@@ -38,13 +41,12 @@ export function startEngine(worker: Worker, start: Start): Promise<Engine> {
           search: data[0],
           all: data[1],
           missed: data[2],
-          nearest: data.subarray(3, 13),
-          trail: data.subarray(13),
+          nearest: data.subarray(HEAD, HEAD + NEAREST),
+          trail: data.subarray(HEAD + NEAREST),
         })
       }
       resolve({
-        version: data.version,
-        built: data.built,
+        version,
         get busy() {
           return waiting !== null
         },
@@ -54,6 +56,6 @@ export function startEngine(worker: Worker, start: Start): Promise<Engine> {
         },
       })
     }
-    worker.postMessage(start, [start.rows.buffer])
+    worker.postMessage(start, [start.points.buffer])
   })
 }
