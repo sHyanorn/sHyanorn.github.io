@@ -6,10 +6,11 @@ package main
 
 import (
 	"runtime/debug"
-	"search/field"
 	"syscall/js"
 	"time"
 	"unsafe"
+
+	"github.com/sHyanorn/shyanorn.github.io/wasm/search/field"
 )
 
 var f *field.Field

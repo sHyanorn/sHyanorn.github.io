@@ -25,11 +25,18 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: wasm/book/go.mod
+          cache-dependency-path: wasm/*/go.sum
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      # The build stops without the programs for the browser.
+      - run: npm run wasm
+      - run: npm run wasm:check
       - run: npm run build
       - run: npm run budget
       - run: npx playwright install --with-deps chromium

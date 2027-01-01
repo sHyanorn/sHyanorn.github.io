@@ -24,13 +24,41 @@ const viewports = [
 ]
 // The first screenshot, then the gallery of the later ones.
 const SHOTS = ':is(.demo, .gallery) figure img:visible'
-const projects = pages.filter((p) =>
+const all = pages.filter((p) =>
   p.name.replace(/^zh-/, '').startsWith('projects-'),
 )
+// matching-engine's first demo is its own core (live-book.spec.ts).
+const live = all.filter((p) => p.name.endsWith('-matching-engine'))
+const projects = all.filter((p) => !live.includes(p))
 
 for (const viewport of viewports) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport, reducedMotion: 'reduce' })
+
+    for (const p of live)
+      test(`${p.name}: every price and the plug on the first screen`, async ({
+        page,
+      }) => {
+        await page.goto(p.path)
+        await page.evaluate(() => document.fonts.ready)
+        const line = await page
+          .locator('.summary')
+          .evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+        const fold = viewport.height - line
+        const bottom = async (selector: string) => {
+          const box = (await page.locator(selector).boundingBox())!
+          return box.y + box.height
+        }
+        expect(await page.locator('.rows.buy .row').count()).toBe(10)
+        expect(await bottom('.rows.buy'), 'prices').toBeLessThanOrEqual(fold)
+        // Beside the book, so that it is in view when it is thrown away.
+        if (viewport.width >= 1024)
+          expect(await bottom('.plug button'), 'plug').toBeLessThanOrEqual(fold)
+        const hero = (await page.locator('.hero').boundingBox())!
+        const panel = (await page.locator('.live .panel').boundingBox())!
+        expect(panel.x + panel.width).toBeCloseTo(hero.x + hero.width, 0)
+        if (viewport.width < 1024) expect(panel.x).toBeCloseTo(hero.x, 0)
+      })
 
     for (const p of projects) {
       test(p.name, async ({ page }) => {
@@ -167,14 +195,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
 }
 
 // A click anywhere on a video's poster starts it, before anything has loaded.
+// matching-engine shows its film where its core cannot run.
 for (const path of [
   `${BASE}projects/matching-engine/`,
   `${BASE}zh/projects/vault-share/`,
 ])
   test(`${path}: a click on the poster plays the video`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
+    await page.addInitScript(() =>
+      Reflect.deleteProperty(globalThis, 'WebAssembly'),
+    )
     await page.goto(path)
-    const video = page.locator('.demo video')
+    const video = page.locator('main video')
     await video.click()
     await expect
       .poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused))

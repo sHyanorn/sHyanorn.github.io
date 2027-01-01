@@ -3,7 +3,7 @@
 // Float32Array, x, y and whether to measure, and is answered with an
 // Int32Array: HEAD numbers, the nearest points and, if measured, the trail.
 import { HEAD, NEAREST, type Start } from './protocol'
-import { unpack } from './unpack'
+import { unpack } from '../lib/unpack'
 
 interface Vecindex {
   version: string
