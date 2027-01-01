@@ -51,22 +51,26 @@ from scipy.stats import ttest_ind_from_stats
 
 
 def false_alarms(amounts, share, draws=2000, seed=0):
-    """How often Welch's 95% interval calls a random group of users worse, and better."""
-    amounts = np.asarray(amounts, dtype=float)
-    rng, users, size = np.random.default_rng(seed), len(amounts), round(len(amounts) * share)
-    groups = (amounts[rng.choice(users, size, replace=False, shuffle=False)] for _ in range(draws))
-    total, squares = np.array([(group.sum(), group @ group) for group in groups]).T
+    """How often Welch's interval calls a random group worse, and better."""
+    rng, y = np.random.default_rng(seed), np.asarray(amounts, dtype=float)
+    users, size = len(y), round(len(y) * share)
+    total, squares = np.empty((2, draws))
+    for i in range(draws):
+        group = y[rng.choice(users, size, replace=False, shuffle=False)]
+        total[i], squares[i] = group.sum(), group @ group
 
     def describe(total, squares, size):
         mean = total / size
-        return mean, np.sqrt((squares / size - mean**2) * size / (size - 1)), size
+        variance = (squares / size - mean**2) * size / (size - 1)
+        return mean, np.sqrt(variance), size
 
-    rest = describe(amounts.sum() - total, amounts @ amounts - squares, users - size)
-    t, p = ttest_ind_from_stats(*describe(total, squares, size), *rest, equal_var=False)
+    small = describe(total, squares, size)
+    rest = describe(y.sum() - total, y @ y - squares, users - size)
+    t, p = ttest_ind_from_stats(*small, *rest, equal_var=False)
     return np.mean((p < 0.05) & (t < 0)), np.mean((p < 0.05) & (t > 0))
 ```
 
-For the period of the figure it returns 22.9% worse and 0.0% better with 2% treated, and 2.1% and 2.2% with half of the customers treated. For 200,000 users it took less than 15 s.
+For the period of the figure it returns 22.9% worse and 0.0% better with 2% treated, and 2.1% and 2.2% with half of the customers treated. For 200,000 users it took less than 3 s.
 
 **Cut the large group, or permute.** The cut is one line, `rest = rng.choice(rest, len(small), replace=False)`, and your package stays as it is. Fix the seed before you look. A permutation test, such as `scipy.stats.permutation_test`, asks how often a random split gives the small group as little money. In each cell: how often the small group is called worse / better, in percent, as the median of the 13 periods for the shop.
 

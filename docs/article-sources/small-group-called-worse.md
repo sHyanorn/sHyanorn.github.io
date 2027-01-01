@@ -26,7 +26,7 @@ The programs and counts are in [small-group-called-worse](small-group-called-wor
 | 19% and 41%; 11% and 30%; 6% and 19% | RESULTS: `welch`, made up, share 0.02, change none |
 | The function | `check.py`, the same text |
 | It returns 22.9% and 0.0%, 2.1% and 2.2% | `check.txt`, 2011-01-07 |
-| Less than 15 s for 200,000 users | the made-up shop of 200,000 users with sigma 2, one process beside the other runs: 0.1 s at 2%, 14.8 s at 10%, 12.8 s at 50% |
+| Less than 3 s for 200,000 users | the made-up shop of 200,000 users with sigma 2, three runs on an idle machine: 0.1 s at 2%, 0.6 s at 10%, 2.1 to 2.3 s at 50% |
 | `scipy.stats.permutation_test` | scipy 1.18.1; the counts use `permutation` in `r_other.py`, 1,000 splits |
 | Table 2 | RESULTS: `welch`, `trimmed` and `permutation`; shop, and made up where the row says so; "same mean, other pattern" is the change "half the buyers, twice the amount" |
 | The permutation test is exact when the treatment changes nothing | the splits are then as likely as the draw itself; RESULTS: `permutation`, change none, 1.7 to 3.1 worse in the made-up cells |
