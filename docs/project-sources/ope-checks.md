@@ -4,12 +4,18 @@ Content: `src/content/projects/ope-checks.json`.
 
 All paths are in github.com/sHyanorn/ope-checks at commit 7a097af, except in the rows that start with "at <commit>:", which are at that commit.
 
+Rows whose source starts with "at 4cca416:" are at commit 4cca416db1dd198e02612d005941ef729a92726a (0.6.0).
+
 | Number or claim | Source |
 |---|---|
-| Pre-registered checks of published off-policy evaluation results | README.md:3; pyproject.toml:8 |
-| On one week of Open Bandit Dataset logs | at 31f81a3: README.md:5, 13 |
-| A published MIPS result does not hold with the target on its own (item, position) pairs | at 31f81a3: README.md:9; obd_rescore/results/labels.json (`c1.all["rows/own"]`, `c1.all["blocks/own"]`) |
-| A published BLUE claim is contradicted at the full size of the data | at 31f81a3: README.md:10; obd_rescore/results/labels.json (`primary.c2_men_unbiasedness`) |
+| Summary: what the package does; it grew from four studies, their rules committed before their results | at 4cca416: README.md:5, 147 |
+| Summary, first metric: of four published comparisons of estimators three do not hold. MIPS over IPS `flips` and "BLUE remains unbiased" is `contradicted`; learned MIPS over IPS `holds` and CHIPS over MIPS `flips` | at 4cca416: README.md:152, 153; obd_rescore/README.md:8, 29, 30; obd_rescore2/README.md:8, 34, 35 |
+| Second metric: rows cover 85% to 87% (0.866 on All, 0.846 on Women's), ten-minute blocks 0.951 on both, with simulated clicks | at 4cca416: README.md:7, 154 |
+| Third metric: MIPS (w/ SLOPE) closer than IPS in 91 of 500 runs, about 80% published | at 4cca416: README.md:152; obd_rescore/README.md:10, 29 |
+| Fourth metric: 0.974 (0.915 to 1.036) | at 4cca416: README.md:151 |
+| Metrics note: one week of one site's logs; the labels describe the resampling of each protocol | at 4cca416: README.md:141, 147; obd_rescore/README.md:8; obd_rescore2/README.md:8 |
+| Problem: `block_interval` and `coverage_check`, what they resample, numpy only, push-lab-ope for one policy against another | at 4cca416: README.md:5, 31, 35; pyproject.toml:12; ope_checks/coverage.py:93-108 |
+| Limit, re-scoring item: CHIPS is closer than IPS in 61 of 500 runs and MIPS (w/ SLOPE) in 88 | at 4cca416: README.md:153; obd_rescore2/README.md:35 |
 | Tags: Python, off-policy evaluation, pre-registration | pyproject.toml:10; README.md:3, 9 |
 | Tags: block bootstrap, Open Bandit Dataset | obd/PREREGISTRATION.md:73; README.md:5, 7, 17 |
 | Demo: three figures, the registered estimates, the resampling units (post hoc) and the distances of H1, drawn from the result files | README.md:125 |
@@ -34,19 +40,9 @@ All paths are in github.com/sHyanorn/ope-checks at commit 7a097af, except in the
 | Demo, third figure: D 0.526 and D0 0.136 on All; D 0.527 and D0 0.115 on Women's | README.md:23; obd/results/all.json and women.json (`h1.d`, `h1.d0`) |
 | Demo, third figure: first-hour distance by position, 0.180, 0.126 and 0.088 on All, 0.164, 0.098 and 0.105 on Women's, reported without a rule | README.md:68; obd/PREREGISTRATION.md:86; obd/results/all.json and women.json (`h1.first_hour`) |
 | Demo, third figure: no noise floor registered for a single hour, and no other single hour reported | obd/PREREGISTRATION.md:83, 86; obd/posthoc/README.md:318 (a first-hour floor is post hoc) |
-| 16 of 500: runs on All in which MIPS (w/ SLOPE) is closer to `V_on` than IPS, with rows and `V_on` as published and each of the target's probabilities on its own (item, position) pair | at 31f81a3: README.md:9; obd_rescore/results/c1.json (`all.cells["rows/own"].comparisons.v_on`: `y_closer` 16, `x_closer` 484) |
 | The published code puts 238 of the 240 on another pair | at 31f81a3: README.md:9; obd_rescore/PREREGISTRATION.md:29 |
-| It gives 120 of 150, the paper's "about 80%" | at 31f81a3: README.md:9; obd_rescore/results/replication.json (`c1.comparison`: `y_closer` 120, `runs` 150) |
-| In the registered primary cell, with ten-minute blocks and against `R_IPS`, 91 of 500: `flips` | at 31f81a3: README.md:9; obd_rescore/README.md:29; obd_rescore/results/c1.json (`all.cells["blocks/own"].comparisons.r_ips`); obd_rescore/results/labels.json (`primary.c1_all_blocks_own_against_the_target`) |
-| 0.00669: BLUE's estimate on Men's from the full data, against 0.00601 for IPS and a `V_on` of 0.00674 | at 31f81a3: README.md:10; obd_rescore/results/replication.json (`c2.values`: `BLUE`, `IPS`, `V_on`) |
 | Over 2,000 replicates of ten-minute blocks, the 2.5th and 97.5th percentiles of BLUE minus IPS are 0.000107 and 0.000898; "BLUE remains unbiased" is `contradicted`, with the reward model and the target fixed | at 31f81a3: README.md:10; obd_rescore/README.md:115; obd_rescore/results/c2.json (`men.unbiasedness`) |
-| 0.866, 0.846: coverage of nominal 95% intervals of the IPS ratio that resample rows, as the Open Bandit Pipeline does, on All and Women's, with clicks simulated under the upper reading of the dependence solved from published statistics of the logs | at 31f81a3: README.md:11; obd_coverage/README.md:5, 157; obd_coverage/results/cells.md:71, 263 |
-| 0.974 of the on-policy click rate: fixed-prior IPS pooled over All and Women's, interval 0.915 to 1.036 over ten-minute blocks; no shortfall shown | README.md:17, 28-29; obd/results/pooled.json (`quantities["h3.ips"]`, `h3.ips.label`) |
 | No shortfall was established, so the registered rule does not read the gap (third limit) | README.md:37, 71; obd/PREREGISTRATION.md:116 |
-| Metrics note: the first two figures are from `obd_rescore`, from one run of `d30353f` | at 31f81a3: README.md:17 |
-| Metrics note: the third is from `obd_coverage`, 576 cells of 4,000 simulated data sets each | at 31f81a3: README.md:19 |
-| Metrics note: the last is a registered result of `obd`, from one run of commit `11e9340` | README.md:17; obd/results/all.json, women.json and pooled.json (`code_commit`) |
-| Metrics note: its interval comes from 10,000 replicates of ten-minute blocks | README.md:17; obd/PREREGISTRATION.md:73, 75 |
 | Men's is `obd`'s development campaign and enters none of `obd`'s verdicts; the IPS ratio on Men's is 0.891 (0.790 to 1.005), from that campaign's own result file (metrics note, first limit) | README.md:13, 70, 77; obd/results/men.json (`quantities["h3.ips"]`; `code_commit` `581b29d`) |
 | The Open Bandit Dataset holds one week of ZOZOTOWN logs, 24 to 30 November 2019, in three campaigns (All, Men's, Women's), served by a uniform random policy and by BTS | at 31f81a3: README.md:5 |
 | Off-policy evaluation estimates the click rate of one policy, the target, from the logs of another; an estimate of BTS made from the random log can be checked against `V_on`, the click rate of the BTS log | at 31f81a3: README.md:5 |
@@ -54,12 +50,10 @@ All paths are in github.com/sHyanorn/ope-checks at commit 7a097af, except in the
 | `R_IPS`, the IPS of that target on the whole random log, is an unbiased estimate of the target's own value; the re-scoring studies score published claims against it as well as against `V_on` | at 31f81a3: README.md:5, 9; obd_rescore2/README.md:3 |
 | The code of the MIPS comparison of Saito and Joachims (ICML 2022) puts the target's probability of one (item, position) pair on another for 238 of the 240 pairs | at 31f81a3: README.md:9; obd_rescore/PREREGISTRATION.md:29 |
 | The repository holds four registered studies | at 31f81a3: README.md:17, 19, 21, 25 |
-| `obd` asks how much of the benchmark's gap comes from the target; on Men's, its development campaign, IPS is about 0.89 of `V_on` | at 31f81a3: README.md:25, 34 |
 | `obd`'s rules were committed before any outcome of All and Women's was computed | at 31f81a3: docs/obd-results.md:7 |
 | `obd_rescore` and `obd_rescore2` re-score published comparisons, each registered before any code of the papers it checks ran on the dataset | at 31f81a3: README.md:17, 21; obd_rescore2/README.md:10 |
 | `obd_coverage` counts on simulated clicks how often intervals cover | at 31f81a3: README.md:11, 40 |
 | The package `ope_checks` computes the block intervals of these studies for a log of your own, with `block_interval` | at f121b13: README.md:44, 48, 56, 67; ope_checks/__init__.py:4 |
-| `coverage_check` keeps the log's rows, draws rewards of 0 or 1 at each action's rate with the dependence the log's rewards show, and labels each resampling unit (rows, and blocks of 10 and 60 minutes) by how often its 95% intervals hold the known value | at f121b13: README.md:69, 73; docs/intervals.md:35, 37, 39-40, 48 |
 | The package needs only numpy and installs from PyPI with `pip install ope-checks`, from 0.4.0 on | at 11fe5b0: CHANGELOG.md:21; README.md:18; pyproject.toml:6, 12; .github/workflows/release.yml:98-111 |
 | The rules and the diagram below are those of `obd` | at 31f81a3: obd/PREREGISTRATION.md (the rules' source link); obd/data.py, tables.py, estimators.py, verdicts.py, run.py and obd/posthoc/ (the files the diagram names) |
 | Diagram: the registration holds the rules, before the confirmatory run | README.md:9; obd/PREREGISTRATION.md:63 |
@@ -100,26 +94,16 @@ All paths are in github.com/sHyanorn/ope-checks at commit 7a097af, except in the
 | Public data: before the registration, three public repositories had already estimated BTS against targets built from the BTS logs | at 31f81a3: README.md:64; docs/obd-results.md:132 |
 | Coverage: `obd_coverage` keeps the rows of the logs and draws clicks with known dependence, so that the coverage of a nominal 95% interval can be counted | at 31f81a3: README.md:11; obd_coverage/README.md:3 |
 | Coverage: it does not show that the real logs have that dependence | at 31f81a3: README.md:63 |
-| Coverage: scenario M gives all of the published variance ratio to dependence, an upper reading of short-range dependence; if part of the ratio is a moving click rate, rows and impressions cover more | at 31f81a3: README.md:63; obd_coverage/README.md:157 |
-| Coverage: several strengths were cut back to weaker ones | at 31f81a3: README.md:63; obd_coverage/README.md:7, 158 |
 | Coverage: with a scenario fitted to direct measurements of the real clicks (F), rows cover 0.905 on All (`under-covers`) and 0.922 on Women's (`unresolved`), which the extension's registration counts against the row result on Women's | at 31f81a3: README.md:11; obd_coverage/results/extension/cells.md:7, 327; obd_coverage/README.md:150 |
 | Coverage: with added groups of sessions that span an hour (scenario H), ten-minute blocks cover 0.907 on All and 0.850 on Women's | at 6a276af: obd_coverage/README.md:13, 67, 78, 99; obd_coverage/results/coverage.json (`all.H.cells.ips_ratio["10"].coverage`, `women.H.cells.ips_ratio["10"].coverage`) |
 | Coverage: with groups that span a day (scenario U), no block length is adequate | at 6a276af: obd_coverage/README.md:13, 68, 79, 98; obd_coverage/results/coverage.json (`reading.by_campaign.all` and `women`: `3_shortest_adequate_block.U`; `reading.against_ten_minute_intervals.no_length_adequate_in_U`) |
-| Coverage: H and U were tuned so that the true variance exceeds what ten-minute blocks see | at 31f81a3: obd_coverage/README.md:115 |
-| Coverage: on Women's the ten-minute intervals of `obd` are not shown to cover | at 31f81a3: README.md:63; obd_coverage/README.md:112 |
 | Coverage: the registration was written with the results of `obd` known, so with respect to `obd` the study is post hoc | at 31f81a3: README.md:19 |
 | Report: technical report, PDF, its title | at c5ed86f: obd/report.pdf, title page |
 | Report: the re-scoring paper, PDF | at b6988e1: obd_rescore/report.pdf, the same file as obd-rescore/main.pdf in github.com/sHyanorn/papers at commit 739d42e |
 | Limit, re-scoring item: `obd_rescore` fixes the references at their full-data values and fits BLUE's reward model once; `contradicted` is not an asymptotic statement | at 31f81a3: README.md:62; obd_rescore/README.md:115 |
 | Limit, re-scoring item: on All and Women's the BLUE claim is `not contradicted`, which does not show that BLUE is unbiased | at 31f81a3: obd_rescore/README.md:115; obd_rescore/results/labels.json (`c2.all.unbiasedness`, `c2.women.unbiasedness`) |
-| Limit, re-scoring item: `R_IPS` is itself an estimate from the random log, with its own sampling error | at 31f81a3: README.md:62 |
-| Limit, re-scoring item: `flips` does not show that MIPS (w/ SLOPE) is worse in general | at 31f81a3: README.md:62 |
-| Limit, re-scoring item: with the own-pair target the MIPS label is `flips` on all three campaigns, with rows or blocks, against both references | at 31f81a3: README.md:9; obd_rescore/results/labels.json (`c1.all`, `c1.men`, `c1.women`: `rows/own`, `blocks/own`) |
-| Limit, re-scoring item: a later study, `obd_rescore2`, re-scores two later claims whose code builds the target of All as the code of the MIPS comparison does, with the probability of one (item, position) pair put on another | at 31f81a3: README.md:21; obd_rescore2/README.md:3, 5-6 |
-| Limit, re-scoring item: every replication that ran is `reproduced` | at 31f81a3: obd_rescore2/README.md:8, 20-21; obd_rescore2/results/replication.json |
 | Limit, re-scoring item: the same setting as C1's primary cell (All, ten-minute blocks, own-pair target, against `R_IPS`) | at 31f81a3: README.md:9, 21; obd_rescore2/README.md:8, 34-35 |
 | Limit, re-scoring item: Cief et al. (ECIR 2024), learned MIPS outperforms IPS, `holds` in the registered reading "most runs"; each of the three learned variants closer in 312 to 329 of 500 runs | at 31f81a3: README.md:21; obd_rescore2/README.md:5, 8, 34, 102; obd_rescore2/results/c3.json, labels.json |
 | Limit, re-scoring item: Guzmán Olivares et al. (AISTATS 2025), CHIPS ML better than MIPS (w/ SLOPE), `flips` at 100,000 rows; `d` = `p_C - p_M`, the shares of runs in which CHIPS ML and MIPS (w/ SLOPE) are closer than IPS, is -0.054 (-0.076 to -0.034) | at 31f81a3: README.md:21; obd_rescore2/README.md:6, 8, 35; obd_rescore2/results/c4.json, labels.json |
-| Limit, re-scoring item: this `flips` does not show that CHIPS is worse than MIPS (w/ SLOPE) in general | at 31f81a3: obd_rescore2/README.md:105 |
 | Limit, re-scoring item: the replication at 500,000 rows was not run, so the published "+7%" at that size is not checked | at 31f81a3: README.md:21; obd_rescore2/README.md:6, 8, 124 |
 | Limit, re-scoring item: the labels describe each protocol's resampling within one week of logs | at 31f81a3: README.md:13; obd_rescore2/README.md:8, 119 |
