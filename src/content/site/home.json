@@ -18,8 +18,8 @@
         "zh": "6 / 6"
       },
       "label": {
-        "en": "BEIR test sets on which BM25 in Go equals Pyserini's published nDCG@10 and Recall@100 to four decimals.",
-        "zh": "六个 BEIR 测试集上，Go 实现的 BM25 与 Pyserini 公布的 nDCG@10 和 Recall@100 四位小数全部相同。"
+        "en": "public search test sets (BEIR) on which BM25 written in Go matches Pyserini's published scores to four decimals.",
+        "zh": "六个公开的搜索测试集（BEIR）上，用 Go 写的 BM25 和 Pyserini 公布的分数四位小数全部相同。"
       },
       "project": "retrieval-lab"
     },
@@ -33,8 +33,8 @@
         "zh": "3 / 4"
       },
       "label": {
-        "en": "published comparisons of estimators on Open Bandit logs that do not hold when recomputed under pre-registered rules.",
-        "zh": "Open Bandit 日志上四个已发表的估计量比较，按预注册的规则重算，三个不成立。"
+        "en": "published findings that do not hold: comparisons of estimators on Open Bandit logs, recomputed under pre-registered rules.",
+        "zh": "四个已发表的结论，重算后三个不成立：Open Bandit 日志上的估计量比较，按预注册的规则重算。"
       },
       "project": "ope-checks"
     },
@@ -44,12 +44,12 @@
         "zh": "Go 与 C++ 系统"
       },
       "value": {
-        "en": "10.57M",
-        "zh": "1,057 万"
+        "en": "0",
+        "zh": "0"
       },
       "label": {
-        "en": "messages a second through the Go order book on a laptop; CppTrader and Kautenja ran 10.59M and 9.94M.",
-        "zh": "Go 订单簿在一台笔记本上每秒处理的消息数；同一基准里 CppTrader 为 1,059 万，Kautenja 为 994 万。"
+        "en": "answered orders, cancels or trades lost when the engine is killed again and again in mid-trading. A test on every push compares them all.",
+        "zh": "交易进行中反复杀掉引擎，已答复的订单、撤单和成交丢失的笔数。每次推送代码都会重测。"
       },
       "project": "matching-engine"
     }

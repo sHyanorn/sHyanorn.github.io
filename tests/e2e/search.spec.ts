@@ -98,11 +98,11 @@ test.describe('on a wide screen', () => {
   for (const [path, words] of [
     [
       BASE,
-      /looked at (\d+) of 20,000 made-up points in ([\d.]+ [nµm]s).*All 20,000 take ([\d.]+ [nµm]s) and give the same ten/,
+      /looked at (\d+) of 20,000 made-up points, the ones that light up, in ([\d.]+ [nµm]s).*All 20,000 take ([\d.]+ [nµm]s) and give the same ten/,
     ],
     [
       `${BASE}zh/`,
-      /20,000 个生成的点看了 (\d+) 个，用时 ([\d.]+ [nµm]s).*20,000 个全看一遍要 ([\d.]+ [nµm]s)，最近的十个相同/,
+      /看了 20,000 个虚构点里亮起的 (\d+) 个，用时 ([\d.]+ [nµm]s).*20,000 个全看一遍要 ([\d.]+ [nµm]s)，最近的十个相同/,
     ],
   ] as const)
     test(`${path}: the readout gives the last trail's count and times`, async ({
@@ -245,7 +245,7 @@ test.describe('on a wide screen', () => {
     [
       `${BASE}zh/`,
       ['开始搜索', '加载中', '正在建索引', '换个地方搜'],
-      /看了 \d+ 个/,
+      /亮起的 \d+ 个/,
     ],
   ] as const)
     test(`${path}: the keyboard starts the search and keeps its place`, async ({

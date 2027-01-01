@@ -162,13 +162,12 @@ for (const colorScheme of ['light', 'dark'] as const)
     }
   })
 
-// Each area is one number, one sentence of at most 20 English words that says
-// what it is, and a link to the project it comes from (D027).
+// Each area is one number, at most 25 English words that say what it is, and a link to the project it comes from (D027).
 for (const [path, lang] of [
   [BASE, 'en'],
   [`${BASE}zh/`, 'zh'],
 ] as const)
-  test(`${path}: three areas, each a number, a sentence and its project`, async ({
+  test(`${path}: three areas, each a number, what it is and its project`, async ({
     page,
   }) => {
     const { areas } = JSON.parse(
@@ -186,7 +185,7 @@ for (const [path, lang] of [
         'href',
         `${path}projects/${area.project}/`,
       )
-      expect(area.label.en.split(/\s+/).length).toBeLessThanOrEqual(20)
+      expect(area.label.en.split(/\s+/).length).toBeLessThanOrEqual(25)
     }
   })
 

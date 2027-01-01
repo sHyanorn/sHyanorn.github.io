@@ -67,8 +67,8 @@ const ui = {
   // The live search on the home page (D025). Names in braces become the
   // numbers that it measures.
   searchTrail: {
-    en: '{vecindex} in this tab: looked at {looked} of 20,000 made-up points in {search}',
-    zh: '{vecindex} 正在这个标签页里搜索：20,000 个生成的点看了 {looked} 个，用时 {search}',
+    en: '{vecindex} in this tab: looked at {looked} of 20,000 made-up points, the ones that light up, in {search}',
+    zh: '{vecindex} 正在这个标签页里搜索：看了 20,000 个虚构点里亮起的 {looked} 个，用时 {search}',
   },
   searchAll: {
     en: 'All 20,000 take {all} and give {same}',
