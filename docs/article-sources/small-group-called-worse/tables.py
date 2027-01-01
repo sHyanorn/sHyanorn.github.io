@@ -67,7 +67,8 @@ def collect():
     real = [(v[1], k[1]) for k, v in total.items() if k[0] == "welch" and k[1] != "made-up" and k[3] == 0.02]
     start = sorted((worse, shop) for worse, shop in real)[len(real) // 2][1]
     draws = [[round(x, 2) for x in d[:3]] for d in sorted(first[start, 0.02], key=lambda d: d[1])]
-    (HERE / "draws.json").write_text(json.dumps(dict(start=start, draws=draws)) + "\n")
+    rows = ",\n".join(f"    {json.dumps(d)}" for d in draws)
+    (HERE / "draws.json").write_text(f'{{\n  "start": "{start}",\n  "draws": [\n{rows}\n  ]\n}}\n')
 
 
 def read(name):

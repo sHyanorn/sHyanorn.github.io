@@ -1,0 +1,96 @@
+---
+// The figure of small-group-called-worse: 100 intervals of Welch's test, one a
+// line, from the draws its programs kept. Lines keep their width and dots stay
+// round while the drawing stretches to the column. Colours sit on the elements
+// with fallbacks, because feed readers get this markup without a stylesheet.
+import { draws } from '../../../docs/article-sources/small-group-called-worse/draws.json'
+
+const MIN = -150
+const MAX = 450
+const TICKS = [-100, 0, 100, 200, 300, 400]
+const percent = (pounds: number) => (100 * (pounds - MIN)) / (MAX - MIN)
+const clip = (pounds: number) => Math.min(Math.max(pounds, MIN), MAX)
+
+const rows = draws.map(([low, middle, high], i) => ({
+  worse: high! < 0,
+  line: `M${clip(low!)} ${i + 0.5}H${clip(high!)}`,
+  dot: `M${clip(middle!)} ${i + 0.5}h0`,
+}))
+const worse = rows.filter((row) => row.worse).length
+const cut = draws.filter(([low, , high]) => low! < MIN || high! > MAX).length
+const ACCENT = 'var(--color-accent, #3a5bc7)'
+const MUTED = 'var(--color-text-muted, #60646c)'
+---
+
+<figure>
+  <svg
+    role="img"
+    aria-label={`${draws.length} intervals, sorted from the lowest difference to the highest. The ${worse} that lie wholly below 0 are at the low end and among the narrowest; towards the high end the intervals grow several times wider, and none lies wholly above 0.`}
+    viewBox={`${MIN} 0 ${MAX - MIN} ${draws.length}`}
+    preserveAspectRatio="none"
+    width="100%"
+    height="400"
+    fill="none"
+  >
+    <path
+      d={`M0 0V${draws.length}`}
+      vector-effect="non-scaling-stroke"
+      style={`stroke: ${MUTED}`}
+    ></path>
+    {[false, true].map((side) => {
+      const own = rows.filter((row) => row.worse === side)
+      return (
+        <g style={`stroke: ${side ? ACCENT : MUTED}`}>
+          <path
+            d={own.map((row) => row.line).join('')}
+            vector-effect="non-scaling-stroke"
+            stroke-width={side ? 2 : 1}
+          />
+          <path
+            d={own.map((row) => row.dot).join('')}
+            vector-effect="non-scaling-stroke"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+        </g>
+      )
+    })}
+  </svg>
+  <div
+    class="ticks"
+    style="position: relative; height: 1.5em"
+    aria-hidden="true"
+  >
+    {TICKS.map((tick) => (
+      <span
+        style={`position: absolute; left: ${percent(tick)}%; transform: translateX(-50%)`}
+      >
+        {tick < 0 ? `−£${-tick}` : `£${tick}`}
+      </span>
+    ))}
+  </div>
+  <figcaption>
+    Small group minus the rest, in pounds a customer over 28 days, with its 95%
+    interval: the first {draws.length} random draws of 2% in the period from 7
+    January 2011, sorted. In {worse} of them, in blue, the interval lies wholly
+    below 0. The widest {cut} run past the edge.
+  </figcaption>
+</figure>
+
+<style>
+  svg {
+    display: block;
+  }
+
+  .ticks {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  figcaption {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+</style>
