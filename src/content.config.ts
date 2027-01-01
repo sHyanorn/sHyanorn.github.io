@@ -169,7 +169,21 @@ const home = defineCollection({
     intro: text,
     /** The three areas of the work, each a title and a sentence, and the
      * repository of work that has no project page yet. */
-    areas: z.array(item.extend({ repo: z.url().optional() })).length(3),
+    areas: z
+      .array(
+        item.extend({
+          repo: z.url().optional(),
+          /** One number from the area, what it is, and the project it comes from (D027). */
+          figure: z.strictObject({
+            value: z.string(),
+            label: text,
+            project: z.string().refine((id) => projectIds.has(id), {
+              message: 'names no project in src/content/projects',
+            }),
+          }),
+        }),
+      )
+      .length(3),
   }),
 })
 

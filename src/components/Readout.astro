@@ -1,0 +1,128 @@
+---
+/** What the live search on the first screen did, and its button (D025). */
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { t, type Lang, type UiKey } from '../lib/i18n'
+import type { Mode } from '../search/live'
+
+interface Props {
+  lang: Lang
+  mode: Mode
+}
+
+const { lang, mode } = Astro.props
+/** The sentence with an element for each name in braces. One string, since a line break between elements would show as a space. */
+function fill(key: UiKey): string {
+  const project = getRelativeLocaleUrl(lang, 'projects/vecindex/')
+  const parts: Record<string, string> = {
+    vecindex: `<a href="${project}">vecindex <span data-version></span></a>`,
+    looked: '<b data-looked></b>',
+    search: '<span><b data-search></b> <span data-search-unit></span></span>',
+    all: '<span><b data-all></b> <span data-all-unit></span></span>',
+    same: `<span data-same="${t(lang, 'searchSame')}" data-missed="${t(lang, 'searchMissed')}"></span>`,
+  }
+  return t(lang, key).replace(/\{(\w+)\}/g, (_, name) => parts[name]!)
+}
+const lines: UiKey[] =
+  mode === 'points'
+    ? ['searchPoints', 'searchAllPoints']
+    : ['searchWords', 'searchAllWords']
+---
+
+<div class="readout">
+  {lines.map((key) => (
+    <p class="line" set:html={fill(key)} />
+  ))}
+  <p class="building">
+    {t(lang, mode === 'points' ? 'searchBuilding' : 'searchLoading')}
+  </p>
+  <button
+    type="button"
+    data-start={t(lang, 'searchStart')}
+    data-again={t(lang, 'searchAgain')}
+  >
+    {t(lang, 'searchStart')}
+  </button>
+  <p class="heard" role="status"></p>
+</div>
+
+<style>
+  /* The height is there from the start, so nothing moves when the line comes. */
+  .readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem var(--space-3);
+    min-height: 1.75rem;
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+
+  .readout > * {
+    display: none;
+  }
+
+  .readout[data-state='live'] .line,
+  .readout[data-state='building'] .building,
+  .readout:is([data-state='offer'], [data-state='live']) button {
+    display: block;
+  }
+
+  /* Numbers keep their places as they change: three figures at most. */
+  .line :global(b) {
+    display: inline-block;
+    min-width: 3ch;
+    color: var(--color-text);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .line :global(span:has(b)) {
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .line :global(a) {
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  /* What a screen reader hears when the button has moved the query. */
+  .heard {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  button:hover {
+    color: var(--color-text);
+  }
+
+  /* Before the search runs the button is the field's one action. */
+  .readout[data-state='offer'] button {
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    border-radius: 999px;
+    background: var(--color-accent-solid);
+    color: #fff;
+    font-weight: 500;
+    text-decoration: none;
+  }
+</style>

@@ -6,6 +6,7 @@
 // only; a fine pointer moves the glows a little. The loop runs at up to 30
 // frames a second while the page and the canvas are in view, and stops at the
 // current frame if the device keeps missing that pace.
+import { isSoftware } from './software'
 import vertexSource from './shaders/background.vert.glsl?raw'
 import fragmentSource from './shaders/background.frag.glsl?raw'
 
@@ -13,13 +14,6 @@ import fragmentSource from './shaders/background.frag.glsl?raw'
 const MAX_PIXELS = 200_000
 /** Smallest backbuffer scale: upscaled further, the dither smears and banding shows. */
 const MIN_SCALE = 0.5
-
-/**
- * Renderers that shade on the CPU, where one frame takes tens of
- * milliseconds: Chrome's SwiftShader, Mesa's llvmpipe and softpipe, and
- * Windows' Basic Render Driver (WARP).
- */
-const SOFTWARE = /SwiftShader|llvmpipe|softpipe|Basic Render|Software/i
 
 /** Shortest time between frames: 30 a second, less 2 ms for timer jitter. */
 const FRAME_TIME = 1000 / 30 - 2
@@ -55,19 +49,6 @@ function idle(step: () => void): void {
   if (typeof requestIdleCallback === 'function')
     requestIdleCallback(step, { timeout: 1000 })
   else setTimeout(step, 1)
-}
-
-/** Whether the context shades on the CPU, going by its renderer's name. */
-function isSoftware(gl: WebGL2RenderingContext): boolean {
-  // Chrome and Safari mask RENDERER and name the renderer only through the
-  // debug extension; Firefox names it in RENDERER and warns when the
-  // extension is asked for.
-  let name = String(gl.getParameter(gl.RENDERER))
-  if (name === 'WebKit WebGL') {
-    const debug = gl.getExtension('WEBGL_debug_renderer_info')
-    if (debug) name = String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))
-  }
-  return SOFTWARE.test(name)
 }
 
 export function mountBackground(canvas: HTMLCanvasElement): void {
