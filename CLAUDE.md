@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This repository is Aaron Yang's personal website, with a hand-written WebGL2 and GLSL background.
+This repository is Aaron Yang's personal website, with a live vector search on its first screen, drawn in hand-written WebGL2 and GLSL.
 
 ## Read before starting
 
