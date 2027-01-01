@@ -40,8 +40,9 @@ jobs:
       - run: npm run wasm:check
       - run: npm run build
       - run: npm run budget
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npx playwright install --with-deps chromium firefox webkit
+      # A display, without which Firefox draws no WebGL.
+      - run: xvfb-run -a npm run e2e
       # Lighthouse uses the runner's Google Chrome.
       - name: Lighthouse, mobile (must pass)
         run: npx --yes @lhci/cli@0.16.0 autorun
